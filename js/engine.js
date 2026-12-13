@@ -1,8 +1,10 @@
 /* Guess the Verse - quiz engine (pure logic, no DOM) */
 (function (G) {
   'use strict';
-  const { SURAHS, AR, BN } = G;
-  const norm = G.THEMES.norm;
+  const { SURAHS, AR, BN, EN } = G;
+  /* normalise Arabic: strip marks and unify letter shapes */
+  const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g;
+  const norm = (s) => s.replace(MARKS, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
 
   /* ---------- helpers ---------- */
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -15,16 +17,21 @@
   /* ---------- verse index ---------- */
   const V = [];                 // flat list
   const byKey = new Map();      // normalised text -> Set of surahs
+  const occ = new Map();        // normalised text -> number of occurrences in the whole Quran
   for (let s = 1; s <= 114; s++) {
     for (let a = 1; a <= AR[s - 1].length; a++) {
       const ar = AR[s - 1][a - 1], bn = BN[s - 1][a - 1], key = norm(ar).replace(/\s+/g, ' ');
-      const v = { s, a, ar, bn, w: wc(ar), key };
+      const v = { s, a, ar, bn, en: EN[s - 1][a - 1], w: wc(ar), key };
       V.push(v);
+      occ.set(key, (occ.get(key) || 0) + 1);
       if (!byKey.has(key)) byKey.set(key, new Set());
       byKey.get(key).add(s);
     }
   }
-  const verse = (s, a) => ({ s, a, ar: AR[s - 1][a - 1], bn: BN[s - 1][a - 1], w: wc(AR[s - 1][a - 1]) });
+  const verse = (s, a) => ({ s, a, ar: AR[s - 1][a - 1], bn: BN[s - 1][a - 1], en: EN[s - 1][a - 1], w: wc(AR[s - 1][a - 1]) });
+  const keyOf = (ar) => norm(ar).replace(/\s+/g, ' ');
+  /* a verse whose exact text occurs once in the whole Quran: what follows it is unambiguous */
+  const occursOnce = (v) => occ.get(keyOf(v.ar)) === 1;
   /* a verse can be used for "which surah?" only if no other surah contains the same text */
   const uniqueToSurah = (v) => byKey.get(v.key).size === 1;
   G.VERSE_COUNT = V.length;
@@ -61,7 +68,7 @@
     })).sort((p, q) => p.d - q.d);
     return sc.slice(0, 3).map((x) => x.n);
   }
-  const surahOpt = (n) => { const s = name(n); return { id: n, title: s.en, arabic: s.ar, sub: s.bn }; };
+  const surahOpt = (n) => { const s = name(n); return { id: n, title: s.en, arabic: s.ar }; };
 
   /* ---------- question builders ---------- */
   let qid = 0;
@@ -70,10 +77,9 @@
     const options = shuffle([v.s, ...ds]).map(surahOpt);
     const time = (opts.time || 15) + bonusSeconds(v.w + (v.bn ? wc(v.bn) * 0.4 : 0));
     return {
-      id: ++qid, kind: 'surah', diff, prompt: 'Which Surah is this verse from?',
-      verse: v, show: { ar: true, bn: opts.hideBn ? 'after' : true }, options, answer: options.findIndex((o) => o.id === v.s),
-      time, audio: { s: v.s, a: v.a, auto: true }, art: { s: v.s, a: v.a, hideUntilAnswered: !!opts.hideArt },
-      explain: `${name(v.s).en} (${v.s}:${v.a})`,
+      id: ++qid, kind: 'surah', diff, pk: 'q.surah',
+      verse: v, show: { ar: true, bn: true }, options, answer: options.findIndex((o) => o.id === v.s),
+      time, audio: { s: v.s, a: v.a, auto: true },
     };
   }
   function pickVerse(diff) { return pickFromPool(POOL_BY[diff]); }
@@ -89,7 +95,8 @@
     const ref0 = verse(s, a); ref0.nbn = wc(ref0.bn); const len = (v) => (field === 'bn' ? v.nbn : v.w), L = len(ref0);
     let cand = own.map((v) => ({ v, k: Math.abs(len(v) - L) + Math.random() * 3 })).sort((p, q) => p.k - q.k).map((x) => x.v).slice(0, n);
     const seen = new Set(cand.map((v) => v[field]).concat([ref0[field]]));
-    cand = cand.filter((v, i, arr) => arr.findIndex((x) => x[field] === v[field]) === i && v[field] !== ref0[field]);
+    const same = (x, y) => x[field] === y[field] || (field === 'bn' && x.en === y.en);
+    cand = cand.filter((v, i, arr) => arr.findIndex((x) => same(x, v)) === i && !same(v, ref0));
     let guard = 0;
     for (const ns of neighbours(s)) {
       if (cand.length >= n || guard++ > 20) break;
@@ -110,15 +117,15 @@
     arToBn(s, a, diff) {
       const v = verse(s, a); if (v.w > 45) return null;
       const d = distractors(s, a, 3, 'bn'); if (d.length < 3) return null;
-      const options = shuffle([{ text: v.bn, ok: true }, ...d.map((x) => ({ text: x.bn }))]);
-      return { kind: 'ar2bn', prompt: 'What is the meaning of this verse?', verse: v, show: { ar: true, bn: false }, options: options.map((o) => ({ bn: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.text), 0) * 0.5 };
+      const options = shuffle([{ x: v, ok: true }, ...d.map((x) => ({ x }))]);
+      return { kind: 'ar2bn', pk: 'q.meaning', verse: v, show: { ar: true, bn: false }, options: options.map((o) => ({ bn: o.x.bn, en: o.x.en, m: true })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.x.bn), 0) * 0.5 };
     },
     /** Bangla meaning -> choose the Arabic verse */
     bnToAr(s, a, diff) {
       const v = verse(s, a); if (v.w > 30) return null;
       const d = distractors(s, a, 3, 'ar', (x) => x.w <= 30); if (d.length < 3) return null;
       const options = shuffle([{ text: v.ar, ok: true }, ...d.map((x) => ({ text: x.ar }))]);
-      return { kind: 'bn2ar', prompt: 'Which Arabic verse has this meaning?', verse: v, show: { ar: false, bn: true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(v.bn) * 0.5 + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
+      return { kind: 'bn2ar', pk: 'q.arabic', verse: v, show: { ar: false, bn: true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(v.bn) * 0.5 + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
     },
     /** which ayah number */
     number(s, a, diff) {
@@ -128,7 +135,7 @@
       let others = near.slice(0, 3);
       if (others.length < 3) others = others.concat(shuffle(Array.from({ length: n }, (_, i) => i + 1).filter((x) => x !== a && !others.includes(x)))).slice(0, 3);
       const options = shuffle([a, ...others]).map((x) => ({ num: x }));
-      return { kind: 'ayah-number', prompt: `Which verse number of Surah ${name(s).en} is this?`, verse: v, show: { ar: true, bn: diff !== 'hard' || 'after' }, options, answer: options.findIndex((o) => o.num === a), autoAudio: true, read: v.w + wc(v.bn) * 0.4 };
+      return { kind: 'ayah-number', pk: 'q.number', pp: { surah: name(s).en }, verse: v, show: { ar: true, bn: diff !== 'hard' || 'after' }, options, answer: options.findIndex((o) => o.num === a), autoAudio: true, read: v.w + wc(v.bn) * 0.4 };
     },
     /** complete the verse */
     complete(s, a, diff) {
@@ -138,7 +145,7 @@
       const d = distractors(s, a, 6, 'ar', (x) => x.w >= 6 && x.w <= 40).map((x) => { const ww = x.ar.split(/\s+/); const c = Math.max(2, Math.min(ww.length - 2, Math.round(ww.length * 0.55))); return ww.slice(c).join(' '); }).filter((t) => t !== tail);
       const uniq = [...new Set(d)].slice(0, 3); if (uniq.length < 3) return null;
       const options = shuffle([{ text: tail, ok: true }, ...uniq.map((t) => ({ text: t }))]);
-      return { kind: 'complete', prompt: 'Complete the verse', verse: v, partial: head + ' …', show: { ar: 'partial', bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(head) + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
+      return { kind: 'complete', pk: 'q.complete', verse: v, partial: head + ' …', show: { ar: 'partial', bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(head) + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
     },
     /** next verse */
     next(s, a, diff) {
@@ -146,7 +153,7 @@
       const v = verse(s, a), nx = verse(s, a + 1); if (v.w > 40 || nx.w > 30) return null;
       const d = distractors(s, a + 1, 3, 'ar', (x) => x.w <= 30 && x.a !== a); if (d.length < 3) return null;
       const options = shuffle([{ text: nx.ar, ok: true }, ...d.map((x) => ({ text: x.ar }))]);
-      return { kind: 'next', prompt: 'Which verse comes next?', verse: v, show: { ar: true, bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
+      return { kind: 'next', pk: 'q.next', verse: v, show: { ar: true, bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
     },
     /** missing word */
     missing(s, a, diff) {
@@ -161,7 +168,7 @@
       if (picks.length < 3) return null;
       const options = shuffle([{ text: t.w, ok: true }, ...picks.map((p) => ({ text: p.w }))]);
       const blanked = words.map((w, i) => (i === t.i ? '＿＿＿＿' : w)).join(' ');
-      return { kind: 'missing', prompt: 'Which word is missing?', verse: v, partial: blanked, show: { ar: 'partial', bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: v.w + wc(v.bn) * 0.4 };
+      return { kind: 'missing', pk: 'q.missing', verse: v, partial: blanked, show: { ar: 'partial', bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: v.w + wc(v.bn) * 0.4 };
     },
   };
   const TYPE_SETS = { easy: ['arToBn', 'bnToAr', 'missing'], medium: ['arToBn', 'bnToAr', 'number', 'complete', 'missing'], hard: ['number', 'complete', 'next', 'missing', 'arToBn'] };
@@ -182,8 +189,6 @@
           q.id = ++qid; q.diff = diff; q.type = t;
           q.time = BASE_TIME[diff] + bonusSeconds(q.read || q.verse.w);
           q.audio = { s: sNum, a, auto: !!q.autoAudio };
-          q.art = { s: sNum, a, hideUntilAnswered: diff === 'hard' };
-          q.explain = `${name(sNum).en} ${sNum}:${a}`;
           out.push(q); break;
         }
       }
@@ -194,17 +199,17 @@
 
   /* ---------- Match mode ---------- */
   const MATCH_ROUNDS = [
-    { n: 1, title: 'Warm-up', blurb: 'Famous and well-loved verses.', count: 5, time: 20, mult: 1, mix: ['easy'], hideArt: false },
-    { n: 2, title: 'Getting serious', blurb: 'A mix of familiar and less familiar surahs.', count: 6, time: 15, mult: 1.25, mix: ['easy', 'medium', 'medium'], hideArt: false },
-    { n: 3, title: 'Scholar', blurb: 'Illustrations stay hidden until you answer.', count: 7, time: 15, mult: 1.5, mix: ['medium', 'medium', 'hard'], hideArt: true },
-    { n: 4, title: 'Master', blurb: 'Lookalike answers and a ticking clock.', count: 8, time: 10, mult: 2, mix: ['hard'], hideArt: true },
+    { n: 1, count: 5, time: 20, mult: 1, mix: ['easy'] },
+    { n: 2, count: 6, time: 15, mult: 1.25, mix: ['easy', 'medium', 'medium'] },
+    { n: 3, count: 7, time: 15, mult: 1.5, mix: ['medium', 'medium', 'hard'] },
+    { n: 4, count: 8, time: 10, mult: 2, mix: ['hard'] },
   ];
   function matchRound(r) {
     const qs = [], seen = new Set();
     while (qs.length < r.count) {
       const diff = r.mix[qs.length % r.mix.length];
       const v = pickVerse(diff); if (seen.has(v.s + ':' + v.a)) continue; seen.add(v.s + ':' + v.a);
-      const q = buildSurahQ(v, diff === 'easy' ? 'easy' : diff, { time: r.time, hideArt: r.hideArt });
+      const q = buildSurahQ(v, diff, { time: r.time });
       q.diff = diff; qs.push(q);
     }
     return qs;
@@ -215,7 +220,7 @@
     while (qs.length < count) {
       const d = mixOf(qs.length);
       const v = pickVerse(d); const k = v.s + ':' + v.a; if (seen.has(k)) continue; seen.add(k);
-      qs.push(buildSurahQ(v, d, { time, hideArt: d === 'hard' }));
+      qs.push(buildSurahQ(v, d, { time }));
     }
     return qs;
   }
@@ -227,6 +232,64 @@
     q.time = 0; q.jackpot = true; q.audio.auto = false; return q;
   }
 
+
+  /* ---------- "Choose the next verse" quiz ----------
+   * The question verse is only used when its exact text occurs ONCE in the whole Quran, so the verse that
+   * follows it is unambiguous. Every option is a real verse (with its own recitation); distractors never
+   * share text with the answer or the question, and are never refrains that occur more than once. */
+  const NEXT_OK = (v) => occ.get(v.key) === 1;
+  const OPT_MAX = 18;   // option verses stay short so four of them fit on one screen
+  const nextPools = (() => {
+    const base = V.filter((v, i) => {
+      const n = V[i + 1];
+      return v.w >= 3 && v.w <= 24 && NEXT_OK(v) && n && n.s === v.s && n.w >= 3 && n.w <= OPT_MAX && NEXT_OK(n);
+    });
+    return {
+      easy: bySurah(base.filter((v) => EASY_S.has(v.s) && v.w <= 22)),
+      medium: bySurah(base.filter((v) => v.s >= 12 && !EASY_S.has(v.s))),
+      hard: bySurah(base.filter((v) => v.s >= 2)),
+    };
+  })();
+  const NEXT_TIME = { easy: 25, medium: 20, hard: 15 };
+  function buildNextQ(v, diff, time) {
+    const nx = V.find((x) => x.s === v.s && x.a === v.a + 1);
+    const pool = (s) => V.filter((x) => x.s === s && x.w >= 3 && x.w <= OPT_MAX && NEXT_OK(x));
+    const okD = (x) => x.key !== nx.key && x.key !== v.key && x.a !== v.a && x.a !== nx.a && NEXT_OK(x);
+    const L = nx.w, close = (x) => Math.abs(x.w - L) + Math.random() * 3;
+    let cands = [];
+    const take = (list, n) => { list.filter(okD).map((x) => ({ x, k: close(x) })).sort((p, q) => p.k - q.k).forEach(({ x }) => { if (cands.length < n && !cands.some((c) => c.key === x.key)) cands.push(x); }); };
+    if (diff === 'hard') take(pool(v.s).filter((x) => Math.abs(x.a - nx.a) <= 8), 3);
+    if (diff !== 'easy') take(shuffle(pool(v.s)), 3);
+    if (cands.length < 3) for (const ns of shuffle(neighbours(v.s))) { if (cands.length >= 3) break; take(shuffle(pool(ns)), 3); }
+    if (diff === 'easy' || cands.length < 3) {
+      cands = diff === 'easy' ? [] : cands;
+      let guard = 0;
+      while (cands.length < 3 && guard++ < 200) { const x = pick(V); if (x.w >= 3 && x.w <= OPT_MAX && okD(x) && Math.abs(x.w - L) <= Math.max(5, L * 0.5) && x.s !== v.s && !cands.some((c) => c.key === x.key)) cands.push(x); }
+    }
+    if (cands.length < 3) return null;
+    const mk = (x, ok) => ({ ar: x.ar, bn: x.bn, en: x.en, s: x.s, a: x.a, ok });
+    const options = shuffle([mk(nx, true), ...cands.slice(0, 3).map((x) => mk(x, false))]);
+    const read = v.w + options.reduce((t, o) => t + wc(o.ar), 0) * 0.5;
+    return {
+      id: ++qid, kind: 'nextverse', diff, pk: 'q.nextverse', verse: v, show: { ar: true, bn: true }, options,
+      answer: options.findIndex((o) => o.ok), autoAudio: true, optAudio: true, read,
+      time: (time || NEXT_TIME[diff]) + bonusSeconds(read), audio: { s: v.s, a: v.a, auto: true },
+    };
+  }
+  function nextVerseQuiz(diff, count, time) {
+    const qs = [], seen = new Set();
+    const mixOf = (i) => (diff === 'mixed' ? (i < count * 0.35 ? 'easy' : i < count * 0.75 ? 'medium' : 'hard') : diff);
+    let guard = 0;
+    while (qs.length < count && guard++ < 500) {
+      const d = mixOf(qs.length), v = pickFromPool(nextPools[d]), k = v.s + ':' + v.a;
+      if (seen.has(k)) continue;
+      const q = buildNextQ(v, d, time); if (!q) continue;
+      seen.add(k); qs.push(q);
+    }
+    return qs;
+  }
+  G.nextPoolSizes = () => Object.fromEntries(Object.entries(nextPools).map(([k, m]) => [k, [...m.values()].reduce((t, a) => t + a.length, 0)]));
+
   /* ---------- scoring ---------- */
   function score(q, timeLeft, streak, mult = 1, helped) {
     const frac = q.time ? Math.max(0, timeLeft / q.time) : 0;
@@ -234,5 +297,5 @@
     return Math.round((base + speed + streakB) * mult * (helped ? 0.5 : 1));
   }
 
-  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, jackpotNext, score, BASE_TIME, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S };
+  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S };
 })((window.GTV = window.GTV || {}));

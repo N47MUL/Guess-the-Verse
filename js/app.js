@@ -1,42 +1,97 @@
 /* Guess the Verse - UI & game flow */
 (function (G) {
   'use strict';
-  const { SURAHS, AR, BN, ENGINE: E, ART, THEMES, AUDIO, SFX } = G;
+  const { SURAHS, AR, ENGINE: E, AUDIO, SFX, I18N } = G;
+  const T = (k, v) => I18N.T(k, v), N = (x) => I18N.N(x);
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-  const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+  const fmtTime = (sec) => N(`${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`);
   const nameOf = (n) => SURAHS[n - 1];
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const mean = (o) => esc(I18N.meaning(o));            // verse meaning in the chosen language
+  const mcls = () => (I18N.lang === 'en' ? ' en' : '');
 
   /* ---------- storage & settings ---------- */
   const store = {
     get(k, d) { try { const v = localStorage.getItem('gtv.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('gtv.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
-  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, art: true }, store.get('settings', {}));
-  const saveSettings = () => { store.set('settings', settings); SFX.enabled = settings.sound; };
-  SFX.enabled = settings.sound;
+  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, fx: true }, store.get('settings', {}));
+  const applyFx = () => document.body.classList.toggle('no-fx', !settings.fx);
+  const saveSettings = () => { store.set('settings', settings); SFX.enabled = settings.sound; applyFx(); };
+  SFX.enabled = settings.sound; applyFx();
   const best = store.get('best', {});
   const setBest = (k, v) => { const isNew = v > (best[k] || 0); if (isNew) { best[k] = v; store.set('best', best); } return isNew; };
   const reciterName = () => (AUDIO.RECITERS.find((r) => r.id === settings.reciter) || AUDIO.RECITERS[0]).name;
+  const reduced = () => !settings.fx || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- icons ---------- */
+  const P = {
+    home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+    next: '<path d="M6 17l5-5-5-5M13 17l5-5-5-5"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM8 7h8M8 11h6M4 19.5V22h16"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+    volume: '<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14"/>',
+    sparkles: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
+    headphones: '<path d="M3 14v-2a9 9 0 0118 0v2M3 14h3v6H4a1 1 0 01-1-1zM21 14h-3v6h2a1 1 0 001-1z"/>',
+    sprout: '<path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+    mountain: '<path d="M3 20l6-11 4 6 3-4 5 9z"/>',
+    flame: '<path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 1 2 1 3 2-2 2-5 2-8z"/>',
+    shuffle: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>',
+    logout: '<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+    layers: '<path d="M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+    code: '<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    again: '<path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/>',
+    music: '<path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M4 12.5l5 5L20 6.5" stroke-width="3"/>',
+    cross: '<path d="M5 5l14 14M19 5L5 19" stroke-width="3"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    wifi: '<path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01M2 9a15 15 0 0120 0"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    quote: '<path d="M4 6h16M4 12h10M4 18h16"/>',
+    speaker: '<path d="M11 5L6 9H2v6h4l5 4z"/>',
+  };
+  const ic = (n, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
   const ICON = {
-    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.4 5.1l1.6 1.2-2 3.4-1.9-.7a7.8 7.8 0 01-1.7 1l-.3 2h-4l-.3-2a7.8 7.8 0 01-1.7-1l-1.9.7-2-3.4 1.6-1.2a7.7 7.7 0 010-2l-1.6-1.2 2-3.4 1.9.7a7.8 7.8 0 011.7-1l.3-2h4l.3 2a7.8 7.8 0 011.7 1l1.9-.7 2 3.4-1.6 1.2c.1.7.1 1.3 0 2z"/></svg>',
-    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-    flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 1 2 1 3 2-2 2-5 2-8z" fill="currentColor"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>',
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" fill="currentColor"/></svg>',
-    half: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>',
+    play: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    pause: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+    star: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/></svg>',
+    flame: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 1 2 1 3 2-2 2-5 2-8z"/></svg>',
+    half: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>',
+    check: ic('check'), cross: ic('cross'), arrow: ic('arrow'), home: ic('home'), bolt: ic('bolt'),
     logo: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="9" y="9" width="30" height="30" rx="1.5"/><rect x="9" y="9" width="30" height="30" rx="1.5" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="6.5"/></g><circle cx="24" cy="24" r="2.6" fill="currentColor"/></svg>',
   };
+  const STAR8 = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="9" y="9" width="30" height="30" rx="3"/><rect x="9" y="9" width="30" height="30" rx="3" transform="rotate(45 24 24)"/></g></svg>';
+
+  /* ---------- decorative floating shapes ---------- */
+  const COLORS = ['#6fd69a', '#3dbb76', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
+  function buildBgFx() {
+    const box = h('<div class="bg-fx" aria-hidden="true"></div>');
+    for (let i = 0; i < 12; i++) {
+      const s = 18 + Math.round(Math.random() * 30);
+      const el = h(`<i style="--s:${s}px;--x:${Math.round(Math.random() * 96)}%;--c:${COLORS[i % COLORS.length]};--d:${22 + Math.random() * 20}s;--dl:${-Math.random() * 40}s;--rot:${18 + Math.random() * 24}s">${STAR8}</i>`);
+      box.append(el);
+    }
+    document.body.prepend(box);
+  }
+  buildBgFx();
 
   /* ---------- shell ---------- */
   const app = $('#app');
@@ -49,14 +104,12 @@
     window.scrollTo(0, 0);
     $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
     document.body.dataset.view = navKey || '';
-    const f = node.querySelector('h1, h2'); if (f) { f.setAttribute('tabindex', '-1'); }
+    updateLangLock();
   }
   function toast(msg) {
     const t = h(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.append(t);
     requestAnimationFrame(() => t.classList.add('show')); setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3200);
   }
-
-  /* ---------- modal ---------- */
   function modal(html, { cls = '', onClose } = {}) {
     const wrap = h(`<div class="modal-back"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`);
     const close = () => { wrap.classList.remove('show'); setTimeout(() => wrap.remove(), 200); document.removeEventListener('keydown', onKey); if (onClose) onClose(); };
@@ -67,136 +120,187 @@
     return { el: wrap, close, $: (s) => $(s, wrap) };
   }
 
+  /* ---------- static chrome (header/footer) translations ---------- */
+  const NAV_ICONS = { home: 'home', general: 'target', next: 'next', match: 'trophy', jackpot: 'bolt', surah: 'book', about: 'info' };
+  function applyStatic() {
+    $$('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
+    $$('[data-i18n-html]').forEach((el) => { el.innerHTML = T(el.dataset.i18nHtml); });
+    $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
+    $$('.nav a').forEach((a) => { a.title = T('nav.' + a.dataset.nav); if (!$('svg', a)) a.insertAdjacentHTML('afterbegin', ic(NAV_ICONS[a.dataset.nav])); });
+    document.title = T('doc.title');
+    const md = $('meta[name="description"]'); if (md) md.content = T('doc.desc');
+    $$('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === I18N.lang));
+  }
+  function updateLangLock() {
+    const locked = document.body.dataset.view === 'play';
+    const box = $('#lang'); if (!box) return;
+    box.classList.toggle('locked', locked); box.title = locked ? T('lang.locked') : '';
+    $$('button', box).forEach((b) => { b.disabled = locked; });
+  }
+  $('#btn-settings').insertAdjacentHTML('afterbegin', ic('gear'));
+  $('#nav-toggle').insertAdjacentHTML('afterbegin', ic('menu'));
+  $('#lang').insertAdjacentHTML('afterbegin', ic('globe'));
+  $('.logo').innerHTML = ICON.logo;
+  $('#lang').addEventListener('click', (e) => { const b = e.target.closest('button[data-lang]'); if (b && !b.disabled) { SFX.click(); I18N.set(b.dataset.lang); } });
+
   /* ---------- reciter select ---------- */
-  const reciterSelect = (id = 'reciter') => `<label class="field"><span>Reciter</span><select id="${id}">${AUDIO.RECITERS.map((r) => `<option value="${r.id}" ${r.id === settings.reciter ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`;
+  const reciterSelect = (id = 'reciter') => `<label class="field"><span>${ic('headphones')} ${T('common.reciter')}</span><select id="${id}">${AUDIO.RECITERS.map((r) => `<option value="${r.id}" ${r.id === settings.reciter ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`;
   function bindReciter(root, id = 'reciter') { const s = $('#' + id, root); if (s) s.onchange = () => { settings.reciter = s.value; saveSettings(); }; }
 
   function openSettings() {
-    const m = modal(`<h2>Settings</h2>
+    const m = modal(`<h2>${ic('gear')} ${T('settings')}</h2>
       ${reciterSelect('set-reciter')}
-      <button class="btn small" id="preview">${ICON.play} Preview reciter</button>
-      <label class="switch"><input type="checkbox" id="set-auto" ${settings.autoplay ? 'checked' : ''}><span>Auto-play recitation when a question appears</span></label>
-      <label class="switch"><input type="checkbox" id="set-sfx" ${settings.sound ? 'checked' : ''}><span>Sound effects</span></label>
-      <label class="switch"><input type="checkbox" id="set-art" ${settings.art ? 'checked' : ''}><span>Show illustrations</span></label>
-      <p class="muted small">Recitation audio is streamed from <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a> and needs an internet connection. All verse text works offline.</p>
-      <div class="row end"><button class="btn primary" data-close>Done</button></div>`, { onClose: () => AUDIO.stop() });
+      <button class="btn small" id="preview">${ICON.play} ${T('set.preview')}</button>
+      <label class="switch"><input type="checkbox" id="set-auto" ${settings.autoplay ? 'checked' : ''}>${ic('volume')}<span>${T('set.auto')}</span></label>
+      <label class="switch"><input type="checkbox" id="set-sfx" ${settings.sound ? 'checked' : ''}>${ic('music')}<span>${T('set.sfx')}</span></label>
+      <label class="switch"><input type="checkbox" id="set-fx" ${settings.fx ? 'checked' : ''}>${ic('sparkles')}<span>${T('set.fx')}</span></label>
+      <p class="muted small">${T('set.note')}</p>
+      <div class="row end"><button class="btn primary" data-close>${ic('check')} ${T('common.done')}</button></div>`, { onClose: () => AUDIO.stop() });
     bindReciter(m.el, 'set-reciter');
     $('#preview', m.el).onclick = () => { AUDIO.play(1, 2, settings.reciter); };
     $('#set-auto', m.el).onchange = (e) => { settings.autoplay = e.target.checked; saveSettings(); };
     $('#set-sfx', m.el).onchange = (e) => { settings.sound = e.target.checked; saveSettings(); SFX.click(); };
-    $('#set-art', m.el).onchange = (e) => { settings.art = e.target.checked; saveSettings(); };
+    $('#set-fx', m.el).onchange = (e) => { settings.fx = e.target.checked; saveSettings(); };
   }
   $('#btn-settings').onclick = openSettings;
 
-  /* ---------- illustrations ---------- */
-  function artFor(s, a) {
-    const text = AR[s - 1][a - 1], scene = THEMES.sceneFor(s, a, text);
-    return { id: scene, svg: ART.render(scene, s), label: scene ? ART.label(scene) : 'Islamic geometric pattern' };
-  }
-
   /* ---------- HOME ---------- */
-  function modeCard({ href, cls, scene, title, sub, bestKey, tag }) {
+  function modeCard({ href, cls, icon, k, bestKey }) {
     const b = best[bestKey];
     return `<a class="mode-card ${cls}" href="${href}">
-      <div class="mc-art">${ART.render(scene, 3)}</div>
-      <div class="mc-body"><span class="mc-tag">${tag}</span><h3>${title}</h3><p>${sub}</p>
-      <div class="mc-foot"><span class="mc-best">${b ? `Best: <b>${b}</b>` : 'New!'}</span><span class="mc-go">Play ${ICON.arrow}</span></div></div></a>`;
+      <div class="mc-art">${ic(icon)}</div>
+      <div class="mc-body"><span class="mc-tag">${T(`m.${k}.tag`)}</span><h3>${T(`m.${k}.title`)}</h3><p>${T(`m.${k}.sub`)}</p>
+      <div class="mc-foot"><span class="mc-best">${b ? `${T('mode.best')}<b>${N(b)}</b>` : T('mode.new')}</span><span class="mc-go">${T('mode.play')} ${ICON.arrow}</span></div></div></a>`;
   }
+  const orbit = [['6%', '14%', 34, '#6fd69a', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
   function viewHome() {
     const v = h(`<div class="home">
       <section class="hero">
-        <div class="hero-text">
-          <p class="eyebrow">A Quran quiz game</p>
-          <h1>Guess the <span>Verse</span></h1>
-          <p class="hero-ar" lang="ar" dir="rtl">خَمِّنِ ٱلۡآيَةَ</p>
-          <p class="lead">Listen to a verse, read the Bangla meaning and name the Surah before time runs out. Play for fun, learn as you go, and practise any of the 114 Surahs.</p>
-          <div class="row"><a class="btn primary big" href="#/general">${ICON.play} Start playing</a><a class="btn big ghost" href="#/surah">Practise a Surah</a></div>
-          <ul class="chips"><li>6,236 verses</li><li>Bangla translation</li><li>5 reciters</li><li>Works offline (text)</li></ul>
-        </div>
-        <div class="hero-art"><div class="hero-frame">${ART.render('elephant')}</div><div class="hero-verse" dir="rtl" lang="ar">أَلَمۡ تَرَ كَيۡفَ فَعَلَ رَبُّكَ بِأَصۡحَٰبِ ٱلۡفِيلِ</div></div>
+        <div class="hero-orbit" aria-hidden="true">${orbit.map(([x, y, s, c, d, r], i) => `<i style="--x:${x};--y:${y};--s:${s}px;--c:${c};--d:${d}s;--rot:${r}s;--dl:${-i}s">${STAR8}</i>`).join('')}</div>
+        <p class="eyebrow">${ic('sparkles')} ${T('home.eyebrow')}</p>
+        <h1><span class="w1">${T('brand.a')}</span><span class="w2">${T('brand.b')}</span></h1>
+        <div class="row"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/surah">${ic('book')} ${T('home.practise')}</a></div>
+        <ul class="chips"><li>${ic('layers')} ${T('chip.verses', { n: N('6,236') })}</li><li>${ic('globe')} ${T('chip.langs')}</li><li>${ic('headphones')} ${T('chip.reciters', { n: 5 })}</li><li>${ic('wifi')} ${T('chip.offline')}</li></ul>
       </section>
       <section class="modes">
-        <h2 class="sec-title">Choose your challenge</h2>
+        <h2 class="sec-title">${ic('target')} ${T('home.choose')}</h2>
         <div class="mode-grid">
-          ${modeCard({ href: '#/general', cls: 'm-general', scene: 'stars', title: 'Guess the Surah', sub: 'Identify the Surah from random verses with recitation and illustrations.', bestKey: 'general', tag: 'General quiz' })}
-          ${modeCard({ href: '#/match', cls: 'm-match', scene: 'scale', title: 'Match Mode', sub: 'Four rounds that get harder. Earn points and beat the final round.', bestKey: 'match', tag: 'Round-based' })}
-          ${modeCard({ href: '#/jackpot', cls: 'm-jackpot', scene: 'pearls', title: 'Jackpot', sub: 'Answer as many as you can in 2 or 3 minutes. Fast fingers win.', bestKey: 'jackpot', tag: 'Timed' })}
-          ${modeCard({ href: '#/surah', cls: 'm-surah', scene: 'book', title: 'Surah Practice', sub: 'Pick any of the 114 Surahs and practise verses, meanings and word recall.', bestKey: 'surah', tag: 'Practise' })}
+          ${modeCard({ href: '#/general', cls: 'm-general', icon: 'target', k: 'general', bestKey: 'general' })}
+          ${modeCard({ href: '#/next', cls: 'm-next', icon: 'next', k: 'next', bestKey: 'next' })}
+          ${modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' })}
+          ${modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' })}
+          ${modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })}
         </div>
       </section>
       <section class="how">
-        <h2 class="sec-title">How it works</h2>
+        <h2 class="sec-title">${ic('bulb')} ${T('how.title')}</h2>
         <ol class="steps">
-          <li><b>Read &amp; listen</b><span>A verse appears in Arabic with its Bangla meaning. Tap play to hear it.</span></li>
-          <li><b>Beat the clock</b><span>Choose from four answers before the timer runs out.</span></li>
-          <li><b>Learn</b><span>See the correct Surah, the verse number and the illustration that goes with it.</span></li>
+          <li><span class="si">${ic('eye')}</span><b>${T('how.1.b')}</b><span class="t">${T('how.1.s')}</span></li>
+          <li><span class="si">${ic('clock')}</span><b>${T('how.2.b')}</b><span class="t">${T('how.2.s')}</span></li>
+          <li><span class="si">${ic('cap')}</span><b>${T('how.3.b')}</b><span class="t">${T('how.3.s')}</span></li>
         </ol>
       </section>
     </div>`);
     setView(v, 'home');
   }
 
-  /* ---------- SETUP: general ---------- */
+  /* ---------- ABOUT ---------- */
+  const FEATS = [['target', '#23a35d'], ['next', '#2a8fcb'], ['trophy', '#d08a0c'], ['bolt', '#e0574a'], ['book', '#6f5fd6'], ['globe', '#23a35d'], ['headphones', '#2a8fcb'], ['sparkles', '#d08a0c'], ['layers', '#6f5fd6']];
+  function viewAbout() {
+    const v = h(`<div class="about">
+      <div class="card"><p class="eyebrow">${ic('info')} ${T('about.eyebrow')}</p><h1>${T('about.title')}</h1><p class="lead">${T('about.lead')}</p>
+        <h3>${ic('award')} ${T('about.feat')}</h3>
+        <div class="feat-grid">${FEATS.map(([i, c], n) => `<div class="feat" style="--acc:${c}"><span class="fi">${ic(i)}</span><div><b>${T(`f.${n + 1}.t`)}</b><span class="t">${T(`f.${n + 1}.s`)}</span></div></div>`).join('')}</div></div>
+      <div class="card dev"><div class="avatar" aria-hidden="true">N</div><div><p class="eyebrow">${ic('code')} ${T('about.dev')}</p><h3>Nazmul Islam Nasir</h3>
+        <p>${ic('cap')} <span>${T('about.role')}</span></p></div></div>
+      <div class="row center"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/">${ICON.home} ${T('nav.home')}</a></div>
+    </div>`);
+    setView(v, 'about');
+  }
+
+  /* ---------- SETUP helpers ---------- */
   function chipGroup(name, items, selected) {
-    return `<div class="chip-group" data-name="${name}">${items.map(([val, label, sub]) => `<button type="button" class="chip ${String(val) === String(selected) ? 'on' : ''}" data-val="${val}"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</button>`).join('')}</div>`;
+    return `<div class="chip-group" data-name="${name}">${items.map(([val, label, sub, icon]) => `<button type="button" class="chip ${String(val) === String(selected) ? 'on' : ''}" data-val="${val}">${icon ? ic(icon) : ''}<b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</button>`).join('')}</div>`;
   }
   const readChips = (root, name) => { const on = $(`.chip-group[data-name="${name}"] .chip.on`, root); return on ? on.dataset.val : null; };
   function bindChips(root) { $$('.chip-group', root).forEach((g) => g.addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; $$('.chip', g).forEach((x) => x.classList.toggle('on', x === c)); SFX.click(); })); }
+  const DIFF_ICON = { easy: 'sprout', medium: 'mountain', hard: 'flame', mixed: 'shuffle' };
+  const diffChips = (key, withMixed, sel) => chipGroup('diff', ['easy', 'medium', 'hard'].concat(withMixed ? ['mixed'] : []).map((d) => [d, T('diff.' + d), T(`${key}.${d}`), DIFF_ICON[d]]), sel);
+  const timeChips = (vals, sel) => chipGroup('time', vals.map((s) => [s, T('sec', { n: s }), '', 'clock']), sel);
+  const countChips = (vals, sel) => chipGroup('count', vals.map((c) => [c, N(c), '', 'hash']), sel);
 
   function viewGeneral() {
     const v = h(`<div class="setup card">
-      <p class="eyebrow">General quiz</p><h1>Guess the Surah</h1>
-      <p class="lead">A verse appears with its Bangla meaning. Which Surah is it from?</p>
+      <p class="eyebrow">${ic('target')} ${T('g.eyebrow')}</p><h1>${T('m.general.title')}</h1>
+      <p class="lead">${T('g.lead')}</p>
       <div class="setup-grid">
-        <div><h3>Difficulty</h3>${chipGroup('diff', [['easy', 'Easy', 'Well-known surahs'], ['medium', 'Medium', 'Wider range'], ['hard', 'Hard', 'Lookalike answers'], ['mixed', 'Mixed', 'Gets harder']], 'mixed')}</div>
-        <div><h3>Time per question</h3>${chipGroup('time', [[10, '10 s'], [15, '15 s'], [20, '20 s']], 15)}<p class="muted small">Long verses get a little bonus reading time.</p></div>
-        <div><h3>Questions</h3>${chipGroup('count', [[10, '10'], [15, '15'], [20, '20']], 10)}</div>
+        <div><h3>${ic('flame')} ${T('common.diff')}</h3>${diffChips('g', true, 'mixed')}</div>
+        <div><h3>${ic('clock')} ${T('common.time')}</h3>${timeChips([10, 15, 20], 15)}<p class="muted small">${T('common.timeNote')}</p></div>
+        <div><h3>${ic('list')} ${T('common.count')}</h3>${countChips([10, 15, 20], 10)}</div>
         <div>${reciterSelect()}</div>
       </div>
-      <div class="row"><button class="btn primary big" id="go">${ICON.play} Start quiz</button><a class="btn ghost" href="#/">Back</a></div>
+      <div class="row"><button class="btn primary big" id="go">${ICON.play} ${T('g.start')}</button><a class="btn ghost" href="#/">${ic('back')} ${T('common.back')}</a></div>
     </div>`);
     setView(v, 'general'); bindChips(v); bindReciter(v);
     $('#go', v).onclick = () => {
       const diff = readChips(v, 'diff'), time = +readChips(v, 'time'), count = +readChips(v, 'count');
-      startSession({ mode: 'general', label: 'Guess the Surah', bestKey: 'general', rounds: [{ title: '', questions: E.generalQuiz(diff, count, time), mult: 1, lifelines: 2 }] });
+      startSession({ mode: 'general', icon: 'target', labelKey: 'm.general.title', bestKey: 'general', rounds: [{ questions: E.generalQuiz(diff, count, time), mult: 1, lifelines: 2 }] });
     };
   }
 
-  /* ---------- SETUP: match ---------- */
-  function viewMatch() {
+  function viewNext() {
     const v = h(`<div class="setup card">
-      <p class="eyebrow">Round-based</p><h1>Match Mode</h1>
-      <p class="lead">Four rounds, each harder than the last. Points are multiplied as you climb, so keep your streak alive.</p>
-      <div class="round-list">${E.MATCH_ROUNDS.map((r) => `<div class="round-card r${r.n}"><span class="rn">Round ${r.n}</span><h3>${r.title}</h3><p>${r.blurb}</p><ul><li>${r.count} questions</li><li>${r.time} s base time</li><li>×${r.mult} points</li></ul></div>`).join('')}</div>
-      <p class="muted small">Each correct answer: 100 points + up to 50 speed bonus + streak bonus. You get one 50:50 lifeline per round (half points for that question).</p>
-      <div class="setup-grid one">${reciterSelect()}</div>
-      <div class="row"><button class="btn primary big" id="go">${ICON.play} Start Match</button><a class="btn ghost" href="#/">Back</a></div>
+      <p class="eyebrow">${ic('sparkles')} ${T('n.eyebrow')}</p><h1>${T('m.next.title')}</h1>
+      <p class="lead">${T('n.lead')}</p>
+      <div class="setup-grid">
+        <div><h3>${ic('flame')} ${T('common.diff')}</h3>${diffChips('n', true, 'mixed')}</div>
+        <div><h3>${ic('clock')} ${T('common.time')}</h3>${timeChips([15, 20, 30], 20)}<p class="muted small">${T('common.timeNote')}</p></div>
+        <div><h3>${ic('list')} ${T('common.count')}</h3>${countChips([5, 10, 15], 10)}</div>
+        <div>${reciterSelect()}</div>
+      </div>
+      <p class="note">${ic('info')} <span>${T('n.note')}</span></p>
+      <div class="row"><button class="btn primary big" id="go">${ICON.play} ${T('n.start')}</button><a class="btn ghost" href="#/">${ic('back')} ${T('common.back')}</a></div>
     </div>`);
-    setView(v, 'match'); bindReciter(v);
-    $('#go', v).onclick = () => startSession({ mode: 'match', label: 'Match Mode', bestKey: 'match', rounds: E.MATCH_ROUNDS.map((r) => ({ title: `Round ${r.n}: ${r.title}`, blurb: r.blurb, mult: r.mult, lifelines: 1, intro: true, questions: E.matchRound(r), n: r.n })) });
+    setView(v, 'next'); bindChips(v); bindReciter(v);
+    $('#go', v).onclick = () => {
+      const diff = readChips(v, 'diff'), time = +readChips(v, 'time'), count = +readChips(v, 'count');
+      startSession({ mode: 'next', icon: 'next', labelKey: 'm.next.title', bestKey: 'next', rounds: [{ questions: E.nextVerseQuiz(diff, count, time), mult: 1, lifelines: 1 }] });
+    };
   }
 
-  /* ---------- SETUP: jackpot ---------- */
+  function viewMatch() {
+    const RI = ['sprout', 'mountain', 'flame', 'award'];
+    const v = h(`<div class="setup card">
+      <p class="eyebrow">${ic('trophy')} ${T('mt.eyebrow')}</p><h1>${T('m.match.title')}</h1>
+      <p class="lead">${T('mt.lead')}</p>
+      <div class="round-list">${E.MATCH_ROUNDS.map((r, i) => `<div class="round-card r${r.n}"><span class="rn">${ic(RI[i])} ${T('round', { n: r.n })}</span><h3>${T(`r.${r.n}.t`)}</h3><p>${T(`r.${r.n}.b`)}</p><ul><li>${T('r.count', { n: r.count })}</li><li>${T('r.time', { n: r.time })}</li><li>${T('r.mult', { n: N(r.mult) })}</li></ul></div>`).join('')}</div>
+      <p class="note">${ic('info')} <span>${T('mt.note')}</span></p>
+      <div class="setup-grid one">${reciterSelect()}</div>
+      <div class="row"><button class="btn primary big" id="go">${ICON.play} ${T('mt.start')}</button><a class="btn ghost" href="#/">${ic('back')} ${T('common.back')}</a></div>
+    </div>`);
+    setView(v, 'match'); bindReciter(v);
+    $('#go', v).onclick = () => startSession({ mode: 'match', icon: 'trophy', labelKey: 'm.match.title', bestKey: 'match', rounds: E.MATCH_ROUNDS.map((r, i) => ({ n: r.n, icon: RI[i], mult: r.mult, lifelines: 1, intro: true, questions: E.matchRound(r) })) });
+  }
+
   function viewJackpot() {
     const v = h(`<div class="setup card">
-      <p class="eyebrow">Timed challenge</p><h1>Jackpot</h1>
-      <p class="lead">One countdown for the whole game. Questions keep coming: answer as many as you can. Short verses, four options each.</p>
-      <div class="setup-grid"><div><h3>Duration</h3>${chipGroup('dur', [[120, '2 minutes'], [180, '3 minutes']], 120)}</div><div>${reciterSelect()}</div></div>
-      <p class="muted small">Correct: 10 points, +5 if you answer within 4 seconds, plus a streak bonus. A wrong answer breaks your streak. Recitation does not auto-play here, but you can tap play.</p>
-      <div class="row"><button class="btn primary big" id="go">${ICON.bolt} Start Jackpot</button><a class="btn ghost" href="#/">Back</a></div>
+      <p class="eyebrow">${ic('bolt')} ${T('j.eyebrow')}</p><h1>${T('m.jackpot.title')}</h1>
+      <p class="lead">${T('j.lead')}</p>
+      <div class="setup-grid"><div><h3>${ic('clock')} ${T('j.dur')}</h3>${chipGroup('dur', [[120, T('j.2'), '', 'clock'], [180, T('j.3'), '', 'clock']], 120)}</div><div>${reciterSelect()}</div></div>
+      <p class="note">${ic('info')} <span>${T('j.note')}</span></p>
+      <div class="row"><button class="btn primary big" id="go">${ICON.bolt} ${T('j.start')}</button><a class="btn ghost" href="#/">${ic('back')} ${T('common.back')}</a></div>
     </div>`);
     setView(v, 'jackpot'); bindChips(v); bindReciter(v);
     $('#go', v).onclick = () => startJackpot(+readChips(v, 'dur'));
   }
 
-  /* ---------- SETUP: surah specific ---------- */
   function viewSurah() {
     const v = h(`<div class="surah-page">
-      <div class="card head"><p class="eyebrow">Surah practice</p><h1>Choose a Surah</h1>
-        <p class="lead">Every question comes from the Surah you pick. Practise meanings, verse numbers, next verses and missing words.</p>
-        <input id="q" class="search" type="search" placeholder="Search by name or number (e.g. Fil, 105, الفيل)" autocomplete="off"></div>
-      <div class="surah-grid" id="grid">${SURAHS.map((s) => `<button class="surah-tile" data-n="${s.n}" data-search="${esc((s.n + ' ' + s.en + ' ' + s.ar + ' ' + s.bn).toLowerCase())}"><span class="sn"><i>${s.n}</i></span><span class="sar" lang="ar">${esc(s.ar)}</span><span class="sen">${esc(s.en)}</span><span class="sinfo">${s.count} verses · ${s.type === 'meccan' ? 'Makki' : 'Madani'}</span></button>`).join('')}</div>
-      <p class="muted center none" id="none" hidden>No Surah matches that search.</p></div>`);
+      <div class="card head"><p class="eyebrow">${ic('book')} ${T('s.eyebrow')}</p><h1>${T('s.title')}</h1>
+        <p class="lead">${T('s.lead')}</p>
+        <input id="q" class="search" type="search" placeholder="${esc(T('s.search'))}" autocomplete="off"></div>
+      <div class="surah-grid" id="grid">${SURAHS.map((s) => `<button class="surah-tile" data-n="${s.n}" data-search="${esc((s.n + ' ' + s.en + ' ' + s.ar + ' ' + s.bn + ' ' + G.ENS[s.n - 1]).toLowerCase())}"><span class="sn"><i>${N(s.n)}</i></span><span class="sar" lang="ar">${esc(s.ar)}</span><span class="sen">${esc(s.en)}</span><span class="sinfo">${T('s.info', { n: s.count, t: T('s.' + s.type) })}</span></button>`).join('')}</div>
+      <p class="muted center none" id="none" hidden>${T('s.none')}</p></div>`);
     setView(v, 'surah');
     const q = $('#q', v);
     q.oninput = () => { const t = q.value.trim().toLowerCase(); let n = 0; $$('.surah-tile', v).forEach((b) => { const ok = !t || b.dataset.search.includes(t); b.hidden = !ok; if (ok) n++; }); $('#none', v).hidden = n > 0; };
@@ -204,23 +308,98 @@
   }
   function openSurahSetup(n) {
     const s = nameOf(n);
-    const m = modal(`<p class="eyebrow">Surah ${s.n} · ${s.count} verses</p><h2><span lang="ar" class="ar-inline">${esc(s.ar)}</span> ${esc(s.en)}</h2>
-      <p class="muted">${esc(s.bn)}</p>
-      <h3>Difficulty</h3>${chipGroup('diff', [['easy', 'Easy', 'Meanings & words'], ['medium', 'Medium', 'Adds verse numbers'], ['hard', 'Hard', 'Next verse & recall']], 'easy')}
-      <h3>Questions</h3>${chipGroup('count', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], 10)}
+    const m = modal(`<p class="eyebrow">${ic('book')} ${T('s.modal', { n, c: s.count })}</p><h2><span lang="ar" class="ar-inline">${esc(s.ar)}</span> ${esc(s.en)}</h2>
+      <p class="muted">${esc(I18N.surahSub(n))}</p>
+      <h3>${ic('flame')} ${T('common.diff')}</h3>${chipGroup('diff', ['easy', 'medium', 'hard'].map((d) => [d, T('diff.' + d), T('s.' + d), DIFF_ICON[d]]), 'easy')}
+      <h3>${ic('list')} ${T('common.count')}</h3>${countChips([5, 10, 15, 20], 10)}
       ${reciterSelect('m-reciter')}
-      <div class="row"><button class="btn primary big" id="go">${ICON.play} Start</button><button class="btn ghost" data-close>Cancel</button></div>`, { cls: 'wide' });
+      <div class="row"><button class="btn primary big" id="go">${ICON.play} ${T('s.start')}</button><button class="btn ghost" data-close>${T('common.cancel')}</button></div>`, { cls: 'wide' });
     bindChips(m.el); bindReciter(m.el, 'm-reciter');
     $('#go', m.el).onclick = () => {
       const diff = readChips(m.el, 'diff'), count = +readChips(m.el, 'count');
       const qs = E.surahQuiz(n, diff, count); m.close();
-      if (!qs.length) { toast('Could not build questions for this Surah.'); return; }
-      startSession({ mode: 'surah', label: `${s.en} · ${diff[0].toUpperCase() + diff.slice(1)}`, bestKey: 'surah', surah: n, rounds: [{ title: '', questions: qs, mult: 1, lifelines: 2 }] });
+      if (!qs.length) { toast(T('s.err')); return; }
+      startSession({ mode: 'surah', icon: 'book', labelFn: () => `${s.en} · ${T('diff.' + diff)}`, bestKey: 'surah', surah: n, diff, rounds: [{ questions: qs, mult: 1, lifelines: 2 }] });
     };
   }
 
-  /* ---------- QUIZ SESSION ---------- */
+  /* ---------- effects ---------- */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const CONF = ['#3dbb76', '#6fd69a', '#f6b93b', '#4fb3e8', '#ff7b6b', '#9b8cf0', '#ffffff'];
+  function confetti(n = 70) {
+    if (reduced()) return;
+    const box = h('<div class="confetti" aria-hidden="true"></div>');
+    for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.cssText = `left:${Math.random() * 100}%;background:${CONF[i % CONF.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2.2 + Math.random() * 2}s;transform:rotate(${Math.random() * 360}deg);width:${rand(7, 12)}px;height:${rand(10, 18)}px`; box.append(s); }
+    document.body.append(box); setTimeout(() => box.remove(), 5200);
+  }
+  function burstAt(el, n = 16) {
+    if (reduced() || !el) return;
+    const r = el.getBoundingClientRect(), box = h(`<div class="burst" style="left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px" aria-hidden="true"></div>`);
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rand(-.2, .2), d = rand(50, 120); box.append(h(`<i style="--c:${CONF[i % CONF.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px"></i>`)); }
+    document.body.append(box); setTimeout(() => box.remove(), 900);
+  }
+  function scorePop(el, text) {
+    if (reduced() || !el) return;
+    const r = el.getBoundingClientRect(), p = h(`<div class="score-pop" style="left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px">${esc(text)}</div>`);
+    document.body.append(p); setTimeout(() => p.remove(), 1200);
+  }
+  const MILE = { 3: 'streak.3', 5: 'streak.5', 8: 'streak.8', 12: 'streak.12' };
+  function streakBanner(n) {
+    if (!MILE[n] || reduced()) return;
+    const b = h(`<div class="streak-banner" role="status">${ICON.flame}<span>${T('streak.n', { n })} ${T(MILE[n])}</span></div>`);
+    document.body.append(b); setTimeout(() => b.remove(), 2000);
+  }
+  function countTo(el, from, to) {
+    if (reduced() || from === to) { el.textContent = N(to); return; }
+    const t0 = performance.now(), dur = 600;
+    const step = (t) => { const f = Math.min(1, (t - t0) / dur); el.textContent = N(Math.round(from + (to - from) * (1 - Math.pow(1 - f, 3)))); if (f < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  const bump = (el) => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+
+  /* ---------- QUIZ rendering helpers ---------- */
   const arSize = (w) => (w <= 8 ? 'xl' : w <= 16 ? 'lg' : w <= 30 ? 'md' : w <= 55 ? 'sm' : 'xs');
+  /* words with U+065E need a font that has that mark (the bundled Amiri Quran subset lacks it) */
+  const qm = (w) => (w.includes('\u065e') ? `<span class="qm">${esc(w)}</span>` : esc(w));
+  const arText = (t) => t.split(' ').map(qm).join(' ');
+  const arWords = (t) => t.split(/\s+/).filter(Boolean).map((w, i) => `<span class="w${w.includes('\u065e') ? ' qm' : ''}" style="--wi:${Math.min(i, 14)}">${esc(w)}</span>`).join(' ');
+  const promptOf = (q) => T(q.pk, q.pp);
+  const roundName = (r) => (r.n ? `${T('round', { n: r.n })}` : '');
+  function optionHtml(o, i, q) {
+    let inner, cls;
+    if (o.title) { cls = 'opt-surah'; inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(o.title)}</span></span><span class="o-sub">${esc(I18N.surahSub(o.id))}</span>`; }
+    else if (o.m) { cls = 'opt-text'; inner = `<span class="o-bn${mcls()}" lang="${I18N.lang}">${mean(o)}</span>`; }
+    else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span><span class="o-meta${mcls()}"><b>${esc(s.en)} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
+    else if (o.ar) { cls = 'opt-text'; inner = `<span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>`; }
+    else { cls = 'opt-num'; inner = `<span class="o-num">${T('opt.verse', { n: o.num })}</span>`; }
+    const play = q.optAudio ? `<button class="opt-play" data-ps="${o.s}" data-pa="${o.a}" aria-label="${esc(T('opt.play'))} (${i + 1})">${ICON.play}</button>` : '';
+    return `<div class="optw" style="--i:${i}"><button class="opt ${cls}" data-i="${i}"><span class="k">${N(i + 1)}</span>${inner}</button>${play}</div>`;
+  }
+  /** keeps every play button (question + option verses) in step with the audio element */
+  function bindAudioUi(node, q, nameEl) {
+    const bar = $('[data-audio]', node), pb = $('[data-play]', node), prog = $('[data-aprog]', node);
+    const is = (s, a) => AUDIO.playing && AUDIO.current && AUDIO.current.s === s && AUDIO.current.a === a;
+    const sync = () => {
+      const on = is(q.audio.s, q.audio.a); bar.classList.toggle('playing', !!on); pb.innerHTML = on ? ICON.pause : ICON.play;
+      $$('.opt-play', node).forEach((b) => { const o = is(+b.dataset.ps, +b.dataset.pa); b.classList.toggle('on', !!o); b.innerHTML = o ? ICON.pause : ICON.play; });
+    };
+    const off = AUDIO.on((type) => {
+      if (type === 'error') { bar.classList.add('err'); nameEl.textContent = T('audio.err'); }
+      if (type === 'blocked') nameEl.textContent = T('audio.tap');
+      if (type === 'play' || type === 'playing') bar.classList.remove('err');
+      sync();
+    });
+    const onTime = () => { const a = AUDIO.el; if (a.duration) prog.style.width = `${(a.currentTime / a.duration) * 100}%`; };
+    AUDIO.el.addEventListener('timeupdate', onTime);
+    pb.onclick = () => { AUDIO.toggle(q.audio.s, q.audio.a, settings.reciter); };
+    node.addEventListener('click', (e) => { const b = e.target.closest('.opt-play'); if (b) AUDIO.toggle(+b.dataset.ps, +b.dataset.pa, settings.reciter); });
+    return () => { off(); AUDIO.el.removeEventListener('timeupdate', onTime); };
+  }
+  const audioBarHtml = () => `<div class="audiobar" data-audio><button class="play" data-play aria-label="${esc(T('play.aria'))}">${ICON.play}</button>
+    <div class="ab-mid"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ab-prog"><i data-aprog></i></div></div>
+    <span class="ab-name" data-aname>${esc(reciterName())}</span></div>`;
+
+  /* ---------- QUIZ SESSION ---------- */
   function startSession(cfg) {
     const sess = Object.assign({ ri: 0, qi: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], roundScores: [] }, cfg);
     sess.total = sess.rounds.reduce((t, r) => t + r.questions.length, 0);
@@ -228,21 +407,22 @@
     runSession(sess);
   }
   function runSession(sess) {
+    const label = () => (sess.labelFn ? sess.labelFn() : T(sess.labelKey));
     const shell = h(`<section class="quiz">
       <div class="qtop">
-        <button class="btn ghost small" data-act="quit" aria-label="Quit quiz">${ICON.cross} Quit</button>
-        <div class="qmeta"><span class="pill" data-label></span><span class="qcount" data-count></span></div>
-        <div class="qstats"><span class="stat star">${ICON.star}<b data-score>0</b></span><span class="stat streak" data-streak hidden>${ICON.flame}<b>0</b></span></div>
+        <button class="btn ghost small" data-act="quit" aria-label="${esc(T('quit'))}">${ic('logout')} ${T('quit')}</button>
+        <div class="qmeta"><span class="pill">${ic(sess.icon || 'target')}<span data-label></span></span><span class="qcount" data-count></span></div>
+        <div class="qstats"><span class="stat star" data-star>${ICON.star}<b data-score>${N(0)}</b></span><span class="stat streak" data-streak hidden>${ICON.flame}<b>0</b></span></div>
       </div>
       <div class="progress" aria-hidden="true"><i data-prog></i></div>
       <div class="stage" data-stage></div>
     </section>`);
     setView(shell, 'play');
-    $('[data-label]', shell).textContent = sess.label;
-    let timer = null, alive = true;
+    $('[data-label]', shell).textContent = label();
+    let timer = null, alive = true, shownScore = 0;
     const stage = $('[data-stage]', shell);
     const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
-    cleanup = () => { alive = false; stopTimer(); document.removeEventListener('keydown', onKey); };
+    cleanup = () => { alive = false; stopTimer(); document.removeEventListener('keydown', onKey); current && current.dispose && current.dispose(); };
     let current = null;
     const onKey = (e) => {
       if (!alive || e.target.closest('input,select,textarea') || document.querySelector('.modal-back')) return;
@@ -252,78 +432,51 @@
     };
     document.addEventListener('keydown', onKey);
     $('[data-act="quit"]', shell).onclick = () => {
-      const m = modal(`<h2>Quit this quiz?</h2><p class="muted">Your progress in this game will be lost.</p><div class="row end"><button class="btn ghost" data-close>Keep playing</button><button class="btn danger" id="yes">Quit</button></div>`);
+      const m = modal(`<h2>${ic('logout')} ${T('quit.t')}</h2><p class="muted">${T('quit.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('quit.keep')}</button><button class="btn danger" id="yes">${T('quit')}</button></div>`);
       $('#yes', m.el).onclick = () => { m.close(); location.hash = '#/'; };
     };
-    const updateStats = () => {
-      $('[data-score]', shell).textContent = sess.score;
-      const st = $('[data-streak]', shell); st.hidden = sess.streak < 2; $('b', st).textContent = sess.streak;
+    const updateStats = (animate) => {
+      const el = $('[data-score]', shell); if (animate) { countTo(el, shownScore, sess.score); bump($('[data-star]', shell)); } else el.textContent = N(sess.score);
+      shownScore = sess.score;
+      const st = $('[data-streak]', shell); st.hidden = sess.streak < 2; $('b', st).textContent = N(sess.streak); if (animate && sess.streak >= 2) bump(st);
     };
     const done = (qIndex) => { $('[data-prog]', shell).style.width = `${(qIndex / sess.total) * 100}%`; };
     let globalIndex = 0;
 
     function roundIntro() {
       const r = sess.rounds[sess.ri];
-      stage.replaceChildren(h(`<div class="round-intro anim-pop"><span class="rn">${esc(r.title.split(':')[0])}</span><h2>${esc(r.title.split(':')[1] || r.title)}</h2><p class="lead">${esc(r.blurb || '')}</p>
-        <ul class="chips"><li>${r.questions.length} questions</li><li>×${r.mult} points</li><li>${r.lifelines} × 50:50</li></ul>
-        <button class="btn primary big" data-go>Start round ${ICON.arrow}</button></div>`));
+      stage.replaceChildren(h(`<div class="round-intro anim-pop"><div class="big-ico">${ic(r.icon || 'trophy')}</div><span class="rn">${T('round', { n: r.n })}</span><h2>${T(`r.${r.n}.t`)}</h2><p class="lead">${T(`r.${r.n}.b`)}</p>
+        <ul class="chips"><li>${ic('list')} ${T('r.count', { n: r.questions.length })}</li><li>${ic('sparkles')} ${T('r.mult', { n: N(r.mult) })}</li><li>${ICON.half} ${T('r.life', { n: r.lifelines })}</li></ul>
+        <button class="btn primary big" data-go>${T('r.start')} ${ICON.arrow}</button></div>`));
       $('[data-go]', stage).onclick = () => { SFX.click(); sess.qi = 0; r.lifeLeft = r.lifelines; showQuestion(); };
-      $('[data-count]', shell).textContent = r.title.split(':')[0];
+      $('[data-count]', shell).textContent = roundName(r);
     }
 
     function showQuestion() {
       if (!alive) return;
       const r = sess.rounds[sess.ri], q = r.questions[sess.qi];
       if (r.lifeLeft == null) r.lifeLeft = r.lifelines;
-      current = { q, answered: false, hidden: [] };
-      const art = artFor(q.art.s, q.art.a);
-      const hideArt = !settings.art ? 'off' : q.art.hideUntilAnswered ? 'hidden' : 'show';
+      current = { q, answered: false };
       const full = q.verse;
-      const arHtml = q.show.ar === true ? esc(full.ar) : q.show.ar === 'partial' ? esc(q.partial) : '';
-      const bnHtml = q.show.bn === true ? esc(full.bn) : '';
-      const optHtml = q.options.map((o, i) => {
-        let inner;
-        if (o.title) inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(o.title)}</span></span><span class="o-sub">${esc(o.sub)}</span>`;
-        else if (o.bn) inner = `<span class="o-bn">${esc(o.bn)}</span>`;
-        else if (o.ar) inner = `<span class="o-arv" lang="ar" dir="rtl">${esc(o.ar)}</span>`;
-        else inner = `<span class="o-num">Verse ${o.num}</span>`;
-        return `<button class="opt ${o.title ? 'opt-surah' : o.num ? 'opt-num' : 'opt-text'} anim-opt" style="--i:${i}" data-i="${i}"><span class="k">${i + 1}</span>${inner}</button>`;
-      }).join('');
-      const node = h(`<div class="qwrap anim-slide">
-        <div class="qcard ${hideArt}">
-          <div class="art ${hideArt}" data-art><div class="art-svg">${art.svg}</div><div class="art-cover" aria-hidden="true"><span>?</span></div><div class="art-cap">${esc(art.label)}</div></div>
+      const arHtml = q.show.ar === true ? arWords(full.ar) : q.show.ar === 'partial' ? arWords(q.partial) : '';
+      const bnHtml = q.show.bn === true ? mean(full) : '';
+      const node = h(`<div class="qwrap anim-slide kind-${q.kind}">
+        <div class="qcard">
+          <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
           <div class="vbox">
-            <div class="prompt">${esc(q.prompt)}</div>
             <div class="arabic ${arSize(Math.max(full.w, 1))} ${q.show.ar ? '' : 'none'}" lang="ar" dir="rtl" data-ar>${arHtml}</div>
-            <div class="bangla" lang="bn" data-bn>${bnHtml}</div>
-            <div class="audiobar" data-audio><button class="play" data-play aria-label="Play recitation">${ICON.play}</button>
-              <div class="ab-mid"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ab-prog"><i data-aprog></i></div></div>
-              <span class="ab-name" data-aname>${esc(reciterName())}</span></div>
+            <div class="bangla${mcls()}" lang="${I18N.lang}" data-bn>${bnHtml}</div>
           </div>
-          <div class="timer" data-timer><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" data-ring/></svg><b data-secs>${q.jackpot ? '' : Math.ceil(q.time)}</b></div>
+          <div class="cfoot">${audioBarHtml()}${r.lifelines ? `<button class="btn small ghost lifeline" data-5050 ${r.lifeLeft > 0 ? '' : 'disabled'}>${ICON.half} ${T('life')} <small>${T('life.left', { n: r.lifeLeft })}</small></button>` : ''}</div>
+          <div class="timer" data-timer><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" data-ring/></svg><b data-secs>${N(Math.ceil(q.time))}</b></div>
         </div>
-        <div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${optHtml}</div>
-        <div class="lifebar">${r.lifelines && !q.jackpot ? `<button class="btn small ghost" data-5050 ${r.lifeLeft > 0 ? '' : 'disabled'}>${ICON.half} 50:50 <small>(${r.lifeLeft} left)</small></button>` : ''}</div>
+        <div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div>
         <div class="feedback" data-fb hidden aria-live="polite"></div>
       </div>`);
       stage.replaceChildren(node);
-      $('[data-count]', shell).textContent = r.title && sess.rounds.length > 1 ? `${r.title.split(':')[0]} · Q ${sess.qi + 1}/${r.questions.length}` : `Question ${globalIndex + 1} of ${sess.total}`;
-      updateStats(); done(globalIndex);
-      // audio
-      const playBtn = $('[data-play]', node), audioBar = $('[data-audio]', node), prog = $('[data-aprog]', node);
-      const sync = () => { const on = AUDIO.playing && AUDIO.current && AUDIO.current.s === q.audio.s && AUDIO.current.a === q.audio.a; audioBar.classList.toggle('playing', !!on); playBtn.innerHTML = on ? ICON.pause : ICON.play; };
-      const off = AUDIO.on((type) => {
-        if (type === 'error') { audioBar.classList.add('err'); $('[data-aname]', node).textContent = 'Audio unavailable (offline?)'; }
-        if (type === 'blocked') $('[data-aname]', node).textContent = 'Tap play to listen';
-        if (type === 'play' || type === 'playing') audioBar.classList.remove('err');
-        sync();
-      });
-      const onTime = () => { const a = AUDIO.el; if (a.duration) prog.style.width = `${(a.currentTime / a.duration) * 100}%`; };
-      AUDIO.el.addEventListener('timeupdate', onTime);
-      const prevCleanup = cleanup;
-      current.dispose = () => { off(); AUDIO.el.removeEventListener('timeupdate', onTime); };
-      cleanup = () => { current && current.dispose && current.dispose(); prevCleanup(); };
-      playBtn.onclick = () => { AUDIO.toggle(q.audio.s, q.audio.a, settings.reciter); };
+      $('[data-count]', shell).textContent = sess.rounds.length > 1 ? T('qn.r', { r: roundName(r), i: sess.qi + 1, n: r.questions.length }) : T('qn', { i: globalIndex + 1, n: sess.total });
+      updateStats(false); done(globalIndex);
+      current.dispose = bindAudioUi(node, q, $('[data-aname]', node));
       if (settings.autoplay && q.audio.auto) { AUDIO.play(q.audio.s, q.audio.a, settings.reciter); }
       // timer
       const ring = $('[data-ring]', node), secs = $('[data-secs]', node), timerEl = $('[data-timer]', node);
@@ -334,29 +487,27 @@
       stopTimer();
       timer = setInterval(() => {
         const left = timeLeft(), f = left / q.time;
-        ring.style.strokeDashoffset = C * (1 - f); secs.textContent = Math.ceil(left);
+        ring.style.strokeDashoffset = C * (1 - f); secs.textContent = N(Math.ceil(left));
         timerEl.dataset.state = f > 0.5 ? 'ok' : f > 0.25 ? 'warn' : 'low';
         if (left <= 3.05 && Math.ceil(left) !== lastTick && left > 0) { lastTick = Math.ceil(left); SFX.tick(); }
         if (left <= 0) { stopTimer(); answer(-1); }
       }, 100);
       ring.style.strokeDashoffset = 0; timerEl.dataset.state = 'ok';
-      // options
-      $('[data-options]', node).onclick = (e) => { const b = e.target.closest('.opt'); if (b && !b.disabled && !current.answered) answer(+b.dataset.i); };
+      $('[data-options]', node).addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b && !b.disabled && !current.answered) answer(+b.dataset.i); });
       const lb = $('[data-5050]', node);
       if (lb) lb.onclick = () => {
         if (r.lifeLeft <= 0 || current.answered) return;
         r.lifeLeft--; current.helped = true; SFX.click();
-        const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer); E.shuffle(wrong).slice(0, 2).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.classList.add('gone'); });
-        lb.disabled = true; lb.querySelector('small').textContent = `(${r.lifeLeft} left)`;
+        const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer); E.shuffle(wrong).slice(0, 2).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); });
+        lb.disabled = true; lb.querySelector('small').textContent = T('life.left', { n: r.lifeLeft });
       };
     }
 
     function reveal(node, q) {
       const full = q.verse;
-      $('[data-art]', node).classList.remove('hidden'); $('.qcard', node).classList.remove('hidden');
       const ar = $('[data-ar]', node);
-      if (q.show.ar !== true) { ar.classList.remove('none'); ar.textContent = full.ar; ar.classList.add('revealed'); }
-      const bn = $('[data-bn]', node); if (q.show.bn !== true) { bn.textContent = full.bn; bn.classList.add('revealed'); }
+      if (q.show.ar !== true) { ar.classList.remove('none'); ar.innerHTML = arWords(full.ar); ar.classList.add('revealed'); }
+      const bn = $('[data-bn]', node); if (q.show.bn !== true) { bn.innerHTML = mean(full); bn.classList.add('revealed'); }
     }
 
     function answer(idx) {
@@ -370,19 +521,25 @@
       r.pts = (r.pts || 0) + pts; r.right = (r.right || 0) + (ok ? 1 : 0);
       sess.log.push({ q, chosen: idx, ok, pts, timedOut, sec: q.time - left, round: sess.ri });
       $$('.opt', node).forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); else b.classList.add('dim'); });
+      $('[data-options]', node).classList.add('answered'); node.classList.add('is-answered');
+      const goodBtn = $$('.opt', node)[q.answer]; if (goodBtn && !reduced()) setTimeout(() => goodBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
       $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
       $('[data-timer]', node).dataset.state = ok ? 'ok' : 'low';
       reveal(node, q);
-      updateStats();
+      updateStats(true);
+      if (ok) { const el = $$('.opt', node)[idx]; burstAt(el); scorePop(el, `+${N(pts)}`); streakBanner(sess.streak); }
       const s = nameOf(q.verse.s);
       const isLast = sess.qi + 1 >= r.questions.length && sess.ri + 1 >= sess.rounds.length;
       const fb = $('[data-fb]', node); fb.hidden = false; fb.className = `feedback ${ok ? 'ok' : 'bad'} anim-pop`;
-      fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : ICON.cross}</span><div><b>${ok ? 'Correct!' : timedOut ? "Time's up!" : 'Not quite.'}</b>${ok ? `<span class="pts">+${pts} points${q.time && left / q.time > 0.6 ? ' · quick!' : ''}</span>` : ''}</div></div>
-        <p class="fb-ans">This is <b>Surah ${esc(s.en)}</b> <span lang="ar" class="ar-inline">${esc(s.ar)}</span>, verse <b>${q.verse.a}</b> <span class="muted">(${q.verse.s}:${q.verse.a})</span> — “${esc(s.bn)}”.</p>
-        <button class="btn primary big" data-next>${isLast ? 'See results' : 'Next'} ${ICON.arrow}</button>`;
+      const explain = q.kind === 'nextverse'
+        ? T('fb.follow', { name: esc(s.en), ref: N(`${q.verse.s}:${q.verse.a + 1}`) })
+        : T('fb.is', { name: esc(s.en), ar: `<span lang="ar" class="ar-inline">${esc(s.ar)}</span>`, a: N(q.verse.a), ref: N(`${q.verse.s}:${q.verse.a}`), m: esc(I18N.surahSub(q.verse.s)) });
+      fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : ICON.cross}</span><div><b>${ok ? T('fb.ok') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
+        <p class="fb-ans">${explain}</p>
+        <button class="btn primary big" data-next>${isLast ? T('results') : T('next')} ${ICON.arrow}</button>`;
       $('[data-next]', node).onclick = next;
       setTimeout(() => { const nb = $('[data-next]', node); if (nb && alive) nb.focus({ preventScroll: true }); }, 50);
-      fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      fb.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }
 
     function next() {
@@ -392,15 +549,14 @@
       globalIndex++; sess.qi++;
       const r = sess.rounds[sess.ri];
       if (sess.qi >= r.questions.length) {
-        sess.roundScores.push({ title: r.title, pts: r.pts || 0, right: r.right || 0, total: r.questions.length, mult: r.mult });
+        sess.roundScores.push({ n: r.n, pts: r.pts || 0, right: r.right || 0, total: r.questions.length, mult: r.mult });
         sess.ri++;
         if (sess.ri >= sess.rounds.length) { done(sess.total); finish(sess); return; }
         sess.qi = 0;
-        if (sess.rounds[sess.ri].intro) { cleanupDispose(); roundIntro(); return; }
+        if (sess.rounds[sess.ri].intro) { roundIntro(); return; }
       }
       showQuestion();
     }
-    const cleanupDispose = () => { };
     if (sess.rounds[0].intro) roundIntro(); else showQuestion();
   }
 
@@ -409,47 +565,49 @@
     location.hash = '#/play';
     const sess = { mode: 'jackpot', duration, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], i: 0 };
     const shell = h(`<section class="quiz jackpot">
-      <div class="qtop"><button class="btn ghost small" data-act="quit">${ICON.cross} Quit</button>
-        <div class="bigclock" data-clock aria-live="off">${fmtTime(duration)}</div>
-        <div class="qstats"><span class="stat star">${ICON.star}<b data-score>0</b></span><span class="stat streak" data-streak hidden>${ICON.flame}<b>0</b></span></div></div>
+      <div class="qtop"><button class="btn ghost small" data-act="quit">${ic('logout')} ${T('quit')}</button>
+        <div class="bigclock" data-clock aria-live="off">${ic('clock')}<span>${fmtTime(duration)}</span></div>
+        <div class="qstats"><span class="stat star" data-star>${ICON.star}<b data-score>${N(0)}</b></span><span class="stat streak" data-streak hidden>${ICON.flame}<b>0</b></span></div></div>
       <div class="progress clockbar" aria-hidden="true"><i data-prog></i></div>
       <div class="stage" data-stage></div></section>`);
     setView(shell, 'play');
     const stage = $('[data-stage]', shell);
-    let alive = true, q = null, qStart = 0, locked = false, timerId = null;
+    let alive = true, q = null, qStart = 0, locked = false, timerId = null, shownScore = 0;
     const t0 = performance.now(); let lastTick = -1;
     const left = () => Math.max(0, duration - (performance.now() - t0) / 1000);
     const onKey = (e) => { if (!alive || document.querySelector('.modal-back')) return; if (/^[1-4]$/.test(e.key) && !locked) { const b = $$('.opt', stage)[+e.key - 1]; if (b) b.click(); } else if (e.key.toLowerCase() === 'p') { const pb = $('[data-play]', stage); if (pb) pb.click(); } };
     document.addEventListener('keydown', onKey);
-    cleanup = () => { alive = false; clearInterval(timerId); document.removeEventListener('keydown', onKey); };
+    let offAudio = null;
+    cleanup = () => { alive = false; clearInterval(timerId); document.removeEventListener('keydown', onKey); offAudio && offAudio(); };
     $('[data-act="quit"]', shell).onclick = () => {
-      const m = modal(`<h2>Quit Jackpot?</h2><p class="muted">Your score will not be saved.</p><div class="row end"><button class="btn ghost" data-close>Keep playing</button><button class="btn danger" id="yes">Quit</button></div>`);
+      const m = modal(`<h2>${ic('logout')} ${T('quit.jt')}</h2><p class="muted">${T('quit.js')}</p><div class="row end"><button class="btn ghost" data-close>${T('quit.keep')}</button><button class="btn danger" id="yes">${T('quit')}</button></div>`);
       $('#yes', m.el).onclick = () => { m.close(); location.hash = '#/'; };
     };
-    const clock = $('[data-clock]', shell), prog = $('[data-prog]', shell);
+    const clock = $('[data-clock]', shell), clockT = $('span', clock), prog = $('[data-prog]', shell);
     timerId = setInterval(() => {
-      const l = left(); clock.textContent = fmtTime(Math.ceil(l)); prog.style.width = `${(1 - l / duration) * 100}%`;
+      const l = left(); clockT.textContent = fmtTime(Math.ceil(l)); prog.style.width = `${(1 - l / duration) * 100}%`;
       clock.classList.toggle('low', l <= 15);
       if (l <= 10 && Math.ceil(l) !== lastTick && l > 0) { lastTick = Math.ceil(l); SFX.tick(); }
-      if (l <= 0) { clearInterval(timerId); alive = false; document.removeEventListener('keydown', onKey); AUDIO.stop(); jackpotResults(sess); }
+      if (l <= 0) { clearInterval(timerId); alive = false; document.removeEventListener('keydown', onKey); offAudio && offAudio(); AUDIO.stop(); jackpotResults(sess); }
     }, 200);
-    const updateStats = () => { $('[data-score]', shell).textContent = sess.score; const st = $('[data-streak]', shell); st.hidden = sess.streak < 2; $('b', st).textContent = sess.streak; };
+    const updateStats = (animate) => {
+      const el = $('[data-score]', shell); if (animate) { countTo(el, shownScore, sess.score); bump($('[data-star]', shell)); } else el.textContent = N(sess.score);
+      shownScore = sess.score;
+      const st = $('[data-streak]', shell); st.hidden = sess.streak < 2; $('b', st).textContent = N(sess.streak); if (animate && sess.streak >= 2) bump(st);
+    };
     function nextQ() {
       if (!alive) return;
+      offAudio && offAudio();
       q = E.jackpotNext(sess.i++); locked = false; qStart = performance.now();
-      const art = artFor(q.art.s, q.art.a), full = q.verse;
-      const node = h(`<div class="qwrap anim-slide fast"><div class="qcard ${settings.art ? 'show' : 'off'}">
-        <div class="art ${settings.art ? 'show' : 'off'}"><div class="art-svg">${art.svg}</div></div>
-        <div class="vbox"><div class="prompt">Which Surah is this verse from?</div>
-          <div class="arabic ${arSize(full.w)}" lang="ar" dir="rtl">${esc(full.ar)}</div>
-          <div class="bangla" lang="bn">${esc(full.bn)}</div>
-          <div class="audiobar" data-audio><button class="play" data-play aria-label="Play recitation">${ICON.play}</button><div class="ab-mid"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ab-prog"><i></i></div></div><span class="ab-name">${esc(reciterName())}</span></div></div></div>
-        <div class="options grid2" data-options>${q.options.map((o, i) => `<button class="opt opt-surah" data-i="${i}"><span class="k">${i + 1}</span><span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(o.title)}</span></span><span class="o-sub">${esc(o.sub)}</span></button>`).join('')}</div></div>`);
+      const full = q.verse;
+      const node = h(`<div class="qwrap anim-slide fast kind-surah"><div class="qcard">
+        <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
+        <div class="vbox"><div class="arabic ${arSize(full.w)}" lang="ar" dir="rtl">${arWords(full.ar)}</div>
+          <div class="bangla${mcls()}" lang="${I18N.lang}">${mean(full)}</div></div>
+        <div class="cfoot">${audioBarHtml()}</div></div>
+        <div class="options grid2" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div></div>`);
       stage.replaceChildren(node);
-      const pb = $('[data-play]', node), bar = $('[data-audio]', node);
-      pb.onclick = () => AUDIO.toggle(q.audio.s, q.audio.a, settings.reciter);
-      const off = AUDIO.on(() => { const on = AUDIO.playing; bar.classList.toggle('playing', on); pb.innerHTML = on ? ICON.pause : ICON.play; });
-      node.dataset.off = '1'; node._off = off;
+      offAudio = bindAudioUi(node, q, $('[data-aname]', node));
       $('[data-options]', node).onclick = (e) => {
         const b = e.target.closest('.opt'); if (!b || locked) return; locked = true;
         const i = +b.dataset.i, ok = i === q.answer, sec = (performance.now() - qStart) / 1000;
@@ -458,87 +616,100 @@
         else { sess.streak = 0; sess.wrong++; SFX.wrong(); }
         sess.log.push({ q, chosen: i, ok, pts, sec });
         $$('.opt', node).forEach((x, k) => { x.disabled = true; if (k === q.answer) x.classList.add('correct'); else if (k === i) x.classList.add('wrong'); else x.classList.add('dim'); });
-        updateStats();
-        const pop = h(`<div class="pop ${ok ? 'ok' : 'bad'}">${ok ? `+${pts}` : `${esc(nameOf(q.verse.s).en)}`}</div>`); b.append(pop);
-        setTimeout(() => { off(); AUDIO.stop(); nextQ(); }, ok ? 650 : 1100);
+        $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
+        updateStats(true);
+        if (ok) { burstAt(b, 12); streakBanner(sess.streak); }
+        b.append(h(`<div class="pop ${ok ? 'ok' : 'bad'}">${ok ? `+${N(pts)}` : esc(nameOf(q.verse.s).en)}</div>`));
+        setTimeout(() => { AUDIO.stop(); nextQ(); }, ok ? 650 : 1100);
       };
     }
     nextQ();
   }
 
   /* ---------- RESULTS ---------- */
-  function confetti(n = 70) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const box = h('<div class="confetti" aria-hidden="true"></div>'); const cols = ['#d9b25a', '#1f9d6a', '#f2e6c2', '#2f7fc4', '#c0392b'];
-    for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2.2 + Math.random() * 2}s;transform:rotate(${Math.random() * 360}deg)`; box.append(s); }
-    document.body.append(box); setTimeout(() => box.remove(), 5200);
-  }
-  const verdict = (pct) => (pct >= 90 ? ['Outstanding!', 'You know these verses beautifully.'] : pct >= 70 ? ['Great job!', 'Your recognition is strong. Keep going.'] : pct >= 50 ? ['Good effort', 'You are getting there. Practise the surahs you missed.'] : ['Keep learning', 'Every quiz makes the verses more familiar. Try Surah Practice to focus.']);
+  const verdictN = (pct) => (pct >= 90 ? 1 : pct >= 70 ? 2 : pct >= 50 ? 3 : 4);
   const starsFor = (pct) => (pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0);
+  const trunc = (t, n) => (t.length > n ? t.slice(0, n) + '…' : t);
+  function optLabel(o) {
+    if (o.title) return o.title; if (o.m) return trunc(I18N.meaning(o), 90); if (o.num) return T('opt.verse', { n: o.num }); if (o.ar) return trunc(o.ar, 60); return '—';
+  }
   function reviewList(log) {
-    return `<details class="review"><summary>Review your answers (${log.length})</summary><ol>${log.map((l) => {
+    return `<details class="review"><summary>${ic('eye')} ${T('res.review', { n: log.length })}</summary><ol>${log.map((l) => {
       const q = l.q, s = nameOf(q.verse.s);
-      const mine = l.chosen >= 0 ? (q.options[l.chosen].title || q.options[l.chosen].num && `Verse ${q.options[l.chosen].num}` || '—') : 'No answer';
-      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(s.en)} ${q.verse.s}:${q.verse.a}</b> <span class="muted">${esc(q.prompt)}</span>${l.ok ? '' : `<div class="muted small">Your answer: ${esc(mine)}</div>`}<div class="rv" lang="ar" dir="rtl">${esc(q.verse.ar.length > 140 ? q.verse.ar.slice(0, 140) + '…' : q.verse.ar)}</div><div class="rb" lang="bn">${esc(q.verse.bn)}</div></div><button class="btn small ghost" data-listen="${q.verse.s}:${q.verse.a}">${ICON.play}</button></li>`;
+      const mine = l.chosen >= 0 ? optLabel(q.options[l.chosen]) : T('res.none');
+      const nextV = q.kind === 'nextverse' ? q.options[q.answer] : null;
+      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(s.en)} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div><div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div><div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
     }).join('')}</ol></details>`;
   }
   function bindReview(root) { root.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (!b) return; const [s, a] = b.dataset.listen.split(':').map(Number); AUDIO.toggle(s, a, settings.reciter); }); }
+  let lastResults = null;
   function resultsView({ title, sess, extra, again, accKey }) {
-    const total = sess.log.length, pct = total ? Math.round((sess.correct / total) * 100) : 0, [vt, vs] = verdict(pct), st = starsFor(pct);
+    lastResults = () => resultsView({ title, sess, extra, again, accKey });
+    const total = sess.log.length, pct = total ? Math.round((sess.correct / total) * 100) : 0, vn = verdictN(pct), st = starsFor(pct);
     const avg = total ? (sess.log.reduce((t, l) => t + (l.sec || 0), 0) / total).toFixed(1) : '0';
+    const stat = (i, n, icon, val, lab) => `<div style="--i:${i}"><b>${val}</b><span>${ic(icon)} ${lab}</span></div>`;
     const v = h(`<div class="results card anim-pop">
-      <p class="eyebrow">${esc(title)}</p><h1>${vt}</h1><p class="lead">${vs}</p>
-      <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? 'on' : ''}" style="--d:${i * 0.2}s">${ICON.star}</span>`).join('')}</div>
-      <div class="bigscore"><span>${sess.score}</span><small>points</small>${extra && extra.newBest ? '<em class="newbest">New best!</em>' : best[accKey] ? `<em>Best: ${best[accKey]}</em>` : ''}</div>
+      <p class="eyebrow">${ic('award')} ${esc(typeof title === 'function' ? title() : title)}</p><h1>${T('v.' + vn)}</h1><p class="lead">${T(`v.${vn}s`)}</p>
+      <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? 'on' : ''}" style="--d:${i * 0.25}s">${ICON.star}</span>`).join('')}</div>
+      <div class="bigscore"><span data-bigscore>${N(sess.score)}</span><small>${T('res.points')}</small>${extra && extra.newBest ? `<em class="newbest">${T('res.newbest')}</em>` : best[accKey] ? `<em>${T('res.best', { n: N(best[accKey]) })}</em>` : ''}</div>
       <div class="stat-grid">
-        <div><b>${sess.correct}</b><span>Correct</span></div><div><b>${sess.wrong}</b><span>Incorrect</span></div>
-        <div><b>${pct}%</b><span>Accuracy</span></div><div><b>${sess.bestStreak}</b><span>Best streak</span></div>
-        <div><b>${avg}s</b><span>Avg. time</span></div><div><b>${total}</b><span>Answered</span></div></div>
-      ${extra && extra.html || ''}
-      <div class="row center"><button class="btn primary big" data-again>${ICON.play} Play again</button><a class="btn big ghost" href="#/">${ICON.home} Home</a></div>
+        ${stat(0, 0, 'check', N(sess.correct), T('res.correct'))}${stat(1, 0, 'cross', N(sess.wrong), T('res.wrong'))}${stat(2, 0, 'target', N(pct) + '%', T('res.acc'))}
+        ${stat(3, 0, 'flame', N(sess.bestStreak), T('res.streak'))}${stat(4, 0, 'clock', N(avg) + (I18N.lang === 'bn' ? ' সে.' : 's'), T('res.avg'))}${stat(5, 0, 'list', N(total), T('res.answered'))}</div>
+      ${extra && extra.html ? extra.html() : ''}
+      <div class="row center"><button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button><a class="btn big ghost" href="#/">${ICON.home} ${T('res.home')}</a></div>
       ${reviewList(sess.log)}</div>`);
     setView(v, 'results'); bindReview(v);
     $('[data-again]', v).onclick = again;
+    const big = $('[data-bigscore]', v); big.textContent = N(0); countTo(big, 0, sess.score);
     if (pct >= 60) { SFX.fanfare(); confetti(pct >= 85 ? 110 : 60); }
   }
   function finish(sess) {
     location.hash = '#/results';
     if (sess.mode === 'match') {
       const nb = setBest('match', sess.score);
-      const rows = sess.roundScores.map((r) => `<tr><td>${esc(r.title)}</td><td>${r.right}/${r.total}</td><td>×${r.mult}</td><td><b>${r.pts}</b></td></tr>`).join('');
-      resultsView({ title: 'Match Mode complete', sess, accKey: 'match', extra: { newBest: nb, html: `<table class="rounds"><thead><tr><th>Round</th><th>Correct</th><th>Multiplier</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>` }, again: viewMatch });
+      resultsView({ title: () => T('res.matchDone'), sess, accKey: 'match', extra: { newBest: nb, html: () => `<table class="rounds"><thead><tr><th>${T('res.rround')}</th><th>${T('res.correct')}</th><th>${T('res.mult')}</th><th>${T('res.pts')}</th></tr></thead><tbody>${sess.roundScores.map((r) => `<tr><td>${T('round', { n: r.n })}: ${T(`r.${r.n}.t`)}</td><td>${N(r.right + '/' + r.total)}</td><td>×${N(r.mult)}</td><td><b>${N(r.pts)}</b></td></tr>`).join('')}</tbody></table>` }, again: viewMatch });
     } else if (sess.mode === 'surah') {
-      const key = 'surah'; const nb = setBest(key, sess.score);
-      resultsView({ title: sess.label, sess, accKey: key, extra: { newBest: nb, html: `<p class="center"><a class="btn small" href="#/surah">Practise another Surah</a></p>` }, again: () => { startSession(Object.assign({}, sess, { ri: 0, qi: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], roundScores: [], rounds: [{ title: '', questions: E.surahQuiz(sess.surah, sess.rounds[0].questions[0].diff, sess.rounds[0].questions.length), mult: 1, lifelines: 2 }] })); } });
+      const nb = setBest('surah', sess.score);
+      resultsView({ title: () => `${nameOf(sess.surah).en} · ${T('diff.' + sess.diff)}`, sess, accKey: 'surah', extra: { newBest: nb, html: () => `<p class="center"><a class="btn small" href="#/surah">${ic('book')} ${T('s.another')}</a></p>` }, again: () => { startSession(Object.assign({}, sess, { ri: 0, qi: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], roundScores: [], rounds: [{ questions: E.surahQuiz(sess.surah, sess.diff, sess.rounds[0].questions.length), mult: 1, lifelines: 2 }] })); } });
+    } else if (sess.mode === 'next') {
+      const nb = setBest('next', sess.score);
+      resultsView({ title: () => T('res.nextTitle'), sess, accKey: 'next', extra: { newBest: nb }, again: viewNext });
     } else {
       const nb = setBest('general', sess.score);
-      resultsView({ title: 'Guess the Surah', sess, accKey: 'general', extra: { newBest: nb }, again: viewGeneral });
+      resultsView({ title: () => T('res.generalTitle'), sess, accKey: 'general', extra: { newBest: nb }, again: viewGeneral });
     }
   }
   function jackpotResults(sess) {
     location.hash = '#/results';
     const key = sess.duration === 180 ? 'jackpot3' : 'jackpot2';
     const nb = setBest(key, sess.score); setBest('jackpot', sess.score);
-    resultsView({ title: `Jackpot · ${sess.duration / 60} minutes`, sess, accKey: key, extra: { newBest: nb, html: '<p class="muted center small">Time is up! Here is how you did.</p>' }, again: viewJackpot });
+    resultsView({ title: () => T('res.jt', { n: sess.duration / 60 }), sess, accKey: key, extra: { newBest: nb, html: () => `<p class="muted center small">${T('res.jdone')}</p>` }, again: viewJackpot });
   }
 
   /* ---------- router ---------- */
-  const routes = { '': viewHome, '#/': viewHome, '#/general': viewGeneral, '#/match': viewMatch, '#/jackpot': viewJackpot, '#/surah': viewSurah };
-  let lastHash = null;
+  const routes = { '': viewHome, '#/': viewHome, '#/general': viewGeneral, '#/next': viewNext, '#/match': viewMatch, '#/jackpot': viewJackpot, '#/surah': viewSurah, '#/about': viewAbout };
   function route() {
     const hsh = location.hash;
     if (hsh === '#/play' || hsh === '#/results') {
       if (app.firstElementChild && (app.firstElementChild.classList.contains('quiz') || app.firstElementChild.classList.contains('results'))) return;   // our own navigation
       location.hash = '#/'; return;
     }
-    // leaving a running quiz via browser back/nav: just switch
     (routes[hsh] || viewHome)();
   }
   window.addEventListener('hashchange', route);
+  /* language switch: re-render whatever is on screen (disabled while a quiz is running) */
+  I18N.on(() => {
+    $$('.modal-back').forEach((m) => m.remove());
+    applyStatic();
+    if (document.body.dataset.view === 'results' && lastResults) lastResults(); else route();
+  });
   $('#nav-toggle').onclick = () => document.body.classList.toggle('nav-open');
   $$('.nav a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
+  const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
+  window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);
   G.APP = { route };
+  applyStatic();
   route();
   document.body.classList.add('ready');
 })((window.GTV = window.GTV || {}));
