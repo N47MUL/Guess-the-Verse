@@ -31,7 +31,7 @@
 .ord-actions { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
 @media (max-width: 640px) { .ord-body .o-arv { font-size: 1.2rem; } .ord-actions .btn { flex: 1; justify-content: center; } }
 .m-order { --tint: #e6f0fd; --acc: #2a73c4; } .m-vnum { --tint: #efe9fc; --acc: #6f5fd6; } .m-makki { --tint: #fdf0d3; --acc: #b9810f; }
-.m-facts { --tint: #e0f5f1; --acc: #178f7e; } .m-fillaudio { --tint: #fde6ee; --acc: #d2457a; } .m-listen { --tint: #e3f6e8; --acc: #23a35d; }
+.m-facts { --tint: #e0f5f1; --acc: #178f7e; } .m-fillaudio { --tint: #fde6ee; --acc: #d2457a; } .m-listen { --tint: color-mix(in srgb, var(--green) 16%, var(--card)); --acc: var(--green-d); }
 @media (min-width: 1100px) { .modes .mode-grid.mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* English transliteration under verses */

@@ -103,7 +103,7 @@
   const CRESCENT = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M31 6a19 19 0 1 0 0 36 15 15 0 1 1 0-36z"/><polygon fill="currentColor" points="37,15 38.8,19.6 43.6,19.8 39.8,22.8 41.1,27.5 37,24.8 32.9,27.5 34.2,22.8 30.4,19.8 35.2,19.6"/></svg>';
 
   /* ---------- decorative floating shapes ---------- */
-  const COLORS = ['#6fd69a', '#3dbb76', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
+  const COLORS = ['var(--green-2)', 'var(--green)', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
   function buildBgFx() {
     const box = h('<div class="bg-fx" aria-hidden="true"></div>');
     for (let i = 0; i < 12; i++) {
@@ -144,7 +144,7 @@
 
   /* ---------- static chrome (header/footer) translations ---------- */
   /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
-  const NAV_META = { home: ['home', '#23a35d'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', '#23a35d'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', '#23a35d'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', '#23a35d'] };
+  const NAV_META = { home: ['home', 'var(--green)'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', 'var(--green)'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', 'var(--green)'] };
   const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
   const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'review'];
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
@@ -225,7 +225,7 @@
       <div class="dh-body"><span class="mc-tag">${T('daily.tag')}</span><h2>${T('daily.title')}</h2><p>${T(d.done ? 'daily.sub.done' : d.atRisk ? 'daily.sub.risk' : 'daily.sub')}</p></div>
       <div class="dh-side">${streak}<div class="dh-act">${act}</div></div></section>`;
   }
-  const orbit = [['6%', '14%', 34, '#6fd69a', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
+  const orbit = [['6%', '14%', 34, 'var(--green-2)', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
   function viewHome() {
     const v = h(`<div class="home">
       <section class="hero">
@@ -275,7 +275,7 @@
   }
 
   /* ---------- ABOUT ---------- */
-  const FEATS = [['target', '#23a35d'], ['next', '#2a8fcb'], ['trophy', '#d08a0c'], ['bolt', '#e0574a'], ['book', '#6f5fd6'], ['globe', '#23a35d'], ['headphones', '#2a8fcb'], ['sparkles', '#d08a0c'], ['layers', '#6f5fd6']];
+  const FEATS = [['target', 'var(--green)'], ['next', '#2a8fcb'], ['trophy', '#d08a0c'], ['bolt', '#e0574a'], ['book', '#6f5fd6'], ['globe', 'var(--green)'], ['headphones', '#2a8fcb'], ['sparkles', '#d08a0c'], ['layers', '#6f5fd6']];
   function viewAbout() {
     const v = h(`<div class="about">
       <div class="card"><p class="eyebrow">${ic('info')} ${T('about.eyebrow')}</p><h1>${T('about.title')}</h1><p class="lead">${T('about.lead')}</p>
@@ -396,7 +396,7 @@
 
   /* ---------- effects ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
-  const CONF = ['#3dbb76', '#6fd69a', '#f6b93b', '#4fb3e8', '#ff7b6b', '#9b8cf0', '#ffffff'];
+  const CONF = ['var(--green)', 'var(--green-2)', '#f6b93b', '#4fb3e8', '#ff7b6b', '#9b8cf0', '#ffffff'];
   function confetti(n = 70) {
     if (reduced()) return;
     const box = h('<div class="confetti" aria-hidden="true"></div>');
@@ -769,7 +769,7 @@
       ${rw.capped ? `<p class="muted small">${ic('info')} ${T('rw.cap', { n: N(PR.CFG.coinDayCap) })}</p>` : rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
       ${ach ? `<ul class="ach-new">${ach}</ul>` : ''}</div>`;
   }
-  const ACH_COLORS = ['#23a35d', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
+  const ACH_COLORS = ['var(--green)', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
   const achColor = (id) => ACH_COLORS[Math.max(0, PR.ACH.findIndex((a) => a.id === id)) % ACH_COLORS.length];
   function announceRewards(sess) {
     const rw = sess.reward; if (!rw || rw.announced) return; rw.announced = true;
