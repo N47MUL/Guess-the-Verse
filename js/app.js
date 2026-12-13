@@ -179,7 +179,7 @@
         <div class="hero-orbit" aria-hidden="true">${orbit.map(([x, y, s, c, d, r], i) => `<i style="--x:${x};--y:${y};--s:${s}px;--c:${c};--d:${d}s;--rot:${r}s;--dl:${-i}s">${STAR8}</i>`).join('')}</div>
         <p class="eyebrow">${ic('sparkles')} ${T('home.eyebrow')}</p>
         <h1><span class="w1">${T('brand.a')}</span><span class="w2">${T('brand.b')}</span></h1>
-        <div class="row"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/surah">${ic('book')} ${T('home.practise')}</a></div>
+        <div class="row"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a></div>
         <ul class="chips"><li>${ic('layers')} ${T('chip.verses', { n: N('6,236') })}</li><li>${ic('globe')} ${T('chip.langs')}</li><li>${ic('headphones')} ${T('chip.reciters', { n: 5 })}</li><li>${ic('wifi')} ${T('chip.offline')}</li></ul>
       </section>
       <section class="modes">
@@ -211,7 +211,7 @@
       <div class="card"><p class="eyebrow">${ic('info')} ${T('about.eyebrow')}</p><h1>${T('about.title')}</h1><p class="lead">${T('about.lead')}</p>
         <h3>${ic('award')} ${T('about.feat')}</h3>
         <div class="feat-grid">${FEATS.map(([i, c], n) => `<div class="feat" style="--acc:${c}"><span class="fi">${ic(i)}</span><div><b>${T(`f.${n + 1}.t`)}</b><span class="t">${T(`f.${n + 1}.s`)}</span></div></div>`).join('')}</div></div>
-      <div class="card dev"><div class="avatar" aria-hidden="true">N</div><div><p class="eyebrow">${ic('code')} ${T('about.dev')}</p><h3>Nazmul Islam Nasir</h3>
+      <div class="card dev"><img class="avatar" src="img/developer.jpg" width="360" height="360" alt="Nazmul Islam Nasir" loading="lazy"><div><p class="eyebrow">${ic('code')} ${T('about.dev')}</p><h3>Nazmul Islam Nasir</h3>
         <p>${ic('cap')} <span>${T('about.role')}</span></p></div></div>
       <div class="card credits"><h3>${ic('info')} ${T('about.credits')}</h3><p>${T('foot.1')}</p><p class="small">${T('foot.2')}</p></div>
       <div class="row center"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/">${ICON.home} ${T('nav.home')}</a></div>
@@ -300,7 +300,7 @@
       <div class="card head"><p class="eyebrow">${ic('book')} ${T('s.eyebrow')}</p><h1>${T('s.title')}</h1>
         <p class="lead">${T('s.lead')}</p>
         <input id="q" class="search" type="search" placeholder="${esc(T('s.search'))}" autocomplete="off"></div>
-      <div class="surah-grid" id="grid">${SURAHS.map((s) => `<button class="surah-tile" data-n="${s.n}" data-search="${esc((s.n + ' ' + s.en + ' ' + s.ar + ' ' + s.bn + ' ' + G.ENS[s.n - 1]).toLowerCase())}"><span class="sn"><i>${N(s.n)}</i></span><span class="sar" lang="ar">${esc(s.ar)}</span><span class="sen">${esc(s.en)}</span><span class="sinfo">${T('s.info', { n: s.count, t: T('s.' + s.type) })}</span></button>`).join('')}</div>
+      <div class="surah-grid" id="grid">${SURAHS.map((s) => `<button class="surah-tile" data-n="${s.n}" data-search="${esc((s.n + ' ' + s.en + ' ' + s.ar + ' ' + s.bn + ' ' + G.ENS[s.n - 1] + ' ' + I18N.sName(s.n)).toLowerCase())}"><span class="sn"><i>${N(s.n)}</i></span><span class="sar" lang="ar">${esc(s.ar)}</span><span class="sen">${esc(I18N.sName(s.n))}</span><span class="sinfo">${T('s.info', { n: s.count, t: T('s.' + s.type) })}</span></button>`).join('')}</div>
       <p class="muted center none" id="none" hidden>${T('s.none')}</p></div>`);
     setView(v, 'surah');
     const q = $('#q', v);
@@ -309,8 +309,8 @@
   }
   function openSurahSetup(n) {
     const s = nameOf(n);
-    const m = modal(`<p class="eyebrow">${ic('book')} ${T('s.modal', { n, c: s.count })}</p><h2><span lang="ar" class="ar-inline">${esc(s.ar)}</span> ${esc(s.en)}</h2>
-      <p class="muted">${esc(I18N.surahSub(n))}</p>
+    const m = modal(`<p class="eyebrow">${ic('book')} ${T('s.modal', { n, c: s.count })}</p><h2><span lang="ar" class="ar-inline">${esc(s.ar)}</span> ${esc(I18N.sName(n))}</h2>
+      ${I18N.surahSub(n) ? `<p class="muted">${esc(I18N.surahSub(n))}</p>` : ''}
       <h3>${ic('flame')} ${T('common.diff')}</h3>${chipGroup('diff', ['easy', 'medium', 'hard'].map((d) => [d, T('diff.' + d), T('s.' + d), DIFF_ICON[d]]), 'easy')}
       <h3>${ic('list')} ${T('common.count')}</h3>${countChips([5, 10, 15, 20], 10)}
       ${reciterSelect('m-reciter')}
@@ -320,7 +320,7 @@
       const diff = readChips(m.el, 'diff'), count = +readChips(m.el, 'count');
       const qs = E.surahQuiz(n, diff, count); m.close();
       if (!qs.length) { toast(T('s.err')); return; }
-      startSession({ mode: 'surah', icon: 'book', labelFn: () => `${s.en} · ${T('diff.' + diff)}`, bestKey: 'surah', surah: n, diff, rounds: [{ questions: qs, mult: 1, lifelines: 2 }] });
+      startSession({ mode: 'surah', icon: 'book', labelFn: () => `${I18N.sName(n)} · ${T('diff.' + diff)}`, bestKey: 'surah', surah: n, diff, rounds: [{ questions: qs, mult: 1, lifelines: 2 }] });
     };
   }
 
@@ -364,13 +364,13 @@
   const qm = (w) => (w.includes('\u065e') ? `<span class="qm">${esc(w)}</span>` : esc(w));
   const arText = (t) => t.split(' ').map(qm).join(' ');
   const arWords = (t) => t.split(/\s+/).filter(Boolean).map((w, i) => `<span class="w${w.includes('\u065e') ? ' qm' : ''}" style="--wi:${Math.min(i, 14)}">${esc(w)}</span>`).join(' ');
-  const promptOf = (q) => T(q.pk, q.pp);
+  const promptOf = (q) => T(q.pk, q.pp && q.pp.sn ? { surah: I18N.sName(q.pp.sn) } : q.pp);
   const roundName = (r) => (r.n ? `${T('round', { n: r.n })}` : '');
   function optionHtml(o, i, q) {
     let inner, cls;
-    if (o.title) { cls = 'opt-surah'; inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(o.title)}</span></span><span class="o-sub">${esc(I18N.surahSub(o.id))}</span>`; }
+    if (o.title) { cls = 'opt-surah'; inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(I18N.sName(o.id))}</span></span>${I18N.surahSub(o.id) ? `<span class="o-sub">${esc(I18N.surahSub(o.id))}</span>` : ''}`; }
     else if (o.m) { cls = 'opt-text'; inner = `<span class="o-bn${mcls()}" lang="${I18N.lang}">${mean(o)}</span>`; }
-    else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span><span class="o-meta${mcls()}"><b>${esc(s.en)} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
+    else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span><span class="o-meta${mcls()}"><b>${esc(I18N.sName(o.s))} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
     else if (o.ar) { cls = 'opt-text'; inner = `<span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>`; }
     else { cls = 'opt-num'; inner = `<span class="o-num">${T('opt.verse', { n: o.num })}</span>`; }
     const play = q.optAudio ? `<button class="opt-play" data-ps="${o.s}" data-pa="${o.a}" aria-label="${esc(T('opt.play'))} (${i + 1})">${ICON.play}</button>` : '';
@@ -533,8 +533,8 @@
       const isLast = sess.qi + 1 >= r.questions.length && sess.ri + 1 >= sess.rounds.length;
       const fb = $('[data-fb]', node); fb.hidden = false; fb.className = `feedback ${ok ? 'ok' : 'bad'} anim-pop`;
       const explain = q.kind === 'nextverse'
-        ? T('fb.follow', { name: esc(s.en), ref: N(`${q.verse.s}:${q.verse.a + 1}`) })
-        : T('fb.is', { name: esc(s.en), ar: `<span lang="ar" class="ar-inline">${esc(s.ar)}</span>`, a: N(q.verse.a), ref: N(`${q.verse.s}:${q.verse.a}`), m: esc(I18N.surahSub(q.verse.s)) });
+        ? T('fb.follow', { name: esc(I18N.sName(q.verse.s)), ref: N(`${q.verse.s}:${q.verse.a + 1}`) })
+        : T('fb.is', { name: esc(I18N.sName(q.verse.s)), ar: `<span lang="ar" class="ar-inline">${esc(s.ar)}</span>`, a: N(q.verse.a), ref: N(`${q.verse.s}:${q.verse.a}`), m: esc(I18N.surahSub(q.verse.s)) });
       fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : ICON.cross}</span><div><b>${ok ? T('fb.ok') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
         <p class="fb-ans">${explain}</p>
         <button class="btn primary big" data-next>${isLast ? T('results') : T('next')} ${ICON.arrow}</button>`;
@@ -620,7 +620,7 @@
         $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
         updateStats(true);
         if (ok) { burstAt(b, 12); streakBanner(sess.streak); }
-        b.append(h(`<div class="pop ${ok ? 'ok' : 'bad'}">${ok ? `+${N(pts)}` : esc(nameOf(q.verse.s).en)}</div>`));
+        b.append(h(`<div class="pop ${ok ? 'ok' : 'bad'}">${ok ? `+${N(pts)}` : esc(I18N.sName(q.verse.s))}</div>`));
         setTimeout(() => { AUDIO.stop(); nextQ(); }, ok ? 650 : 1100);
       };
     }
@@ -632,14 +632,14 @@
   const starsFor = (pct) => (pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0);
   const trunc = (t, n) => (t.length > n ? t.slice(0, n) + '…' : t);
   function optLabel(o) {
-    if (o.title) return o.title; if (o.m) return trunc(I18N.meaning(o), 90); if (o.num) return T('opt.verse', { n: o.num }); if (o.ar) return trunc(o.ar, 60); return '—';
+    if (o.title) return I18N.sName(o.id); if (o.m) return trunc(I18N.meaning(o), 90); if (o.num) return T('opt.verse', { n: o.num }); if (o.ar) return trunc(o.ar, 60); return '—';
   }
   function reviewList(log) {
     return `<details class="review"><summary>${ic('eye')} ${T('res.review', { n: log.length })}</summary><ol>${log.map((l) => {
       const q = l.q, s = nameOf(q.verse.s);
       const mine = l.chosen >= 0 ? optLabel(q.options[l.chosen]) : T('res.none');
       const nextV = q.kind === 'nextverse' ? q.options[q.answer] : null;
-      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(s.en)} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div><div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div><div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
+      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(I18N.sName(q.verse.s))} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div><div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div><div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
     }).join('')}</ol></details>`;
   }
   function bindReview(root) { root.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (!b) return; const [s, a] = b.dataset.listen.split(':').map(Number); AUDIO.toggle(s, a, settings.reciter); }); }
@@ -671,7 +671,7 @@
       resultsView({ title: () => T('res.matchDone'), sess, accKey: 'match', extra: { newBest: nb, html: () => `<table class="rounds"><thead><tr><th>${T('res.rround')}</th><th>${T('res.correct')}</th><th>${T('res.mult')}</th><th>${T('res.pts')}</th></tr></thead><tbody>${sess.roundScores.map((r) => `<tr><td>${T('round', { n: r.n })}: ${T(`r.${r.n}.t`)}</td><td>${N(r.right + '/' + r.total)}</td><td>×${N(r.mult)}</td><td><b>${N(r.pts)}</b></td></tr>`).join('')}</tbody></table>` }, again: viewMatch });
     } else if (sess.mode === 'surah') {
       const nb = setBest('surah', sess.score);
-      resultsView({ title: () => `${nameOf(sess.surah).en} · ${T('diff.' + sess.diff)}`, sess, accKey: 'surah', extra: { newBest: nb, html: () => `<p class="center"><a class="btn small" href="#/surah">${ic('book')} ${T('s.another')}</a></p>` }, again: () => { startSession(Object.assign({}, sess, { ri: 0, qi: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], roundScores: [], rounds: [{ questions: E.surahQuiz(sess.surah, sess.diff, sess.rounds[0].questions.length), mult: 1, lifelines: 2 }] })); } });
+      resultsView({ title: () => `${I18N.sName(sess.surah)} · ${T('diff.' + sess.diff)}`, sess, accKey: 'surah', extra: { newBest: nb, html: () => `<p class="center"><a class="btn small" href="#/surah">${ic('book')} ${T('s.another')}</a></p>` }, again: () => { startSession(Object.assign({}, sess, { ri: 0, qi: 0, score: 0, streak: 0, bestStreak: 0, correct: 0, wrong: 0, log: [], roundScores: [], rounds: [{ questions: E.surahQuiz(sess.surah, sess.diff, sess.rounds[0].questions.length), mult: 1, lifelines: 2 }] })); } });
     } else if (sess.mode === 'next') {
       const nb = setBest('next', sess.score);
       resultsView({ title: () => T('res.nextTitle'), sess, accKey: 'next', extra: { newBest: nb }, again: viewNext });

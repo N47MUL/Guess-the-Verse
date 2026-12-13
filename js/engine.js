@@ -135,7 +135,7 @@
       let others = near.slice(0, 3);
       if (others.length < 3) others = others.concat(shuffle(Array.from({ length: n }, (_, i) => i + 1).filter((x) => x !== a && !others.includes(x)))).slice(0, 3);
       const options = shuffle([a, ...others]).map((x) => ({ num: x }));
-      return { kind: 'ayah-number', pk: 'q.number', pp: { surah: name(s).en }, verse: v, show: { ar: true, bn: diff !== 'hard' || 'after' }, options, answer: options.findIndex((o) => o.num === a), autoAudio: true, read: v.w + wc(v.bn) * 0.4 };
+      return { kind: 'ayah-number', pk: 'q.number', pp: { sn: s }, verse: v, show: { ar: true, bn: diff !== 'hard' || 'after' }, options, answer: options.findIndex((o) => o.num === a), autoAudio: true, read: v.w + wc(v.bn) * 0.4 };
     },
     /** complete the verse */
     complete(s, a, diff) {

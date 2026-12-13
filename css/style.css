@@ -380,3 +380,5 @@ button, a, .chip, .opt, .surah-tile { touch-action: manipulation; -webkit-tap-hi
 @media (max-width: 380px) { .brand-text { display: none; } .lang button { min-width: 42px; } }
 
 .credits p { color: var(--ink-2); max-width: 80ch; } .credits h3 { display: flex; gap: .45rem; align-items: center; }
+
+.avatar { object-fit: cover; object-position: center 25%; border: 4px solid #fff; background: var(--mint-2); }
