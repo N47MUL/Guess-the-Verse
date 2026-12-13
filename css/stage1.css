@@ -201,3 +201,21 @@ html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dar
 html[data-theme="mono"] .card h3 svg, html[data-theme="mono"] .switch > svg { color: #333 !important; }
 html[data-mode="dark"] .nav a svg:not(.caret), html[data-mode="dark"] .nav-btn svg:not(.caret) { background: color-mix(in srgb, var(--nc) 26%, transparent); }
 @media (max-width: 880px) { .nav { background: var(--bg1) !important; backdrop-filter: none; } }
+
+/* quick theme picker (header palette button) */
+.theme-pop { position: fixed; top: 64px; right: 12px; z-index: 60; width: min(300px, calc(100vw - 24px)); background: var(--card); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: .8rem; display: grid; gap: .6rem; color: var(--ink); animation: themeIn .16s ease-out; }
+.theme-pop > b { font-size: 1rem; }
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .45rem; }
+.theme-opt { display: grid; justify-items: center; gap: .3rem; padding: .5rem .2rem; border-radius: 12px; border: 2px solid transparent; background: var(--mint); color: var(--ink); font: inherit; font-size: .78rem; cursor: pointer; }
+.theme-opt:hover { background: var(--mint-2); }
+.theme-opt.on { border-color: var(--green); background: var(--mint-2); font-weight: 700; }
+.theme-opt .swatch { width: 52px; height: 34px; }
+.theme-mode { display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: 12px; border: 2px solid var(--line); background: var(--mint); color: var(--ink); font: inherit; cursor: pointer; }
+.theme-mode svg { width: 20px; height: 20px; }
+.theme-mode span { flex: 1; text-align: left; }
+.theme-mode .tg { width: 40px; height: 22px; border-radius: 99px; background: var(--line); position: relative; }
+.theme-mode .tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.theme-mode[aria-pressed="true"] .tg { background: var(--green); }
+.theme-mode[aria-pressed="true"] .tg::after { transform: translateX(18px); }
+@keyframes themeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .theme-pop { top: 58px; right: 8px; } }

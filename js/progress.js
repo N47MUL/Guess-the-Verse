@@ -35,7 +35,7 @@
     stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0, duels: 0, memOk: 0 },
     ach: {}, mistakes: [], learn: {}, mem: {}, stars: 0,
     inv: { fifty: 0, hint: 0, time: 0, skip: 0 }, owned: ['theme:mint', 'avatar:user', 'frame:none', 'badge:none'],
-    eq: { theme: 'mint', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
+    eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
   });
   let st;
   function load() {
@@ -195,10 +195,10 @@
   function useItem(id) { if (st.inv[id] > 0) { st.inv[id]--; save(); return true; } return false; }
   function applyTheme() {
     document.documentElement.dataset.theme = st.eq.theme;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.dataset.mode === 'dark' ? '#0f1a14' : (THEME_COLOR[st.eq.theme] || THEME_COLOR.mint);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.dataset.mode === 'dark' ? '#0f1a14' : (THEME_COLOR[st.eq.theme] || THEME_COLOR.ocean);
   }
   applyTheme();
-  const themeColor = () => THEME_COLOR[st.eq.theme] || THEME_COLOR.mint;
+  const themeColor = () => THEME_COLOR[st.eq.theme] || THEME_COLOR.ocean;
 
   /* ---------- profile helpers ---------- */
   function weakSurahs(limit = 5, min = 3) {
