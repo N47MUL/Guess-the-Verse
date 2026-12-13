@@ -93,9 +93,9 @@
     flame: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 1 2 1 3 2-2 2-5 2-8z"/></svg>',
     half: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></svg>',
     check: ic('check'), cross: ic('cross'), arrow: ic('arrow'), home: ic('home'), bolt: ic('bolt'),
-    logo: '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="9" y="9" width="30" height="30" rx="1.5"/><rect x="9" y="9" width="30" height="30" rx="1.5" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="6.5"/></g><circle cx="24" cy="24" r="2.6" fill="currentColor"/></svg>',
   };
-  const STAR8 = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="9" y="9" width="30" height="30" rx="3"/><rect x="9" y="9" width="30" height="30" rx="3" transform="rotate(45 24 24)"/></g></svg>';
+  const STAR8 = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><polygon points="24.0,2.0 29.1,11.8 39.6,8.4 36.2,18.9 46.0,24.0 36.2,29.1 39.6,39.6 29.1,36.2 24.0,46.0 18.9,36.2 8.4,39.6 11.8,29.1 2.0,24.0 11.8,18.9 8.4,8.4 18.9,11.8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g><circle cx="24" cy="24" r="5" fill="#fff" fill-opacity=".55"/></svg>';   // 8-point khatam star
+  const CRESCENT = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M31 6a19 19 0 1 0 0 36 15 15 0 1 1 0-36z"/><polygon fill="currentColor" points="37,15 38.8,19.6 43.6,19.8 39.8,22.8 41.1,27.5 37,24.8 32.9,27.5 34.2,22.8 30.4,19.8 35.2,19.6"/></svg>';
 
   /* ---------- decorative floating shapes ---------- */
   const COLORS = ['#6fd69a', '#3dbb76', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
@@ -103,7 +103,7 @@
     const box = h('<div class="bg-fx" aria-hidden="true"></div>');
     for (let i = 0; i < 12; i++) {
       const s = 18 + Math.round(Math.random() * 30);
-      const el = h(`<i style="--s:${s}px;--x:${Math.round(Math.random() * 96)}%;--c:${COLORS[i % COLORS.length]};--d:${22 + Math.random() * 20}s;--dl:${-Math.random() * 40}s;--rot:${18 + Math.random() * 24}s">${STAR8}</i>`);
+      const el = h(`<i style="--s:${s}px;--x:${Math.round(Math.random() * 96)}%;--c:${COLORS[i % COLORS.length]};--d:${22 + Math.random() * 20}s;--dl:${-Math.random() * 40}s;--rot:${18 + Math.random() * 24}s">${i % 4 === 3 ? CRESCENT : STAR8}</i>`);
       box.append(el);
     }
     document.body.prepend(box);
@@ -157,7 +157,6 @@
   $('#btn-settings').insertAdjacentHTML('afterbegin', ic('gear'));
   $('#nav-toggle').insertAdjacentHTML('afterbegin', ic('menu'));
   $('#lang').insertAdjacentHTML('afterbegin', ic('globe'));
-  $('.logo').innerHTML = ICON.logo;
   $('#lang').addEventListener('click', (e) => { const b = e.target.closest('button[data-lang]'); if (b && !b.disabled) { SFX.click(); I18N.set(b.dataset.lang); } });
 
   /* ---------- reciter select ---------- */
@@ -219,6 +218,15 @@
           ${modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' })}
           ${modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' })}
           ${modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })}
+        </div>
+        <h2 class="sec-title">${ic('puzzle')} ${T('home.more')}</h2>
+        <div class="mode-grid mini">
+          ${modeCard({ href: '#/order', cls: 'm-order', icon: 'shuffle', k: 'order', bestKey: 'order' })}
+          ${modeCard({ href: '#/vnum', cls: 'm-vnum', icon: 'hash', k: 'vnum', bestKey: 'vnum' })}
+          ${modeCard({ href: '#/makki', cls: 'm-makki', icon: 'globe', k: 'makki', bestKey: 'makki' })}
+          ${modeCard({ href: '#/facts', cls: 'm-facts', icon: 'bulb', k: 'facts', bestKey: 'facts' })}
+          ${modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' })}
+          ${modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' })}
         </div>
         <h2 class="sec-title">${ic('cap')} ${T('home.train')}</h2>
         <div class="mode-grid mini">
@@ -400,11 +408,13 @@
   const qm = (w) => (w.includes('\u065e') ? `<span class="qm">${esc(w)}</span>` : esc(w));
   const arText = (t) => t.split(' ').map(qm).join(' ');
   const arWords = (t) => t.split(/\s+/).filter(Boolean).map((w, i) => `<span class="w${w.includes('\u065e') ? ' qm' : ''}" style="--wi:${Math.min(i, 14)}">${esc(w)}</span>`).join(' ');
+  const KINDS = {};   // question kinds with their own UI register { options, mount, help, reveal, explain } here (js/stage2.js)
   const promptOf = (q) => T(q.pk, q.pp && q.pp.sn ? { surah: I18N.sName(q.pp.sn) } : q.pp);
   const roundName = (r) => (r.n ? `${T('round', { n: r.n })}` : '');
   function optionHtml(o, i, q) {
     let inner, cls;
     if (o.title) { cls = 'opt-surah'; inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(I18N.sName(o.id))}</span></span>${I18N.surahSub(o.id) ? `<span class="o-sub">${esc(I18N.surahSub(o.id))}</span>` : ''}`; }
+    else if (o.tx || o.tk) { cls = 'opt-text'; inner = `<span class="o-txt">${esc(N(o.tk ? T(o.tk) : o.tx[I18N.lang] || o.tx.en))}</span>`; }
     else if (o.m) { cls = 'opt-text'; inner = `<span class="o-bn${mcls()}" lang="${I18N.lang}">${mean(o)}</span>`; }
     else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span><span class="o-meta${mcls()}"><b>${esc(I18N.sName(o.s))} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
     else if (o.ar) { cls = 'opt-text'; inner = `<span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>`; }
@@ -501,7 +511,7 @@
       const r = sess.rounds[sess.ri], q = r.questions[sess.qi];
       if (r.lifeLeft == null) r.lifeLeft = r.lifelines;
       current = { q, answered: false };
-      const full = q.verse;
+      const K = KINDS[q.kind], full = q.verse;
       const arHtml = q.show.ar === true ? arWords(full.ar) : q.show.ar === 'partial' ? arWords(q.partial) : '';
       const bnHtml = q.show.bn === true ? mean(full) : '';
       const node = h(`<div class="qwrap anim-slide kind-${q.kind}">
@@ -515,13 +525,14 @@
           ${invBarHtml()}
           <div class="timer" data-timer><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" data-ring/></svg><b data-secs>${N(Math.ceil(q.time))}</b></div>
         </div>
-        <div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div>
+        ${K && K.options ? K.options(q) : `<div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div>`}
         <div class="feedback" data-fb hidden aria-live="polite"></div>
       </div>`);
       stage.replaceChildren(node);
       $('[data-count]', shell).textContent = sess.rounds.length > 1 ? T('qn.r', { r: roundName(r), i: sess.qi + 1, n: r.questions.length }) : T('qn', { i: globalIndex + 1, n: sess.total });
       updateStats(false); done(globalIndex);
       current.dispose = bindAudioUi(node, q, $('[data-aname]', node));
+      if (K && K.mount) K.mount(node, q, { answer: (i) => answer(i), current, settings, helped: (m) => { current.helped = Math.min(current.helped || 1, m); } });
       if (settings.autoplay && q.audio.auto) { AUDIO.play(q.audio.s, q.audio.a, settings.reciter); }
       // timer
       const ring = $('[data-ring]', node), secs = $('[data-secs]', node), timerEl = $('[data-timer]', node);
@@ -554,7 +565,8 @@
       $$('[data-use]', node).forEach((b) => {
         b.onclick = () => {
           const id = b.dataset.use; if (!useInv(id)) return;
-          if (id === 'fifty') cut(2, 0.5); else if (id === 'hint') cut(1, 0.75);
+          if (K && K.help && (id === 'fifty' || id === 'hint')) { K.help(node, q, id === 'fifty' ? 2 : 1); current.helped = Math.min(current.helped || 1, id === 'fifty' ? 0.5 : 0.75); }
+          else if (id === 'fifty') cut(2, 0.5); else if (id === 'hint') cut(1, 0.75);
           else if (id === 'time') { current.bonus += 10; timerEl.classList.add('boosted'); setTimeout(() => timerEl.classList.remove('boosted'), 900); }
           else if (id === 'skip') answer(-2);
         };
@@ -563,12 +575,14 @@
       if (lb) lb.onclick = () => {
         if (r.lifeLeft <= 0 || current.answered) return;
         r.lifeLeft--; current.helped = 0.5; SFX.click();
-        const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer); E.shuffle(wrong).slice(0, 2).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); });
+        if (K && K.help) K.help(node, q, 2); else {
+        const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer); E.shuffle(wrong).slice(0, 2).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); }); }
         lb.disabled = true; lb.querySelector('small').textContent = T('life.left', { n: r.lifeLeft });
       };
     }
 
     function reveal(node, q) {
+      const K = KINDS[q.kind]; if (K && K.reveal) { K.reveal(node, q); return; }
       const full = q.verse;
       const ar = $('[data-ar]', node);
       if (q.show.ar !== true) { ar.classList.remove('none'); ar.innerHTML = arWords(full.ar); ar.classList.add('revealed'); }
@@ -598,7 +612,8 @@
       const s = nameOf(q.verse.s);
       const isLast = sess.qi + 1 >= r.questions.length && sess.ri + 1 >= sess.rounds.length;
       const fb = $('[data-fb]', node); fb.hidden = false; fb.className = `feedback ${ok ? 'ok' : skipped ? 'skip' : 'bad'} anim-pop`;
-      const explain = q.kind === 'nextverse'
+      const KE = KINDS[q.kind];
+      const explain = KE && KE.explain ? KE.explain(q) : q.kind === 'nextverse'
         ? T('fb.follow', { name: esc(I18N.sName(q.verse.s)), ref: N(`${q.verse.s}:${q.verse.a + 1}`) })
         : T('fb.is', { name: esc(I18N.sName(q.verse.s)), ar: `<span lang="ar" class="ar-inline">${esc(s.ar)}</span>`, a: N(q.verse.a), ref: N(`${q.verse.s}:${q.verse.a}`), m: esc(I18N.surahSub(q.verse.s)) });
       fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : skipped ? ic('skip') : ICON.cross}</span><div><b>${ok ? T('fb.ok') : skipped ? T('fb.skip') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
@@ -698,7 +713,7 @@
   const starsFor = (pct) => (pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0);
   const trunc = (t, n) => (t.length > n ? t.slice(0, n) + '…' : t);
   function optLabel(o) {
-    if (o.title) return I18N.sName(o.id); if (o.m) return trunc(I18N.meaning(o), 90); if (o.num) return T('opt.verse', { n: o.num }); if (o.ar) return trunc(o.ar, 60); return '—';
+    if (o.title) return I18N.sName(o.id); if (o.tk) return T(o.tk); if (o.tx) return o.tx[I18N.lang] || o.tx.en; if (o.m) return trunc(I18N.meaning(o), 90); if (o.num) return T('opt.verse', { n: o.num }); if (o.ar) return trunc(o.ar, 60); return '—';
   }
   function reviewList(log) {
     return `<details class="review"><summary>${ic('eye')} ${T('res.review', { n: log.length })}</summary><ol>${log.map((l) => {
@@ -798,7 +813,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
   const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
   window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);
-  G.UI = { T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
+  G.UI = { T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, KINDS, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
   G.APP = { route };
   applyStatic();
   route();
