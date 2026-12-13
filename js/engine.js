@@ -124,8 +124,8 @@
     bnToAr(s, a, diff) {
       const v = verse(s, a); if (v.w > 30) return null;
       const d = distractors(s, a, 3, 'ar', (x) => x.w <= 30); if (d.length < 3) return null;
-      const options = shuffle([{ text: v.ar, ok: true }, ...d.map((x) => ({ text: x.ar }))]);
-      return { kind: 'bn2ar', pk: 'q.arabic', verse: v, show: { ar: false, bn: true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(v.bn) * 0.5 + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
+      const options = shuffle([{ text: v.ar, s: v.s, a: v.a, ok: true }, ...d.map((x) => ({ text: x.ar, s: x.s, a: x.a }))]);
+      return { kind: 'bn2ar', pk: 'q.arabic', verse: v, show: { ar: false, bn: true }, options: options.map((o) => ({ ar: o.text, ts: o.s, ta: o.a })), answer: options.findIndex((o) => o.ok), autoAudio: false, revealAr: true, read: wc(v.bn) * 0.5 + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
     },
     /** which ayah number */
     number(s, a, diff) {
@@ -152,8 +152,8 @@
       if (a >= name(s).count) return null;
       const v = verse(s, a), nx = verse(s, a + 1); if (v.w > 40 || nx.w > 30) return null;
       const d = distractors(s, a + 1, 3, 'ar', (x) => x.w <= 30 && x.a !== a); if (d.length < 3) return null;
-      const options = shuffle([{ text: nx.ar, ok: true }, ...d.map((x) => ({ text: x.ar }))]);
-      return { kind: 'next', pk: 'q.next', verse: v, show: { ar: true, bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
+      const options = shuffle([{ text: nx.ar, s: nx.s, a: nx.a, ok: true }, ...d.map((x) => ({ text: x.ar, s: x.s, a: x.a }))]);
+      return { kind: 'next', pk: 'q.next', verse: v, show: { ar: true, bn: diff === 'hard' ? 'after' : true }, options: options.map((o) => ({ ar: o.text, ts: o.s, ta: o.a })), answer: options.findIndex((o) => o.ok), autoAudio: true, read: v.w + options.reduce((t, o) => t + wc(o.text), 0) * 0.6 };
     },
     /** missing word */
     missing(s, a, diff) {

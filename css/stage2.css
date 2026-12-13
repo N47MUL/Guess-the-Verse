@@ -33,3 +33,12 @@
 .m-order { --tint: #e6f0fd; --acc: #2a73c4; } .m-vnum { --tint: #efe9fc; --acc: #6f5fd6; } .m-makki { --tint: #fdf0d3; --acc: #b9810f; }
 .m-facts { --tint: #e0f5f1; --acc: #178f7e; } .m-fillaudio { --tint: #fde6ee; --acc: #d2457a; } .m-listen { --tint: #e3f6e8; --acc: #23a35d; }
 @media (min-width: 1100px) { .modes .mode-grid.mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* English transliteration under verses */
+.o-tr { display: block; direction: ltr; text-align: left; font-family: var(--ui); font-style: italic; font-size: .85rem; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.o-tr:empty, body.no-tr .o-tr { display: none; }
+.opt .o-verse .o-tr { margin-top: .1rem; }
+.q-tr { text-align: center; font-size: .9rem; margin-top: .15rem; }
+.ord-body .o-tr { font-size: .82rem; }
+@media (max-width: 640px) { .o-tr { font-size: .78rem; line-height: 1.3; } .q-tr { font-size: .8rem; } }
+@media (max-height: 700px) and (max-width: 899px) { .o-tr { font-size: .72rem; line-height: 1.25; } .q-tr { display: none; } }
