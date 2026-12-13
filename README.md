@@ -13,6 +13,9 @@ An interactive Quran quiz in plain HTML, CSS and JavaScript (no build step, no d
 
 You can also just double-click `index.html` to play locally (verse text works offline).
 
+## Optional login (Supabase)
+Players can log in with just a name and password (no rules) to keep progress, streak, XP, coins and Learn/Memorisation progress on any device; guests can still play without logging in. It is off until you add your Supabase URL and anon key in `js/config.js`. Follow **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**; the database SQL is in `supabase/setup.sql`. Only the public anon key goes in the repo, never the service_role key.
+
 ## Content & sources
 - Arabic (Uthmani), Bangla (Muhiuddin Khan) and English text are bundled in `data/` (6,236 verses, 114 Surahs, verified by `tools/build_data.py` and `tools/build_english.py`). Source: [quran-json](https://github.com/risan/quran-json) (CC BY-SA 4.0; Arabic and English from The Noble Qur'an Encyclopedia, Bangla from Tanzil.net). A few verses in the source had corrupted Bangla conjuncts; they are repaired in `tools/build_data.py` – worth a quick proofread.
 - Audio is streamed from [EveryAyah.com](https://everyayah.com) (Shuraim, Sudais, Yasser ad-Dosari, Alafasy, Husary) and needs internet. Reciter folders are in `js/audio.js`.

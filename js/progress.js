@@ -38,8 +38,9 @@
     eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
   });
   let st;
+  const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats); o.inv = Object.assign(fresh().inv, o.inv); o.eq = Object.assign(fresh().eq, o.eq); return o; };
   function load() {
-    try { const raw = JSON.parse(localStorage.getItem(KEY)); st = Object.assign(fresh(), raw || {}); st.stats = Object.assign(fresh().stats, st.stats); st.inv = Object.assign(fresh().inv, st.inv); st.eq = Object.assign(fresh().eq, st.eq); }
+    try { st = norm(JSON.parse(localStorage.getItem(KEY))); }
     catch (e) { st = fresh(); }
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } emit(); };
@@ -208,9 +209,54 @@
   const setName = (n) => { st.name = String(n || '').trim().slice(0, 24); save(); };
   function reset() { st = fresh(); save(); applyTheme(); }
 
+  /* ---------- cloud account support (js/account.js): export, import and merge of the whole progress ---------- */
+  const mx = (a, b) => Math.max(+a || 0, +b || 0), sm = (a, b) => (+a || 0) + (+b || 0);
+  const later = (a, b) => ((a || '') >= (b || '') ? a : b), earlier = (a, b) => (!a ? b : !b ? a : a <= b ? a : b);
+  /* mode 'first': guest progress meets an account for the first time, so independent counters are added up.
+   * mode 'sync': both sides already share history, so each value keeps the larger one (never double counts). */
+  function mergeData(localRaw, remoteRaw, mode) {
+    const L = norm(localRaw), R = norm(remoteRaw), o = fresh(), add = mode === 'first' ? sm : mx;
+    const hasRemote = !!(remoteRaw && Object.keys(remoteRaw).length);
+    o.name = R.name || L.name;
+    o.xp = add(L.xp, R.xp); o.coins = add(L.coins, R.coins); o.earned = add(L.earned, R.earned); o.stars = add(L.stars, R.stars); o.bought = mx(L.bought, R.bought);
+    o.coinDay = L.coinDay.date === R.coinDay.date ? { date: L.coinDay.date, n: mx(L.coinDay.n, R.coinDay.n) } : (L.coinDay.date > R.coinDay.date ? L.coinDay : R.coinDay);
+    o.dstreak = Object.assign({}, later(L.dstreak.last, R.dstreak.last) === L.dstreak.last ? L.dstreak : R.dstreak, { best: mx(L.dstreak.best, R.dstreak.best) });
+    o.dstreak.count = o.dstreak.count || 0;
+    o.daily = Object.assign({}, L.daily, R.daily);
+    const a = L.stats, b = R.stats, S = o.stats;
+    ['answered', 'correct', 'sessions', 'fixed', 'duels', 'memOk'].forEach((k) => { S[k] = add(a[k], b[k]); });
+    S.bestStreak = mx(a.bestStreak, b.bestStreak); S.modes = Array.from(new Set([].concat(a.modes || [], b.modes || [])));
+    S.bySurah = {}; new Set([...Object.keys(a.bySurah || {}), ...Object.keys(b.bySurah || {})]).forEach((k) => {
+      const x = (a.bySurah || {})[k] || [0, 0], y = (b.bySurah || {})[k] || [0, 0];
+      S.bySurah[k] = mode === 'first' ? [x[0] + y[0], x[1] + y[1]] : (x[1] >= y[1] ? x : y).slice();
+    });
+    S.types = {}; new Set([...Object.keys(a.types || {}), ...Object.keys(b.types || {})]).forEach((k) => { S.types[k] = add((a.types || {})[k], (b.types || {})[k]); });
+    o.ach = {}; new Set([...Object.keys(L.ach), ...Object.keys(R.ach)]).forEach((k) => { o.ach[k] = earlier(L.ach[k], R.ach[k]); });
+    const seen = new Set(); o.mistakes = [];
+    R.mistakes.concat(L.mistakes).forEach((m) => { const k = mkey(m); if (!seen.has(k)) { seen.add(k); o.mistakes.push(m); } });
+    o.mistakes = o.mistakes.slice(-CFG.mistakeMax);
+    o.learn = {}; new Set([...Object.keys(L.learn), ...Object.keys(R.learn)]).forEach((k) => { o.learn[k] = earlier(L.learn[k], R.learn[k]); });
+    o.mem = {}; new Set([...Object.keys(L.mem), ...Object.keys(R.mem)]).forEach((k) => {
+      const x = L.mem[k], y = R.mem[k]; o.mem[k] = !x ? y : !y ? x : (x.b !== y.b ? (x.b > y.b ? x : y) : (x.due >= y.due ? x : y));
+    });
+    const dayL = L.memDay, dayR = R.memDay; const md = !dayL ? dayR : !dayR ? dayL : (dayL.date === dayR.date ? (dayL.xp >= dayR.xp ? dayL : dayR) : (dayL.date > dayR.date ? dayL : dayR)); if (md) o.memDay = md;
+    Object.keys(o.inv).forEach((k) => { o.inv[k] = Math.min(CFG.invMax, mode === 'first' ? sm(L.inv[k], R.inv[k]) : mx(L.inv[k], R.inv[k])); });
+    o.owned = Array.from(new Set([].concat(L.owned, R.owned)));
+    o.eq = Object.assign({}, hasRemote ? R.eq : L.eq);
+    Object.keys(o.eq).forEach((k) => { if (k !== 'theme' && o.eq[k] !== fresh().eq[k] && !o.owned.includes(`${k}:${o.eq[k]}`)) o.eq[k] = fresh().eq[k]; });
+    return o;
+  }
+  const exportData = () => JSON.parse(JSON.stringify(st));
+  function importData(obj) { st = norm(obj); save(); applyTheme(); }
+  const isBlank = () => { const f = fresh(); return !st.xp && !st.coins && !st.stats.sessions && !st.stats.answered && !Object.keys(st.learn).length && !Object.keys(st.mem).length && !st.mistakes.length && !st.stars && !st.bought && !st.name && JSON.stringify(st.eq) === JSON.stringify(f.eq); };
+  function summary() {
+    const S = st.stats, ds = dailyStatus();
+    return { level: levelInfo().level, xp: st.xp, coins: st.coins, day_streak: ds.streak, best_streak: Math.max(ds.best, S.bestStreak), answered: S.answered, accuracy: Math.round(S.answered ? (S.correct / S.answered) * 100 : 0), learned: Object.keys(st.learn).length, memorised: Object.values(st.mem).filter((m) => m.b >= 3).length };
+  }
+
   G.PROG = {
     CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme, themeColor,
-    weakSurahs, setName, award, isKnown, learnMark, memGrade, memDue, memHeld, duelDone, reset, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
+    weakSurahs, setName, award, isKnown, learnMark, memGrade, memDue, memHeld, duelDone, reset, mergeData, exportData, importData, isBlank, summary, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
     mistakes: () => st.mistakes, accuracy: () => (st.stats.answered ? st.stats.correct / st.stats.answered : 0),
   };
 })((window.GTV = window.GTV || {}));
