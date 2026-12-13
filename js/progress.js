@@ -18,12 +18,12 @@
       { id: 'fifty', icon: 'half', price: 30 }, { id: 'hint', icon: 'bulb', price: 20 },
       { id: 'time', icon: 'clock', price: 25 }, { id: 'skip', icon: 'skip', price: 40 },
     ],
-    theme: [{ id: 'mint', price: 0 }, { id: 'ocean', price: 150 }, { id: 'sunset', price: 150 }, { id: 'lavender', price: 200 }, { id: 'gold', price: 250 }],
+    theme: [{ id: 'mint', price: 0 }, { id: 'ocean', price: 0 }, { id: 'sunset', price: 0 }, { id: 'lavender', price: 0 }, { id: 'gold', price: 0 }, { id: 'mono', price: 0 }],
     avatar: [{ id: 'user', icon: 'user', price: 0 }, { id: 'cap', icon: 'cap', price: 80 }, { id: 'book', icon: 'book', price: 80 }, { id: 'sprout', icon: 'sprout', price: 100 }, { id: 'sparkles', icon: 'sparkles', price: 150 }, { id: 'crown', icon: 'crown', price: 250 }],
     frame: [{ id: 'none', price: 0 }, { id: 'leaf', price: 100 }, { id: 'gold', price: 150 }, { id: 'rainbow', price: 250 }],
     badge: [{ id: 'none', icon: 'award', price: 0 }, { id: 'learner', icon: 'sprout', price: 200 }, { id: 'hunter', icon: 'target', price: 200 }, { id: 'keeper', icon: 'flame', price: 250 }, { id: 'star', icon: 'star', price: 300 }],
   };
-  const THEME_COLOR = { mint: '#dcf5e6', ocean: '#dcedf8', sunset: '#fde6d6', lavender: '#ebe5fb', gold: '#fcf1c5' };
+  const THEME_COLOR = { mint: '#dcf5e6', ocean: '#dcedf8', sunset: '#fde6d6', lavender: '#ebe5fb', gold: '#fcf1c5', mono: '#f2f2f2' };
 
   /* ---------- state ---------- */
   const fresh = () => ({
@@ -142,7 +142,7 @@
 
   /* ---------- shop ---------- */
   const find = (type, id) => (SHOP[type] || []).find((x) => x.id === id);
-  const owns = (type, id) => st.owned.includes(`${type}:${id}`);
+  const owns = (type, id) => type === 'theme' || st.owned.includes(`${type}:${id}`);   // themes are free for everyone
   function buy(type, id) {
     const it = find(type, id); if (!it) return { ok: false, reason: 'none' };
     if (type === 'life') {
@@ -158,9 +158,10 @@
   function useItem(id) { if (st.inv[id] > 0) { st.inv[id]--; save(); return true; } return false; }
   function applyTheme() {
     document.documentElement.dataset.theme = st.eq.theme;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME_COLOR[st.eq.theme] || THEME_COLOR.mint;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.dataset.mode === 'dark' ? '#0f1a14' : (THEME_COLOR[st.eq.theme] || THEME_COLOR.mint);
   }
   applyTheme();
+  const themeColor = () => THEME_COLOR[st.eq.theme] || THEME_COLOR.mint;
 
   /* ---------- profile helpers ---------- */
   function weakSurahs(limit = 5, min = 3) {
@@ -171,7 +172,7 @@
   function reset() { st = fresh(); save(); applyTheme(); }
 
   G.PROG = {
-    CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme,
+    CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme, themeColor,
     weakSurahs, setName, reset, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
     mistakes: () => st.mistakes, accuracy: () => (st.stats.answered ? st.stats.correct / st.stats.answered : 0),
   };
