@@ -140,6 +140,7 @@
         </div>
         <div class="ph-side"><span class="pill coin">${ic('coin')} <b>${N(PR.st.coins)}</b></span><a class="btn small primary" href="#/shop">${ic('bag')} ${T('nav.shop')}</a></div>
       </div>
+      ${UI.accountCard ? UI.accountCard() : ''}
       <div class="card"><h3>${ic('chart')} ${T('prof.stats')}</h3><div class="stat-grid six">
         ${statTile('list', N(S.answered), T('prof.answered'), 0)}${statTile('target', N(Math.round(PR.accuracy() * 100)) + '%', T('res.acc'), 1)}${statTile('flame', N(ds.streak), T('daily.streak'), 2)}
         ${statTile('crown', N(Math.max(ds.best, 0)), T('daily.best'), 3)}${statTile('bolt', N(S.bestStreak), T('res.streak'), 4)}${statTile('sparkles', N(PR.st.xp), 'XP', 5)}</div></div>
@@ -152,7 +153,7 @@
         <div class="row"><a class="btn small primary" href="#/learn">${ic('layers')} ${T('prof.s3.go')}</a>${PR.memDue().length ? `<a class="btn small" href="#/memo">${ic('brain')} ${T('memo.review', { n: N(PR.memDue().length) })}</a>` : ''}</div></div>
       <div class="card danger-zone"><h3>${ic('shield')} ${T('prof.data')}</h3><p class="muted small">${T('prof.data.s')}</p><button class="btn small danger" id="reset">${ic('cross')} ${T('prof.reset')}</button></div>
     </div>`);
-    setView(v, 'profile');
+    setView(v, 'profile'); if (UI.bindAccount) UI.bindAccount(v, viewProfile);
     const phDone = () => { renderChip(); viewProfile(); toast(T('prof.ph.ok')); };
     $('#ph-file', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
     $('#ph-cam', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
@@ -161,7 +162,7 @@
     $$('[data-practice]', v).forEach((b) => { b.onclick = () => UI.openSurahSetup(+b.dataset.practice); });
     $('#reset', v).onclick = () => {
       const m = modal(`<h2>${ic('shield')} ${T('prof.reset.t')}</h2><p class="muted">${T('prof.reset.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('common.cancel')}</button><button class="btn danger" id="yes">${T('prof.reset')}</button></div>`);
-      $('#yes', m.el).onclick = () => { PR.reset(); m.close(); viewProfile(); };
+      $('#yes', m.el).onclick = () => { if (G.ACCOUNT) G.ACCOUNT.markReset(); PR.reset(); m.close(); viewProfile(); };
     };
   }
 
