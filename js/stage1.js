@@ -210,8 +210,7 @@
     const text = (t, px, py, font, color, align = 'center') => { x.font = font; x.fillStyle = color; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(t, px, py); };
     const fit = (t, maxW, size, weight, family) => { let s = size; x.font = `${weight} ${s}px ${family}`; while (x.measureText(t).width > maxW && s > 24) { s -= 2; x.font = `${weight} ${s}px ${family}`; } return `${weight} ${s}px ${family}`; };
     // brand
-    x.strokeStyle = gd; x.lineWidth = 6; x.save(); x.translate(W / 2 - 250, 118); x.strokeRect(-26, -26, 52, 52); x.rotate(Math.PI / 4); x.strokeRect(-26, -26, 52, 52); x.restore();
-    x.fillStyle = gd; x.beginPath(); x.arc(W / 2 - 250, 118, 9, 0, 7); x.fill();
+    x.fillStyle = gd; x.beginPath(); for (let k = 0; k < 16; k++) { const r = k % 2 ? 22 : 40, an = -Math.PI / 2 + k * Math.PI / 8; x.lineTo(W / 2 - 250 + Math.cos(an) * r, 118 + Math.sin(an) * r); } x.closePath(); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2 - 250, 118, 9, 0, 7); x.fill();
     text(T('brand.a') + T('brand.b'), W / 2 + 30, 118, fit(T('brand.a') + T('brand.b'), 560, 66, 800, head), gdd);
     // card
     x.save(); x.shadowColor = 'rgba(33,120,72,.22)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#fff'; rr(80, 210, W - 160, 860, 56); x.fill(); x.restore();

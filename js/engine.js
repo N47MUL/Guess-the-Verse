@@ -341,8 +341,10 @@
   }
 
   /* ---------- rebuild a question from its "src" descriptor (Mistake Review) ---------- */
+  const EXT = {};   // extra question types register { rebuild(src) } here (js/engine2.js)
   function rebuild(src) {
     try {
+      if (EXT[src.t]) return EXT[src.t](src);
       if (src.t === 'surah') return buildSurahQ(verse(src.s, src.a), src.d || 'medium', { time: 18 });
       if (src.t === 'next') { const v = V.find((x) => x.s === src.s && x.a === src.a); return v ? buildNextQ(v, src.d || 'medium', 22) : null; }
       if (TYPES[src.t]) { const q = TYPES[src.t](src.s, src.a, src.d || 'medium'); return q ? finishQ(q, src.t, src.s, src.a, src.d || 'medium', 0, false) : null; }
@@ -357,5 +359,5 @@
     return Math.round((base + speed + streakB) * mult * (helped === true ? 0.5 : helped || 1));
   }
 
-  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, completeQuiz, dailyQuiz, rebuild, withSeed, buildNextQ, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S };
+  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, completeQuiz, dailyQuiz, rebuild, withSeed, buildNextQ, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S, EXT, finishQ, occursOnce, bonusSeconds, nextId: () => ++qid, norm, pickFromPool, POOL_BY, neighbours };
 })((window.GTV = window.GTV || {}));

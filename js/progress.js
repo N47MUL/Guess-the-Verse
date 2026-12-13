@@ -76,6 +76,10 @@
     { id: 'fixer', icon: 'again', coins: 20, test: (c) => c.st.stats.fixed >= 10 },
     { id: 'explorer', icon: 'globe', coins: 20, test: (c) => c.st.stats.modes.length >= 6 },
     { id: 'completer', icon: 'puzzle', coins: 20, test: (c) => (c.st.stats.types.missing || 0) + (c.st.stats.types.complete || 0) >= 20 },
+    { id: 'scholar', icon: 'globe', coins: 30, test: (c) => ['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen'].every((m) => c.st.stats.modes.includes(m)) },
+    { id: 'orderer', icon: 'list', coins: 20, test: (c) => (c.st.stats.types.order || 0) >= 10 },
+    { id: 'listener', icon: 'headphones', coins: 20, test: (c) => (c.st.stats.types.listen || 0) >= 10 },
+    { id: 'facts', icon: 'bulb', coins: 20, test: (c) => (c.st.stats.types.fact || 0) >= 15 },
     { id: 'shopper', icon: 'bag', coins: 10, test: (c) => c.st.bought >= 1 },
   ];
   const unlock = (ctx, out) => {

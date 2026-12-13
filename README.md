@@ -19,5 +19,9 @@ You can also just double-click `index.html` to play locally (verse text works of
 - Fonts bundled (SIL OFL, work offline): Amiri Quran and Scheherazade New (Arabic), Hind Siliguri and Baloo Da 2 (Bangla), Nunito (Latin).
 - The per-verse illustrations were removed in favour of animations.
 
+## Stage 2 quiz types
+Order the Verses · Verse Number · Makki or Madani · Surah Facts · Fill the Word (audio) · Listen & Guess. Run `node tools/validate_stage2.js` to check every generator against the bundled Quran text (verse counts, uniqueness of ordered verses, Juz anchors, answers).
+Makki/Madani uses the classification in `data/surahs.js` (Tanzil metadata via quran-json) and skips Surahs scholars disagree on. Juz uses the standard 30-part start points.
+
 ## Quiz accuracy notes
 "Which Surah?" questions only use verses whose exact text appears in one Surah, so answers are never ambiguous. "Choose the next verse" only uses question verses whose exact text occurs once in the whole Quran, and every option is a real verse with different text from the answer. Long verses get bonus reading time.
