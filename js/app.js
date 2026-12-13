@@ -33,6 +33,7 @@
   const P = {
     play: '<path d="M7 4.5l12 7.5-12 7.5z"/>',
     moon: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+    palette: '<path d="M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.3-2.5 1.7-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
     home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
     next: '<path d="M6 17l5-5-5-5M13 17l5-5-5-5"/>',
@@ -209,6 +210,30 @@
     $('#set-fx', m.el).onchange = (e) => { settings.fx = e.target.checked; saveSettings(); };
   }
   $('#btn-settings').onclick = openSettings;
+
+  /* ---------- quick theme picker (header palette button) ---------- */
+  const THEMES = ['ocean', 'mint', 'sunset', 'lavender', 'gold', 'mono'];
+  $('#btn-theme').insertAdjacentHTML('afterbegin', ic('palette'));
+  let themePop = null;
+  const closeTheme = () => { if (!themePop) return; themePop.remove(); themePop = null; $('#btn-theme').setAttribute('aria-expanded', 'false'); document.removeEventListener('click', onThemeDoc, true); document.removeEventListener('keydown', onThemeKey); };
+  const onThemeDoc = (e) => { if (themePop && !themePop.contains(e.target) && !e.target.closest('#btn-theme')) closeTheme(); };
+  const onThemeKey = (e) => { if (e.key === 'Escape') { closeTheme(); $('#btn-theme').focus(); } };
+  function openTheme() {
+    if (themePop) { closeTheme(); return; }
+    const cur = PR.st.eq.theme, dark = darkNow();
+    themePop = h(`<div class="theme-pop" role="dialog" aria-label="${esc(T('theme.title'))}"><b>${T('theme.title')}</b>
+      <div class="theme-grid">${THEMES.map((id) => `<button type="button" class="theme-opt ${id === cur ? 'on' : ''}" data-theme-id="${id}" aria-pressed="${id === cur}"><span class="swatch theme-${id}"><i></i><i></i><i></i></span><span>${T('theme.' + id)}</span></button>`).join('')}</div>
+      <button type="button" class="theme-mode" data-theme-mode aria-pressed="${dark}">${ic('moon')} <span>${T(dark ? 'set.mode.dark' : 'set.mode.light')}</span><i class="tg"></i></button></div>`);
+    document.body.append(themePop); $('#btn-theme').setAttribute('aria-expanded', 'true');
+    themePop.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-theme-id]'), m = e.target.closest('[data-theme-mode]');
+      if (t) { PR.equip('theme', t.dataset.themeId); SFX.click(); applyMode(); $$('.theme-opt', themePop).forEach((b) => { const on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+      if (m) { settings.mode = darkNow() ? 'light' : 'dark'; saveSettings(); SFX.click(); closeTheme(); openTheme(); }
+    });
+    setTimeout(() => { document.addEventListener('click', onThemeDoc, true); document.addEventListener('keydown', onThemeKey); }, 0);
+    const f = $('.theme-opt.on', themePop); if (f) f.focus();
+  }
+  $('#btn-theme').onclick = openTheme;
 
   /* ---------- HOME ---------- */
   function modeCard({ href, cls, icon, k, bestKey, foot }) {
@@ -769,8 +794,8 @@
   function reviewList(log) {
     return `<details class="review"><summary>${ic('eye')} ${T('res.review', { n: log.length })}</summary><ol>${log.map((l) => {
       const q = l.q, s = nameOf(q.verse.s);
-      const mine = l.chosen >= 0 ? optLabel(q.options[l.chosen]) : T('res.none');
-      const nextV = q.kind === 'nextverse' ? q.options[q.answer] : null;
+      const mine = l.chosen >= 0 && q.options && q.options[l.chosen] ? optLabel(q.options[l.chosen]) : T('res.none');
+      const nextV = q.kind === 'nextverse' && q.options ? q.options[q.answer] : null;
       return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(I18N.sName(q.verse.s))} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div>${trLine(q.verse.s, q.verse.a)}<div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div>${trLine(nextV.s, nextV.a)}<div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
     }).join('')}</ol></details>`;
   }
