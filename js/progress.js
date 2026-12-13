@@ -1,0 +1,174 @@
+/* Guess the Verse - player progress: XP & levels, coins, daily streak, achievements, mistakes, shop inventory.
+ * Pure logic + localStorage, no DOM except applyTheme(). Everything is local to this browser. */
+(function (G) {
+  'use strict';
+  const KEY = 'gtv.prof';
+
+  /* ---------- tuning (kept in one place so the economy is easy to rebalance) ---------- */
+  const CFG = {
+    xpCorrect: 10, xpReview: 5, xpDaily: 12, xpSession: 20,          // XP per correct answer / for finishing a quiz of 5+ questions
+    coinPerCorrect: 1,                                                // normal quizzes: 1 coin per correct answer ...
+    coinSession: 5,                                                   // ... + 5 for a finished quiz of 5+ questions at 60%+
+    coinDayCap: 60,                                                   // ... but never more than 60 coins a day from normal quizzes
+    dailyPerCorrect: 3, dailyDone: 10, dailyStreakStep: 2, dailyStreakMax: 7,   // Daily Challenge (once a day): max 15 + 10 + 14
+    mistakeMax: 200, invMax: 9,
+  };
+  const SHOP = {
+    life: [
+      { id: 'fifty', icon: 'half', price: 30 }, { id: 'hint', icon: 'bulb', price: 20 },
+      { id: 'time', icon: 'clock', price: 25 }, { id: 'skip', icon: 'skip', price: 40 },
+    ],
+    theme: [{ id: 'mint', price: 0 }, { id: 'ocean', price: 150 }, { id: 'sunset', price: 150 }, { id: 'lavender', price: 200 }, { id: 'gold', price: 250 }],
+    avatar: [{ id: 'user', icon: 'user', price: 0 }, { id: 'cap', icon: 'cap', price: 80 }, { id: 'book', icon: 'book', price: 80 }, { id: 'sprout', icon: 'sprout', price: 100 }, { id: 'sparkles', icon: 'sparkles', price: 150 }, { id: 'crown', icon: 'crown', price: 250 }],
+    frame: [{ id: 'none', price: 0 }, { id: 'leaf', price: 100 }, { id: 'gold', price: 150 }, { id: 'rainbow', price: 250 }],
+    badge: [{ id: 'none', icon: 'award', price: 0 }, { id: 'learner', icon: 'sprout', price: 200 }, { id: 'hunter', icon: 'target', price: 200 }, { id: 'keeper', icon: 'flame', price: 250 }, { id: 'star', icon: 'star', price: 300 }],
+  };
+  const THEME_COLOR = { mint: '#dcf5e6', ocean: '#dcedf8', sunset: '#fde6d6', lavender: '#ebe5fb', gold: '#fcf1c5' };
+
+  /* ---------- state ---------- */
+  const fresh = () => ({
+    v: 1, name: '', xp: 0, coins: 0, earned: 0,
+    coinDay: { date: '', n: 0 },
+    dstreak: { count: 0, best: 0, last: '' }, daily: {},          // daily: { 'YYYY-MM-DD': {score, correct, total, coins, xp} }
+    stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0 },
+    ach: {}, mistakes: [],
+    inv: { fifty: 0, hint: 0, time: 0, skip: 0 }, owned: ['theme:mint', 'avatar:user', 'frame:none', 'badge:none'],
+    eq: { theme: 'mint', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
+  });
+  let st;
+  function load() {
+    try { const raw = JSON.parse(localStorage.getItem(KEY)); st = Object.assign(fresh(), raw || {}); st.stats = Object.assign(fresh().stats, st.stats); st.inv = Object.assign(fresh().inv, st.inv); st.eq = Object.assign(fresh().eq, st.eq); }
+    catch (e) { st = fresh(); }
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } emit(); };
+  const listeners = new Set(); const emit = () => listeners.forEach((f) => f(st));
+  load();
+
+  /* ---------- dates (local calendar day) ---------- */
+  const pad = (n) => String(n).padStart(2, '0');
+  const dstr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => dstr(new Date());
+  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dstr(d); };
+
+  /* ---------- levels ---------- */
+  const need = (L) => 80 + 40 * (L - 1);                 // XP from level L to L+1
+  function levelInfo(xp = st.xp) {
+    let L = 1, left = xp;
+    while (left >= need(L)) { left -= need(L); L++; }
+    return { level: L, into: left, need: need(L), pct: Math.round((left / need(L)) * 100) };
+  }
+
+  /* ---------- achievements ---------- */
+  const ACH = [
+    { id: 'first', icon: 'sprout', coins: 5, test: (c) => c.st.stats.sessions >= 1 },
+    { id: 'streak5', icon: 'flame', coins: 10, test: (c) => c.sess && c.sess.bestStreak >= 5 },
+    { id: 'streak10', icon: 'flame', coins: 20, test: (c) => c.sess && c.sess.bestStreak >= 10 },
+    { id: 'perfect', icon: 'target', coins: 25, test: (c) => c.sess && c.played >= 8 && c.sess.correct === c.played },
+    { id: 'daily1', icon: 'calendar', coins: 10, test: (c) => Object.keys(c.st.daily).length >= 1 },
+    { id: 'daily3', icon: 'calendar', coins: 20, test: (c) => c.st.dstreak.best >= 3 },
+    { id: 'daily7', icon: 'crown', coins: 50, test: (c) => c.st.dstreak.best >= 7 },
+    { id: 'ans100', icon: 'list', coins: 20, test: (c) => c.st.stats.answered >= 100 },
+    { id: 'ans500', icon: 'layers', coins: 50, test: (c) => c.st.stats.answered >= 500 },
+    { id: 'lvl5', icon: 'award', coins: 25, test: (c) => levelInfo(c.st.xp).level >= 5 },
+    { id: 'lvl10', icon: 'trophy', coins: 60, test: (c) => levelInfo(c.st.xp).level >= 10 },
+    { id: 'jackpot', icon: 'bolt', coins: 20, test: (c) => c.sess && c.sess.mode === 'jackpot' && c.sess.correct >= 15 },
+    { id: 'match', icon: 'trophy', coins: 15, test: (c) => c.sess && c.sess.mode === 'match' },
+    { id: 'fixer', icon: 'again', coins: 20, test: (c) => c.st.stats.fixed >= 10 },
+    { id: 'explorer', icon: 'globe', coins: 20, test: (c) => c.st.stats.modes.length >= 6 },
+    { id: 'completer', icon: 'puzzle', coins: 20, test: (c) => (c.st.stats.types.missing || 0) + (c.st.stats.types.complete || 0) >= 20 },
+    { id: 'shopper', icon: 'bag', coins: 10, test: (c) => c.st.bought >= 1 },
+  ];
+  const unlock = (ctx, out) => {
+    // loop: an achievement's coin reward can itself never unlock another (rewards are coins only), so one pass is enough
+    ACH.forEach((a) => { if (!st.ach[a.id] && a.test(ctx)) { st.ach[a.id] = today(); st.coins += a.coins; st.earned += a.coins; out.push(a.id); } });
+  };
+
+  /* ---------- recording a finished quiz ---------- */
+  const mkey = (s) => `${s.t}:${s.s}:${s.a}`;
+  function record(sess) {
+    const played = sess.log.filter((l) => !l.skipped);
+    const n = played.length, right = played.filter((l) => l.ok).length, acc = n ? right / n : 0;
+    const mode = sess.mode, S = st.stats, before = levelInfo().level, d = today();
+    const rw = { xp: 0, coins: 0, capped: false, levelUp: null, ach: [], mode };
+    S.sessions++; if (!S.modes.includes(mode)) S.modes.push(mode);
+    S.answered += n; S.correct += right; S.bestStreak = Math.max(S.bestStreak, sess.bestStreak || 0);
+    played.forEach((l) => {
+      const q = l.q, sn = q.verse.s, b = S.bySurah[sn] || (S.bySurah[sn] = [0, 0]); b[1]++; if (l.ok) b[0]++;
+      const t = q.src && q.src.t; if (l.ok && t) S.types[t] = (S.types[t] || 0) + 1;
+      if (!q.src) return;
+      const k = mkey(q.src), i = st.mistakes.findIndex((m) => mkey(m) === k);
+      if (!l.ok) { if (i < 0) { st.mistakes.push({ t: q.src.t, s: q.src.s, a: q.src.a, d: q.src.d, at: d }); if (st.mistakes.length > CFG.mistakeMax) st.mistakes.shift(); } }
+      else if (mode === 'review' && i >= 0) { st.mistakes.splice(i, 1); S.fixed++; }
+    });
+    /* XP */
+    const perCorrect = mode === 'review' ? CFG.xpReview : mode === 'daily' ? CFG.xpDaily : CFG.xpCorrect;
+    rw.xp = right * perCorrect + (n >= 5 ? CFG.xpSession : 0);
+    /* coins */
+    if (mode === 'daily') {
+      if (!st.daily[d]) {
+        const ds = st.dstreak;
+        ds.count = ds.last === yesterday() ? ds.count + 1 : 1; ds.last = d; ds.best = Math.max(ds.best, ds.count);
+        rw.coins = right * CFG.dailyPerCorrect + CFG.dailyDone + Math.min(ds.count, CFG.dailyStreakMax) * CFG.dailyStreakStep;
+        st.daily[d] = { score: sess.score, correct: right, total: n, coins: rw.coins, xp: rw.xp };
+        rw.dailyStreak = ds.count;
+      } else { rw.xp = 0; }                                  // a repeat of today's challenge (should not happen) earns nothing
+    } else if (mode !== 'review') {
+      let c = mode === 'jackpot' ? Math.floor(right / 2) : right * CFG.coinPerCorrect;
+      if (n >= 5 && acc >= 0.6) c += CFG.coinSession;
+      if (st.coinDay.date !== d) st.coinDay = { date: d, n: 0 };
+      const room = Math.max(0, CFG.coinDayCap - st.coinDay.n);
+      rw.capped = c > room; rw.coins = Math.min(c, room); st.coinDay.n += rw.coins;
+    }
+    st.xp += rw.xp; st.coins += rw.coins; st.earned += rw.coins;
+    const achIds = []; unlock({ st, sess, played: n }, achIds);
+    rw.ach = achIds;
+    const ach = achIds.reduce((t, id) => t + ACH.find((a) => a.id === id).coins, 0); rw.achCoins = ach;
+    const after = levelInfo().level; if (after > before) rw.levelUp = { from: before, to: after };
+    const again = []; unlock({ st, sess, played: n }, again); rw.ach = rw.ach.concat(again);   // level / coin driven ones
+    if (again.length) rw.achCoins += again.reduce((t, id) => t + ACH.find((a) => a.id === id).coins, 0);
+    save();
+    return rw;
+  }
+
+  /* ---------- daily ---------- */
+  function dailyStatus() {
+    const d = today(), ds = st.dstreak, alive = ds.last === d || ds.last === yesterday();
+    return { date: d, done: !!st.daily[d], result: st.daily[d] || null, streak: alive ? ds.count : 0, best: ds.best, atRisk: alive && ds.last !== d };
+  }
+
+  /* ---------- shop ---------- */
+  const find = (type, id) => (SHOP[type] || []).find((x) => x.id === id);
+  const owns = (type, id) => st.owned.includes(`${type}:${id}`);
+  function buy(type, id) {
+    const it = find(type, id); if (!it) return { ok: false, reason: 'none' };
+    if (type === 'life') {
+      if (st.inv[id] >= CFG.invMax) return { ok: false, reason: 'max' };
+    } else if (owns(type, id)) return { ok: false, reason: 'owned' };
+    if (st.coins < it.price) return { ok: false, reason: 'coins' };
+    st.coins -= it.price; st.bought++;
+    if (type === 'life') st.inv[id]++; else st.owned.push(`${type}:${id}`);
+    const out = []; unlock({ st, sess: null, played: 0 }, out); save();
+    return { ok: true, ach: out };
+  }
+  function equip(type, id) { if (type !== 'life' && owns(type, id)) { st.eq[type] = id; save(); applyTheme(); return true; } return false; }
+  function useItem(id) { if (st.inv[id] > 0) { st.inv[id]--; save(); return true; } return false; }
+  function applyTheme() {
+    document.documentElement.dataset.theme = st.eq.theme;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME_COLOR[st.eq.theme] || THEME_COLOR.mint;
+  }
+  applyTheme();
+
+  /* ---------- profile helpers ---------- */
+  function weakSurahs(limit = 5, min = 3) {
+    return Object.entries(st.stats.bySurah).filter(([, v]) => v[1] >= min).map(([s, v]) => ({ s: +s, right: v[0], total: v[1], acc: v[0] / v[1] }))
+      .filter((x) => x.acc < 0.85).sort((p, q) => p.acc - q.acc || q.total - p.total).slice(0, limit);
+  }
+  const setName = (n) => { st.name = String(n || '').trim().slice(0, 24); save(); };
+  function reset() { st = fresh(); save(); applyTheme(); }
+
+  G.PROG = {
+    CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme,
+    weakSurahs, setName, reset, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
+    mistakes: () => st.mistakes, accuracy: () => (st.stats.answered ? st.stats.correct / st.stats.answered : 0),
+  };
+})((window.GTV = window.GTV || {}));

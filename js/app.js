@@ -67,6 +67,23 @@
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     quote: '<path d="M4 6h16M4 12h10M4 18h16"/>',
     speaker: '<path d="M11 5L6 9H2v6h4l5 4z"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',
+    bag: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    palette: '<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-4-6-3-5 0 .5 1 3 1 5 0zM12 8c2-4 6-3 5 0-.5 1-3 1-5 0z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+    puzzle: '<path d="M10 4a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v4h-4v-2a2 2 0 10-4 0v2H6v-4h2a2 2 0 100-4H6V6h4z"/>',
+    star: '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/>',
+    half: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 010 18z" fill="currentColor"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   };
   const ic = (n, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
   const ICON = {
@@ -121,7 +138,7 @@
   }
 
   /* ---------- static chrome (header/footer) translations ---------- */
-  const NAV_ICONS = { home: 'home', general: 'target', next: 'next', match: 'trophy', jackpot: 'bolt', surah: 'book', about: 'info' };
+  const NAV_ICONS = { home: 'home', daily: 'calendar', general: 'target', next: 'next', match: 'trophy', jackpot: 'bolt', surah: 'book', complete: 'puzzle', shop: 'bag', about: 'info' };
   function applyStatic() {
     $$('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach((el) => { el.innerHTML = T(el.dataset.i18nHtml); });
@@ -165,12 +182,23 @@
   $('#btn-settings').onclick = openSettings;
 
   /* ---------- HOME ---------- */
-  function modeCard({ href, cls, icon, k, bestKey }) {
+  function modeCard({ href, cls, icon, k, bestKey, foot }) {
     const b = best[bestKey];
     return `<a class="mode-card ${cls}" href="${href}">
       <div class="mc-art">${ic(icon)}</div>
       <div class="mc-body"><span class="mc-tag">${T(`m.${k}.tag`)}</span><h3>${T(`m.${k}.title`)}</h3><p>${T(`m.${k}.sub`)}</p>
-      <div class="mc-foot"><span class="mc-best">${b ? `${T('mode.best')}<b>${N(b)}</b>` : T('mode.new')}</span><span class="mc-go">${T('mode.play')} ${ICON.arrow}</span></div></div></a>`;
+      <div class="mc-foot"><span class="mc-best">${foot != null ? foot : b ? `${T('mode.best')}<b>${N(b)}</b>` : T('mode.new')}</span><span class="mc-go">${T('mode.play')} ${ICON.arrow}</span></div></div></a>`;
+  }
+  const PR = G.PROG;
+  function dailyBanner() {
+    const d = PR.dailyStatus();
+    const streak = `<span class="dstreak${d.streak ? '' : ' none'}">${ICON.flame}<b>${N(d.streak)}</b><small>${T('daily.streak')}</small></span>`;
+    const act = d.done
+      ? `<span class="daily-done">${ic('check')} ${T('daily.done', { c: N(d.result.correct), t: N(d.result.total) })}</span><a class="btn ghost" href="#/daily">${ic('chart')} ${T('daily.view')}</a>`
+      : `<a class="btn primary big" href="#/daily">${ICON.play} ${T('daily.start')}</a>`;
+    return `<section class="daily-hero${d.done ? ' is-done' : ''}"><div class="dh-art">${ic('calendar')}</div>
+      <div class="dh-body"><span class="mc-tag">${T('daily.tag')}</span><h2>${T('daily.title')}</h2><p>${T(d.done ? 'daily.sub.done' : d.atRisk ? 'daily.sub.risk' : 'daily.sub')}</p></div>
+      <div class="dh-side">${streak}<div class="dh-act">${act}</div></div></section>`;
   }
   const orbit = [['6%', '14%', 34, '#6fd69a', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
   function viewHome() {
@@ -183,6 +211,7 @@
         <ul class="chips"><li>${ic('layers')} ${T('chip.verses', { n: N('6,236') })}</li><li>${ic('globe')} ${T('chip.langs')}</li><li>${ic('headphones')} ${T('chip.reciters', { n: 5 })}</li><li>${ic('wifi')} ${T('chip.offline')}</li></ul>
       </section>
       <section class="modes">
+        ${dailyBanner()}
         <h2 class="sec-title">${ic('target')} ${T('home.choose')}</h2>
         <div class="mode-grid">
           ${modeCard({ href: '#/general', cls: 'm-general', icon: 'target', k: 'general', bestKey: 'general' })}
@@ -190,6 +219,13 @@
           ${modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' })}
           ${modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' })}
           ${modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })}
+        </div>
+        <h2 class="sec-title">${ic('cap')} ${T('home.train')}</h2>
+        <div class="mode-grid mini">
+          ${modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' })}
+          ${modeCard({ href: '#/review', cls: 'm-review', icon: 'again', k: 'review', foot: PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none') })}
+          ${modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b>` })}
+          ${modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })}
         </div>
       </section>
       <section class="how">
@@ -396,6 +432,13 @@
     node.addEventListener('click', (e) => { const b = e.target.closest('.opt-play'); if (b) AUDIO.toggle(+b.dataset.ps, +b.dataset.pa, settings.reciter); });
     return () => { off(); AUDIO.el.removeEventListener('timeupdate', onTime); };
   }
+  /* lifelines bought in the Points Shop: shown only for the ones the player owns */
+  const INV_ORDER = ['fifty', 'hint', 'time', 'skip'];
+  function invBarHtml() {
+    const items = INV_ORDER.filter((id) => PR.st.inv[id] > 0);
+    if (!items.length) return '';
+    return `<div class="inv-bar" data-inv aria-label="${esc(T('inv.title'))}">${items.map((id) => { const it = PR.find('life', id); return `<button type="button" class="btn small ghost inv" data-use="${id}" title="${esc(T('life.' + id + '.d'))}">${ic(it.icon)} <span>${T('life.' + id)}</span><small>×${N(PR.st.inv[id])}</small></button>`; }).join('')}</div>`;
+  }
   const audioBarHtml = () => `<div class="audiobar" data-audio><button class="play" data-play aria-label="${esc(T('play.aria'))}">${ICON.play}</button>
     <div class="ab-mid"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ab-prog"><i data-aprog></i></div></div>
     <span class="ab-name" data-aname>${esc(reciterName())}</span></div>`;
@@ -469,6 +512,7 @@
             <div class="bangla${mcls()}" lang="${I18N.lang}" data-bn>${bnHtml}</div>
           </div>
           <div class="cfoot">${audioBarHtml()}${r.lifelines ? `<button class="btn small ghost lifeline" data-5050 ${r.lifeLeft > 0 ? '' : 'disabled'}>${ICON.half} ${T('life')} <small>${T('life.left', { n: r.lifeLeft })}</small></button>` : ''}</div>
+          ${invBarHtml()}
           <div class="timer" data-timer><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" data-ring/></svg><b data-secs>${N(Math.ceil(q.time))}</b></div>
         </div>
         <div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div>
@@ -483,11 +527,12 @@
       const ring = $('[data-ring]', node), secs = $('[data-secs]', node), timerEl = $('[data-timer]', node);
       const C = 2 * Math.PI * 27; ring.style.strokeDasharray = C;
       const t0 = performance.now(); let lastTick = -1;
-      const timeLeft = () => Math.max(0, q.time - (performance.now() - t0) / 1000);
+      current.bonus = 0;
+      const timeLeft = () => Math.max(0, q.time + current.bonus - (performance.now() - t0) / 1000);
       current.timeLeft = timeLeft;
       stopTimer();
       timer = setInterval(() => {
-        const left = timeLeft(), f = left / q.time;
+        const left = timeLeft(), f = left / (q.time + current.bonus);
         ring.style.strokeDashoffset = C * (1 - f); secs.textContent = N(Math.ceil(left));
         timerEl.dataset.state = f > 0.5 ? 'ok' : f > 0.25 ? 'warn' : 'low';
         if (left <= 3.05 && Math.ceil(left) !== lastTick && left > 0) { lastTick = Math.ceil(left); SFX.tick(); }
@@ -495,10 +540,29 @@
       }, 100);
       ring.style.strokeDashoffset = 0; timerEl.dataset.state = 'ok';
       $('[data-options]', node).addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b && !b.disabled && !current.answered) answer(+b.dataset.i); });
+      const useInv = (id) => {
+        if (current.answered || !PR.useItem(id)) return false;
+        SFX.click(); const b = $(`[data-use="${id}"]`, node); const left = PR.st.inv[id];
+        if (b) { $('small', b).textContent = `×${N(left)}`; if (!left) b.disabled = true; }
+        return true;
+      };
+      const cut = (n, mult) => {
+        const open = q.options.map((_, i) => i).filter((i) => i !== q.answer && !$$('.opt', node)[i].disabled);
+        E.shuffle(open).slice(0, n).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); });
+        current.helped = Math.min(current.helped || 1, mult);
+      };
+      $$('[data-use]', node).forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.use; if (!useInv(id)) return;
+          if (id === 'fifty') cut(2, 0.5); else if (id === 'hint') cut(1, 0.75);
+          else if (id === 'time') { current.bonus += 10; timerEl.classList.add('boosted'); setTimeout(() => timerEl.classList.remove('boosted'), 900); }
+          else if (id === 'skip') answer(-2);
+        };
+      });
       const lb = $('[data-5050]', node);
       if (lb) lb.onclick = () => {
         if (r.lifeLeft <= 0 || current.answered) return;
-        r.lifeLeft--; current.helped = true; SFX.click();
+        r.lifeLeft--; current.helped = 0.5; SFX.click();
         const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer); E.shuffle(wrong).slice(0, 2).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); });
         lb.disabled = true; lb.querySelector('small').textContent = T('life.left', { n: r.lifeLeft });
       };
@@ -515,27 +579,29 @@
       if (!current || current.answered) return;
       stopTimer(); current.answered = true;
       const r = sess.rounds[sess.ri], q = current.q, node = $('.qwrap', stage);
-      const timedOut = idx < 0, ok = idx === q.answer, left = current.timeLeft();
+      const skipped = idx === -2, timedOut = idx === -1, ok = idx === q.answer, left = current.timeLeft();
       let pts = 0;
       if (ok) { sess.streak++; sess.bestStreak = Math.max(sess.bestStreak, sess.streak); pts = E.score(q, left, sess.streak, r.mult, current.helped); sess.score += pts; sess.correct++; SFX.correct(); }
+      else if (skipped) { sess.skipped = (sess.skipped || 0) + 1; SFX.click(); }
       else { sess.streak = 0; sess.wrong++; SFX.wrong(); }
       r.pts = (r.pts || 0) + pts; r.right = (r.right || 0) + (ok ? 1 : 0);
-      sess.log.push({ q, chosen: idx, ok, pts, timedOut, sec: q.time - left, round: sess.ri });
+      sess.log.push({ q, chosen: idx, ok, pts, timedOut, skipped, sec: Math.max(0, q.time + current.bonus - left), round: sess.ri });
       $$('.opt', node).forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); else b.classList.add('dim'); });
       $('[data-options]', node).classList.add('answered'); node.classList.add('is-answered');
       const goodBtn = $$('.opt', node)[q.answer]; if (goodBtn && !reduced()) setTimeout(() => goodBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
-      $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
+      if (!skipped) $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
       $('[data-timer]', node).dataset.state = ok ? 'ok' : 'low';
+      $$('.inv,[data-5050]', node).forEach((b) => { b.disabled = true; });
       reveal(node, q);
       updateStats(true);
       if (ok) { const el = $$('.opt', node)[idx]; burstAt(el); scorePop(el, `+${N(pts)}`); streakBanner(sess.streak); }
       const s = nameOf(q.verse.s);
       const isLast = sess.qi + 1 >= r.questions.length && sess.ri + 1 >= sess.rounds.length;
-      const fb = $('[data-fb]', node); fb.hidden = false; fb.className = `feedback ${ok ? 'ok' : 'bad'} anim-pop`;
+      const fb = $('[data-fb]', node); fb.hidden = false; fb.className = `feedback ${ok ? 'ok' : skipped ? 'skip' : 'bad'} anim-pop`;
       const explain = q.kind === 'nextverse'
         ? T('fb.follow', { name: esc(I18N.sName(q.verse.s)), ref: N(`${q.verse.s}:${q.verse.a + 1}`) })
         : T('fb.is', { name: esc(I18N.sName(q.verse.s)), ar: `<span lang="ar" class="ar-inline">${esc(s.ar)}</span>`, a: N(q.verse.a), ref: N(`${q.verse.s}:${q.verse.a}`), m: esc(I18N.surahSub(q.verse.s)) });
-      fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : ICON.cross}</span><div><b>${ok ? T('fb.ok') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
+      fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : skipped ? ic('skip') : ICON.cross}</span><div><b>${ok ? T('fb.ok') : skipped ? T('fb.skip') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
         <p class="fb-ans">${explain}</p>
         <button class="btn primary big" data-next>${isLast ? T('results') : T('next')} ${ICON.arrow}</button>`;
       $('[data-next]', node).onclick = next;
@@ -643,11 +709,27 @@
     }).join('')}</ol></details>`;
   }
   function bindReview(root) { root.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (!b) return; const [s, a] = b.dataset.listen.split(':').map(Number); AUDIO.toggle(s, a, settings.reciter); }); }
+  /* XP / coins / level-up / achievements earned by a finished quiz */
+  function rewardsHtml(rw) {
+    if (!rw) return '';
+    const ach = rw.ach.map((id) => `<li style="--acc:${achColor(id)}"><span class="fi">${ic(PR.ACH.find((a) => a.id === id).icon)}</span><div><b>${T('ach.' + id)}</b><span class="t">${T('ach.' + id + '.d')}</span></div><em>+${N(PR.ACH.find((a) => a.id === id).coins)} ${ic('coin')}</em></li>`).join('');
+    return `<div class="rewards"><h3>${ic('gift')} ${T('rw.title')}</h3>
+      <div class="rw-row"><span class="rw xp">${ic('sparkles')}<b>+${N(rw.xp)}</b> ${T('rw.xp')}</span><span class="rw coin">${ic('coin')}<b>+${N(rw.coins)}</b> ${T('rw.coins')}</span>${rw.dailyStreak ? `<span class="rw flame">${ICON.flame}<b>${N(rw.dailyStreak)}</b> ${T('daily.streak')}</span>` : ''}</div>
+      ${rw.levelUp ? `<p class="levelup">${ic('award')} ${T('rw.level', { n: N(rw.levelUp.to) })}</p>` : ''}
+      ${rw.capped ? `<p class="muted small">${ic('info')} ${T('rw.cap', { n: N(PR.CFG.coinDayCap) })}</p>` : rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
+      ${ach ? `<ul class="ach-new">${ach}</ul>` : ''}</div>`;
+  }
+  const ACH_COLORS = ['#23a35d', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
+  const achColor = (id) => ACH_COLORS[Math.max(0, PR.ACH.findIndex((a) => a.id === id)) % ACH_COLORS.length];
+  function announceRewards(sess) {
+    const rw = sess.reward; if (!rw || rw.announced) return; rw.announced = true;
+    if (rw.levelUp || rw.ach.length) { confetti(rw.levelUp ? 120 : 70); SFX.fanfare(); }
+  }
   let lastResults = null;
   function resultsView({ title, sess, extra, again, accKey }) {
     lastResults = () => resultsView({ title, sess, extra, again, accKey });
-    const total = sess.log.length, pct = total ? Math.round((sess.correct / total) * 100) : 0, vn = verdictN(pct), st = starsFor(pct);
-    const avg = total ? (sess.log.reduce((t, l) => t + (l.sec || 0), 0) / total).toFixed(1) : '0';
+    const total = sess.log.filter((l) => !l.skipped).length, pct = total ? Math.round((sess.correct / total) * 100) : 0, vn = verdictN(pct), st = starsFor(pct);
+    const avg = total ? (sess.log.filter((l) => !l.skipped).reduce((t, l) => t + (l.sec || 0), 0) / total).toFixed(1) : '0';
     const stat = (i, n, icon, val, lab) => `<div style="--i:${i}"><b>${val}</b><span>${ic(icon)} ${lab}</span></div>`;
     const v = h(`<div class="results card anim-pop">
       <p class="eyebrow">${ic('award')} ${esc(typeof title === 'function' ? title() : title)}</p><h1>${T('v.' + vn)}</h1><p class="lead">${T(`v.${vn}s`)}</p>
@@ -656,16 +738,22 @@
       <div class="stat-grid">
         ${stat(0, 0, 'check', N(sess.correct), T('res.correct'))}${stat(1, 0, 'cross', N(sess.wrong), T('res.wrong'))}${stat(2, 0, 'target', N(pct) + '%', T('res.acc'))}
         ${stat(3, 0, 'flame', N(sess.bestStreak), T('res.streak'))}${stat(4, 0, 'clock', N(avg) + (I18N.lang === 'bn' ? ' সে.' : 's'), T('res.avg'))}${stat(5, 0, 'list', N(total), T('res.answered'))}</div>
+      ${rewardsHtml(sess.reward)}
       ${extra && extra.html ? extra.html() : ''}
-      <div class="row center"><button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button><a class="btn big ghost" href="#/">${ICON.home} ${T('res.home')}</a></div>
+      <div class="row center">${again ? `<button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button>` : ''}<button class="btn big ${again ? '' : 'primary'}" data-share>${ic('share')} ${T('share.btn')}</button>${sess.mode !== 'review' && PR.mistakes().length ? `<a class="btn big" href="#/review">${ic('again')} ${T('review.go', { n: N(PR.mistakes().length) })}</a>` : ''}<a class="btn big ghost" href="#/">${ICON.home} ${T('res.home')}</a></div>
       ${reviewList(sess.log)}</div>`);
     setView(v, 'results'); bindReview(v);
-    $('[data-again]', v).onclick = again;
+    if (again) $('[data-again]', v).onclick = again;
+    $('[data-share]', v).onclick = () => G.SHARE && G.SHARE.open({ title: typeof title === 'function' ? title() : title, sess, pct, stars: st });
+    announceRewards(sess);
     const big = $('[data-bigscore]', v); big.textContent = N(0); countTo(big, 0, sess.score);
     if (pct >= 60) { SFX.fanfare(); confetti(pct >= 85 ? 110 : 60); }
   }
+  const MODES = {};   // extra game modes register { finish(sess) } here (see stage1.js)
   function finish(sess) {
     location.hash = '#/results';
+    sess.reward = PR.record(sess);
+    if (MODES[sess.mode]) { MODES[sess.mode].finish(sess); return; }
     if (sess.mode === 'match') {
       const nb = setBest('match', sess.score);
       resultsView({ title: () => T('res.matchDone'), sess, accKey: 'match', extra: { newBest: nb, html: () => `<table class="rounds"><thead><tr><th>${T('res.rround')}</th><th>${T('res.correct')}</th><th>${T('res.mult')}</th><th>${T('res.pts')}</th></tr></thead><tbody>${sess.roundScores.map((r) => `<tr><td>${T('round', { n: r.n })}: ${T(`r.${r.n}.t`)}</td><td>${N(r.right + '/' + r.total)}</td><td>×${N(r.mult)}</td><td><b>${N(r.pts)}</b></td></tr>`).join('')}</tbody></table>` }, again: viewMatch });
@@ -682,6 +770,7 @@
   }
   function jackpotResults(sess) {
     location.hash = '#/results';
+    sess.reward = PR.record(sess);
     const key = sess.duration === 180 ? 'jackpot3' : 'jackpot2';
     const nb = setBest(key, sess.score); setBest('jackpot', sess.score);
     resultsView({ title: () => T('res.jt', { n: sess.duration / 60 }), sess, accKey: key, extra: { newBest: nb, html: () => `<p class="muted center small">${T('res.jdone')}</p>` }, again: viewJackpot });
@@ -709,6 +798,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
   const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
   window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);
+  G.UI = { T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
   G.APP = { route };
   applyStatic();
   route();

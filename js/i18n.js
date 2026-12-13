@@ -164,6 +164,8 @@
       document.documentElement.lang = l; listeners.forEach((f) => f(l));
     },
     on(f) { listeners.add(f); },
+    /** add strings for a language from another file (js/i18n-stage1.js) */
+    extend(l, obj) { D[l] = Object.assign(D[l] || {}, obj); },
     /** digits in the current language (০১২… for Bangla) */
     N(x) { const s = String(x); return lang === 'bn' ? s.replace(/\d/g, (d) => BN_DIGITS[d]) : s; },
     T(k, vars) {

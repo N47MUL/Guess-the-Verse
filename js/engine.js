@@ -77,7 +77,7 @@
     const options = shuffle([v.s, ...ds]).map(surahOpt);
     const time = (opts.time || 15) + bonusSeconds(v.w + (v.bn ? wc(v.bn) * 0.4 : 0));
     return {
-      id: ++qid, kind: 'surah', diff, pk: 'q.surah',
+      id: ++qid, kind: 'surah', diff, pk: 'q.surah', src: { t: 'surah', s: v.s, a: v.a, d: diff },
       verse: v, show: { ar: true, bn: true }, options, answer: options.findIndex((o) => o.id === v.s),
       time, audio: { s: v.s, a: v.a, auto: true },
     };
@@ -174,6 +174,14 @@
   const TYPE_SETS = { easy: ['arToBn', 'bnToAr', 'missing'], medium: ['arToBn', 'bnToAr', 'number', 'complete', 'missing'], hard: ['number', 'complete', 'next', 'missing', 'arToBn'] };
   const BASE_TIME = { easy: 20, medium: 15, hard: 10 };
 
+  /** completes a TYPES question: id, timing, audio and the "src" descriptor used by Mistake Review */
+  function finishQ(q, t, s, a, diff, time, autoAudio) {
+    q.id = ++qid; q.diff = diff; q.type = t;
+    q.time = (time || BASE_TIME[diff]) + bonusSeconds(q.read || q.verse.w);
+    q.audio = { s, a, auto: autoAudio == null ? !!q.autoAudio : autoAudio };
+    q.src = { t, s, a, d: diff };
+    return q;
+  }
   function surahQuiz(sNum, diff, count) {
     const n = name(sNum).count;
     const order = shuffle(Array.from({ length: n }, (_, i) => i + 1));
@@ -186,10 +194,7 @@
           const k = a + ':' + t; if (used.has(k)) continue;
           const q = TYPES[t](sNum, a, diff); if (!q) continue;
           used.add(k);
-          q.id = ++qid; q.diff = diff; q.type = t;
-          q.time = BASE_TIME[diff] + bonusSeconds(q.read || q.verse.w);
-          q.audio = { s: sNum, a, auto: !!q.autoAudio };
-          out.push(q); break;
+          out.push(finishQ(q, t, sNum, a, diff)); break;
         }
       }
       round++;
@@ -271,7 +276,7 @@
     const options = shuffle([mk(nx, true), ...cands.slice(0, 3).map((x) => mk(x, false))]);
     const read = v.w + options.reduce((t, o) => t + wc(o.ar), 0) * 0.5;
     return {
-      id: ++qid, kind: 'nextverse', diff, pk: 'q.nextverse', verse: v, show: { ar: true, bn: true }, options,
+      id: ++qid, kind: 'nextverse', diff, pk: 'q.nextverse', src: { t: 'next', s: v.s, a: v.a, d: diff }, verse: v, show: { ar: true, bn: true }, options,
       answer: options.findIndex((o) => o.ok), autoAudio: true, optAudio: true, read,
       time: (time || NEXT_TIME[diff]) + bonusSeconds(read), audio: { s: v.s, a: v.a, auto: true },
     };
@@ -290,12 +295,67 @@
   }
   G.nextPoolSizes = () => Object.fromEntries(Object.entries(nextPools).map(([k, m]) => [k, [...m.values()].reduce((t, a) => t + a.length, 0)]));
 
-  /* ---------- scoring ---------- */
-  function score(q, timeLeft, streak, mult = 1, helped) {
-    const frac = q.time ? Math.max(0, timeLeft / q.time) : 0;
-    const base = 100, speed = Math.round(50 * frac), streakB = streak >= 2 ? Math.min(50, (streak - 1) * 10) : 0;
-    return Math.round((base + speed + streakB) * mult * (helped ? 0.5 : 1));
+  /* ---------- seeded randomness (Daily Challenge: same questions for everyone on a date) ---------- */
+  function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function withSeed(seedStr, fn) {
+    const orig = Math.random; let a = hashStr(seedStr);
+    Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fn(); } finally { Math.random = orig; }
   }
 
-  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S };
+  /* ---------- Complete the Verse (missing word / second half), across the whole Quran ---------- */
+  const COMPLETE_POOL = (d) => POOL_BY[d === 'easy' ? 'easy' : d === 'hard' ? 'hard' : 'medium'];
+  function completeOne(diff, kind, time) {
+    for (let i = 0; i < 300; i++) {
+      const v = pickFromPool(COMPLETE_POOL(diff));
+      const t = kind === 'word' ? 'missing' : kind === 'half' ? 'complete' : pick(['missing', 'complete']);
+      const q = TYPES[t](v.s, v.a, diff);
+      if (q) return finishQ(q, t, v.s, v.a, diff, time, diff === 'easy');   // easy: recitation plays automatically
+    }
+    return null;
+  }
+  function completeQuiz(diff, count, kind, time) {
+    const qs = [], seen = new Set();
+    const mixOf = (i) => (diff === 'mixed' ? (i < count * 0.35 ? 'easy' : i < count * 0.75 ? 'medium' : 'hard') : diff);
+    let guard = 0;
+    while (qs.length < count && guard++ < 400) {
+      const q = completeOne(mixOf(qs.length), kind, time); if (!q) continue;
+      const k = q.verse.s + ':' + q.verse.a; if (seen.has(k)) continue; seen.add(k); qs.push(q);
+    }
+    return qs;
+  }
+
+  /* ---------- Daily Challenge: 5 fixed questions per date ---------- */
+  function dailyQuiz(dateStr) {
+    return withSeed('gtv-daily-' + dateStr, () => {
+      const out = [], seen = new Set();
+      const add = (make) => { for (let i = 0; i < 20; i++) { const q = make(); if (q && !seen.has(q.verse.s + ':' + q.verse.a)) { seen.add(q.verse.s + ':' + q.verse.a); out.push(q); return; } } };
+      add(() => generalQuiz('easy', 1, 20)[0]);
+      add(() => completeOne('easy', 'word', 20));
+      add(() => generalQuiz('medium', 1, 18)[0]);
+      add(() => nextVerseQuiz('medium', 1, 22)[0]);
+      add(() => completeOne('medium', 'half', 18));
+      out.forEach((q) => { q.daily = true; });
+      return out;
+    });
+  }
+
+  /* ---------- rebuild a question from its "src" descriptor (Mistake Review) ---------- */
+  function rebuild(src) {
+    try {
+      if (src.t === 'surah') return buildSurahQ(verse(src.s, src.a), src.d || 'medium', { time: 18 });
+      if (src.t === 'next') { const v = V.find((x) => x.s === src.s && x.a === src.a); return v ? buildNextQ(v, src.d || 'medium', 22) : null; }
+      if (TYPES[src.t]) { const q = TYPES[src.t](src.s, src.a, src.d || 'medium'); return q ? finishQ(q, src.t, src.s, src.a, src.d || 'medium', 0, false) : null; }
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+
+  /* ---------- scoring ---------- */
+  function score(q, timeLeft, streak, mult = 1, helped) {
+    const frac = q.time ? Math.min(1, Math.max(0, timeLeft / q.time)) : 0;
+    const base = 100, speed = Math.round(50 * frac), streakB = streak >= 2 ? Math.min(50, (streak - 1) * 10) : 0;
+    return Math.round((base + speed + streakB) * mult * (helped === true ? 0.5 : helped || 1));
+  }
+
+  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, completeQuiz, dailyQuiz, rebuild, withSeed, buildNextQ, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S };
 })((window.GTV = window.GTV || {}));

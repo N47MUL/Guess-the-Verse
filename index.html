@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guess the Verse – Quran Quiz</title>
-<meta name="description" content="Guess the Verse: an interactive Quran quiz in Bangla and English. Guess the Surah, choose the next verse, match mode, Jackpot and practice for all 114 Surahs.">
+<meta name="description" content="Guess the Verse: an interactive Quran quiz in Bangla and English. Guess the Surah, choose the next verse, complete the verse, daily challenge, match mode, Jackpot and practice for all 114 Surahs.">
 <meta name="theme-color" content="#dcf5e6">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/amiri-quran-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/stage1.css">
 </head>
 <body>
 <a class="skip" href="#app" data-i18n="skip">Skip to content</a>
@@ -17,14 +18,18 @@
   <a class="brand" href="#/" data-i18n-aria="home.aria" aria-label="Guess the Verse – home"><span class="logo"></span><span class="brand-text"><span data-i18n="brand.a">Guess the </span><b data-i18n="brand.b">Verse</b></span></a>
   <nav class="nav" aria-label="Main">
     <a href="#/" data-nav="home"><span data-i18n="nav.home">Home</span></a>
+    <a href="#/daily" data-nav="daily"><span data-i18n="nav.daily">Daily</span></a>
     <a href="#/general" data-nav="general"><span data-i18n="nav.general">Guess the Surah</span></a>
     <a href="#/next" data-nav="next"><span data-i18n="nav.next">Next Verse</span></a>
     <a href="#/match" data-nav="match"><span data-i18n="nav.match">Match</span></a>
     <a href="#/jackpot" data-nav="jackpot"><span data-i18n="nav.jackpot">Jackpot</span></a>
     <a href="#/surah" data-nav="surah"><span data-i18n="nav.surah">Surah Practice</span></a>
+    <a href="#/complete" data-nav="complete"><span data-i18n="nav.complete">Complete</span></a>
+    <a href="#/shop" data-nav="shop"><span data-i18n="nav.shop">Shop</span></a>
     <a href="#/about" data-nav="about"><span data-i18n="nav.about">About</span></a>
   </nav>
   <div class="lang" id="lang" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="bn">বাংলা</button></div>
+  <a class="me-chip" id="me-chip" href="#/profile" data-i18n-aria="nav.profile" aria-label="Profile"></a>
   <button class="icon-btn" id="btn-settings" data-i18n-aria="settings" aria-label="Settings"></button>
   <button class="icon-btn menu" id="nav-toggle" data-i18n-aria="menu" aria-label="Menu"></button>
 </header>
@@ -38,8 +43,11 @@
 <script src="data/bangla.js"></script>
 <script src="data/english.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/i18n-stage1.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/app.js"></script>
+<script src="js/stage1.js"></script>
 </body>
 </html>
