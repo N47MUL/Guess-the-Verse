@@ -7,7 +7,26 @@
 
   /* ---------- avatar, badge, chip ---------- */
   const avatarIcon = () => (PR.find('avatar', PR.st.eq.avatar) || PR.SHOP.avatar[0]).icon;
-  const avatarHtml = (cls = '') => `<span class="avatar-ring frame-${PR.st.eq.frame} ${cls}"><span class="av">${ic(avatarIcon())}</span></span>`;
+  const photo = () => { const p = UI.store.get('photo', null); return typeof p === 'string' && p.startsWith('data:image/jpeg;base64,') ? p : null; };
+  const avatarHtml = (cls = '') => { const p = photo(); return `<span class="avatar-ring frame-${PR.st.eq.frame} ${cls}"><span class="av${p ? ' photo' : ''}">${p ? `<img src="${p}" alt="" width="200" height="200">` : ic(avatarIcon())}</span></span>`; };
+  /* own profile photo: validated, centre-cropped to a 200x200 square (shown as a circle) and kept in localStorage only */
+  const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], PHOTO_MAX = 8 * 1024 * 1024;
+  function savePhoto(file, done) {
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) { toast(T('prof.ph.type')); return; }
+    if (file.size > PHOTO_MAX) { toast(T('prof.ph.big')); return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'), m = Math.min(img.naturalWidth, img.naturalHeight);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 200, 200);
+      x.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, 200, 200); URL.revokeObjectURL(url);
+      const d = c.toDataURL('image/jpeg', 0.82);
+      try { localStorage.setItem('gtv.photo', JSON.stringify(d)); } catch (e) { toast(T('prof.ph.fail')); return; }
+      done();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(T('prof.ph.type')); };
+    img.src = url;
+  }
   const badgeHtml = () => { const b = PR.st.eq.badge; if (b === 'none') return ''; return `<span class="badge-pill">${ic(PR.find('badge', b).icon)} ${T('badge.' + b)}</span>`; };
   const displayName = () => PR.st.name || T('prof.guest');
   function renderChip() {
@@ -111,7 +130,9 @@
     const ds = PR.dailyStatus();
     const v = h(`<div class="profile">
       <div class="card prof-head">
-        ${avatarHtml('big')}
+        <div class="ph-avatar">${avatarHtml('big')}
+          <div class="ph-photo"><label class="btn small ghost" for="ph-file">${ic('user')} ${T('prof.ph.up')}</label><label class="btn small ghost ph-cam" for="ph-cam">${ic('sparkles')} ${T('prof.ph.cam')}</label>${photo() ? `<button type="button" class="btn small ghost" id="ph-rm">${ic('cross')} ${T('prof.ph.rm')}</button>` : ''}
+            <input type="file" id="ph-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><input type="file" id="ph-cam" accept="image/*" capture="user" hidden></div></div>
         <div class="ph-main"><p class="eyebrow">${ic('user')} ${T('nav.profile')}</p>
           <label class="name-field"><span class="sr">${T('prof.name')}</span><input id="pname" maxlength="24" value="${esc(PR.st.name)}" placeholder="${esc(T('prof.guest'))}" autocomplete="off"></label>
           ${badgeHtml()}
@@ -129,6 +150,10 @@
       <div class="card danger-zone"><h3>${ic('shield')} ${T('prof.data')}</h3><p class="muted small">${T('prof.data.s')}</p><button class="btn small danger" id="reset">${ic('cross')} ${T('prof.reset')}</button></div>
     </div>`);
     setView(v, 'profile');
+    const phDone = () => { renderChip(); viewProfile(); toast(T('prof.ph.ok')); };
+    $('#ph-file', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
+    $('#ph-cam', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
+    const rm = $('#ph-rm', v); if (rm) rm.onclick = () => { try { localStorage.removeItem('gtv.photo'); } catch (e) { /* ignore */ } renderChip(); viewProfile(); };
     const nm = $('#pname', v); nm.onchange = () => { PR.setName(nm.value); toast(T('prof.saved')); };
     $$('[data-practice]', v).forEach((b) => { b.onclick = () => UI.openSurahSetup(+b.dataset.practice); });
     $('#reset', v).onclick = () => {

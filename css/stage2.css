@@ -42,3 +42,4 @@
 .ord-body .o-tr { font-size: .82rem; }
 @media (max-width: 640px) { .o-tr { font-size: .78rem; line-height: 1.3; } .q-tr { font-size: .8rem; } }
 @media (max-height: 700px) and (max-width: 899px) { .o-tr { font-size: .72rem; line-height: 1.25; } .q-tr { display: none; } }
+.q-tr.rev-tr { display: block; } body.no-tr .q-tr.rev-tr { display: none; }
