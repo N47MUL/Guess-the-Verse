@@ -9,7 +9,7 @@
   /* ---------- Order the Verses: tap verses in order, then check ---------- */
   KINDS.order = {
     options(q) {
-      const cards = q.items.map((it, i) => `<div class="optw ord-item" data-k="${i}" style="--i:${i}"><button type="button" class="ord-card" data-k="${i}"><span class="ord-n" aria-hidden="true"></span><span class="ord-body"><span class="o-arv" lang="ar" dir="rtl">${arText(it.ar)}</span>${q.diff === 'easy' ? `<span class="ord-mean${mcls()}">${mean(it)}</span>` : ''}</span></button><button type="button" class="opt-play" data-ps="${it.s}" data-pa="${it.a}" aria-label="${esc(T('opt.play'))}">${ICON.play}</button></div>`).join('');
+      const cards = q.items.map((it, i) => `<div class="optw ord-item" data-k="${i}" style="--i:${i}"><button type="button" class="ord-card" data-k="${i}"><span class="ord-n" aria-hidden="true"></span><span class="ord-body"><span class="o-arv" lang="ar" dir="rtl">${arText(it.ar)}</span>${UI.trLine(it.s, it.a)}${q.diff === 'easy' ? `<span class="ord-mean${mcls()}">${mean(it)}</span>` : ''}</span></button><button type="button" class="opt-play" data-ps="${it.s}" data-pa="${it.a}" aria-label="${esc(T('opt.play'))}">${ICON.play}</button></div>`).join('');
       return `<div class="ord" data-options><p class="ord-tip">${ic('info')} ${T('ord.tip')}</p><div class="ord-list">${cards}</div>
         <div class="ord-actions"><button type="button" class="btn ghost" data-ord-reset>${ic('again')} ${T('ord.reset')}</button><button type="button" class="btn primary" data-ord-check disabled>${ic('check')} ${T('ord.check')}</button></div></div>`;
     },

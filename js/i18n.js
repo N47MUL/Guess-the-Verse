@@ -57,7 +57,7 @@
       's.search': 'Search by name or number (e.g. Fil, 105, الفيل)', 's.none': 'No Surah matches that search.', 's.info': '{n} verses · {t}', 's.meccan': 'Makki', 's.medinan': 'Madani',
       's.modal': 'Surah {n} · {c} verses', 's.easy': 'Meanings & words', 's.medium': 'Adds verse numbers', 's.hard': 'Next verse & recall', 's.start': 'Start', 's.err': 'Could not build questions for this Surah.', 's.another': 'Practise another Surah',
       /* settings */
-      'set.preview': 'Preview reciter', 'set.auto': 'Auto-play recitation when a question appears', 'set.sfx': 'Sound effects', 'set.fx': 'Animations & confetti',
+      'set.preview': 'Preview reciter', 'set.auto': 'Auto-play recitation when a question appears', 'set.sfx': 'Sound effects', 'set.fx': 'Animations & confetti', 'set.tr': 'Show English transliteration under Arabic verses', 'foot.3': 'English transliteration of the verses: edition en.transliteration from <a href="https://alquran.cloud" target="_blank" rel="noopener">Al-Quran Cloud</a> (api.alquran.cloud), bundled with the app. It is a reading aid only and cannot replace learning the Arabic text.',
       'set.note': 'Recitation audio is streamed from <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a> and needs an internet connection. All verse text works offline.',
       /* quiz */
       'quit': 'Quit', 'quit.t': 'Quit this quiz?', 'quit.s': 'Your progress in this game will be lost.', 'quit.keep': 'Keep playing', 'quit.jt': 'Quit Jackpot?', 'quit.js': 'Your score will not be saved.',
@@ -129,7 +129,7 @@
       's.eyebrow': 'সূরা অনুশীলন', 's.title': 'একটি সূরা বাছুন', 's.lead': 'প্রতিটি প্রশ্ন আপনার বাছাই করা সূরা থেকে আসবে। অর্থ, আয়াত নম্বর, পরের আয়াত ও বাদ পড়া শব্দ অনুশীলন করুন।',
       's.search': 'নাম বা নম্বর দিয়ে খুঁজুন (যেমন Fil, 105, الفيل)', 's.none': 'কোনো সূরা মেলেনি।', 's.info': '{n}টি আয়াত · {t}', 's.meccan': 'মাক্কী', 's.medinan': 'মাদানী',
       's.modal': 'সূরা {n} · {c}টি আয়াত', 's.easy': 'অর্থ ও শব্দ', 's.medium': 'আয়াত নম্বরসহ', 's.hard': 'পরের আয়াত ও স্মরণ', 's.start': 'শুরু করুন', 's.err': 'এই সূরার জন্য প্রশ্ন বানানো যায়নি।', 's.another': 'আরেকটি সূরা অনুশীলন',
-      'set.preview': 'ক্বারীর নমুনা শুনুন', 'set.auto': 'প্রশ্ন আসলে তিলাওয়াত নিজে চালু হোক', 'set.sfx': 'সাউন্ড ইফেক্ট', 'set.fx': 'অ্যানিমেশন ও কনফেটি',
+      'set.preview': 'ক্বারীর নমুনা শুনুন', 'set.auto': 'প্রশ্ন আসলে তিলাওয়াত নিজে চালু হোক', 'set.sfx': 'সাউন্ড ইফেক্ট', 'set.fx': 'অ্যানিমেশন ও কনফেটি', 'set.tr': 'আরবি আয়াতের নিচে ইংরেজি উচ্চারণ (ট্রান্সলিটারেশন) দেখান', 'foot.3': 'আয়াতের ইংরেজি ট্রান্সলিটারেশন: <a href="https://alquran.cloud" target="_blank" rel="noopener">Al-Quran Cloud</a> (api.alquran.cloud)-এর en.transliteration সংস্করণ, অ্যাপের সাথে সংযুক্ত। এটি শুধু পড়ায় সাহায্য করার জন্য, আরবি পাঠের বিকল্প নয়।',
       'set.note': 'তিলাওয়াত অডিও <a href="https://everyayah.com" target="_blank" rel="noopener">EveryAyah.com</a> থেকে স্ট্রিম হয়, তাই ইন্টারনেট লাগে। আয়াতের লেখা অফলাইনেও চলে।',
       'quit': 'বের হন', 'quit.t': 'কুইজ ছেড়ে দেবেন?', 'quit.s': 'এই খেলার অগ্রগতি হারিয়ে যাবে।', 'quit.keep': 'খেলা চালিয়ে যান', 'quit.jt': 'জ্যাকপট ছেড়ে দেবেন?', 'quit.js': 'আপনার স্কোর সংরক্ষিত হবে না।',
       'qn': 'প্রশ্ন {i} / {n}', 'qn.r': '{r} · প্রশ্ন {i}/{n}', 'life': '৫০:৫০', 'life.left': '(আর {n}টি)', 'play.aria': 'তিলাওয়াত চালান', 'audio.err': 'অডিও পাওয়া যায়নি (অফলাইন?)', 'audio.tap': 'শুনতে প্লে চাপুন',

@@ -17,8 +17,8 @@
     get(k, d) { try { const v = localStorage.getItem('gtv.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('gtv.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
-  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, fx: true }, store.get('settings', {}));
-  const applyFx = () => document.body.classList.toggle('no-fx', !settings.fx);
+  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, fx: true, translit: true }, store.get('settings', {}));
+  const applyFx = () => { document.body.classList.toggle('no-fx', !settings.fx); document.body.classList.toggle('no-tr', settings.translit === false); };
   const saveSettings = () => { store.set('settings', settings); SFX.enabled = settings.sound; applyFx(); };
   SFX.enabled = settings.sound; applyFx();
   const best = store.get('best', {});
@@ -170,12 +170,14 @@
       <label class="switch"><input type="checkbox" id="set-auto" ${settings.autoplay ? 'checked' : ''}>${ic('volume')}<span>${T('set.auto')}</span></label>
       <label class="switch"><input type="checkbox" id="set-sfx" ${settings.sound ? 'checked' : ''}>${ic('music')}<span>${T('set.sfx')}</span></label>
       <label class="switch"><input type="checkbox" id="set-fx" ${settings.fx ? 'checked' : ''}>${ic('sparkles')}<span>${T('set.fx')}</span></label>
+      <label class="switch"><input type="checkbox" id="set-tr" ${trOn() ? 'checked' : ''}>${ic('book')}<span>${T('set.tr')}</span></label>
       <p class="muted small">${T('set.note')}</p>
       <div class="row end"><button class="btn primary" data-close>${ic('check')} ${T('common.done')}</button></div>`, { onClose: () => AUDIO.stop() });
     bindReciter(m.el, 'set-reciter');
     $('#preview', m.el).onclick = () => { AUDIO.play(1, 2, settings.reciter); };
     $('#set-auto', m.el).onchange = (e) => { settings.autoplay = e.target.checked; saveSettings(); };
     $('#set-sfx', m.el).onchange = (e) => { settings.sound = e.target.checked; saveSettings(); SFX.click(); };
+    $('#set-tr', m.el).onchange = (e) => { settings.translit = e.target.checked; saveSettings(); document.body.classList.toggle('no-tr', !settings.translit); if (settings.translit) { trLoad(); } };
     $('#set-fx', m.el).onchange = (e) => { settings.fx = e.target.checked; saveSettings(); };
   }
   $('#btn-settings').onclick = openSettings;
@@ -257,7 +259,7 @@
         <div class="feat-grid">${FEATS.map(([i, c], n) => `<div class="feat" style="--acc:${c}"><span class="fi">${ic(i)}</span><div><b>${T(`f.${n + 1}.t`)}</b><span class="t">${T(`f.${n + 1}.s`)}</span></div></div>`).join('')}</div></div>
       <div class="card dev"><img class="avatar" src="img/developer.jpg" width="360" height="360" alt="Nazmul Islam Nasir" loading="lazy"><div><p class="eyebrow">${ic('code')} ${T('about.dev')}</p><h3>Nazmul Islam Nasir</h3>
         <p>${ic('cap')} <span>${T('about.role')}</span></p></div></div>
-      <div class="card credits"><h3>${ic('info')} ${T('about.credits')}</h3><p>${T('foot.1')}</p><p class="small">${T('foot.2')}</p></div>
+      <div class="card credits"><h3>${ic('info')} ${T('about.credits')}</h3><p>${T('foot.1')}</p><p class="small">${T('foot.2')}</p><p class="small">${T('foot.3')}</p></div>
       <div class="row center"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/">${ICON.home} ${T('nav.home')}</a></div>
     </div>`);
     setView(v, 'about');
@@ -406,6 +408,13 @@
   const arSize = (w) => (w <= 8 ? 'xl' : w <= 16 ? 'lg' : w <= 30 ? 'md' : w <= 55 ? 'sm' : 'xs');
   /* words with U+065E need a font that has that mark (the bundled Amiri Quran subset lacks it) */
   const qm = (w) => (w.includes('\u065e') ? `<span class="qm">${esc(w)}</span>` : esc(w));
+  /* English transliteration (data/translit.js) is lazy-loaded the first time it is needed */
+  const trOn = () => settings.translit !== false;
+  const trFill = (root) => { if (!G.TR) return; (root || document).querySelectorAll('.o-tr[data-trs]:empty').forEach((el) => { const t = G.TR[+el.dataset.trs - 1] && G.TR[+el.dataset.trs - 1][+el.dataset.tra - 1]; if (t) el.textContent = t; }); };
+  let trLoading = false;
+  G.trReady = () => trFill();
+  const trLoad = () => { if (G.TR || trLoading) return; trLoading = true; const sc = document.createElement('script'); sc.src = 'data/translit.js'; sc.onerror = () => { trLoading = false; }; document.head.appendChild(sc); };
+  const trLine = (s, a, cls = '') => { if (!trOn() || !s || !a) return ''; trLoad(); const t = G.TR && G.TR[s - 1][a - 1]; return `<span class="o-tr ${cls}" lang="en" dir="ltr" data-trs="${s}" data-tra="${a}">${t ? esc(t) : ''}</span>`; };
   const arText = (t) => t.split(' ').map(qm).join(' ');
   const arWords = (t) => t.split(/\s+/).filter(Boolean).map((w, i) => `<span class="w${w.includes('\u065e') ? ' qm' : ''}" style="--wi:${Math.min(i, 14)}">${esc(w)}</span>`).join(' ');
   const KINDS = {};   // question kinds with their own UI register { options, mount, help, reveal, explain } here (js/stage2.js)
@@ -416,8 +425,8 @@
     if (o.title) { cls = 'opt-surah'; inner = `<span class="o-main"><span class="o-ar" lang="ar">${esc(o.arabic)}</span><span class="o-en">${esc(I18N.sName(o.id))}</span></span>${I18N.surahSub(o.id) ? `<span class="o-sub">${esc(I18N.surahSub(o.id))}</span>` : ''}`; }
     else if (o.tx || o.tk) { cls = 'opt-text'; inner = `<span class="o-txt">${esc(N(o.tk ? T(o.tk) : o.tx[I18N.lang] || o.tx.en))}</span>`; }
     else if (o.m) { cls = 'opt-text'; inner = `<span class="o-bn${mcls()}" lang="${I18N.lang}">${mean(o)}</span>`; }
-    else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span><span class="o-meta${mcls()}"><b>${esc(I18N.sName(o.s))} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
-    else if (o.ar) { cls = 'opt-text'; inner = `<span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>`; }
+    else if (q.optAudio) { cls = 'opt-text'; const s = nameOf(o.s); inner = `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>${trLine(o.s, o.a)}<span class="o-meta${mcls()}"><b>${esc(I18N.sName(o.s))} ${N(o.s + ':' + o.a)}</b> · ${mean(o)}</span></span>`; }
+    else if (o.ar) { cls = 'opt-text'; inner = o.ts ? `<span class="o-verse"><span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>${trLine(o.ts, o.ta)}</span>` : `<span class="o-arv" lang="ar" dir="rtl">${arText(o.ar)}</span>`; }
     else { cls = 'opt-num'; inner = `<span class="o-num">${T('opt.verse', { n: o.num })}</span>`; }
     const play = q.optAudio ? `<button class="opt-play" data-ps="${o.s}" data-pa="${o.a}" aria-label="${esc(T('opt.play'))} (${i + 1})">${ICON.play}</button>` : '';
     return `<div class="optw" style="--i:${i}"><button class="opt ${cls}" data-i="${i}"><span class="k">${N(i + 1)}</span>${inner}</button>${play}</div>`;
@@ -519,6 +528,7 @@
           <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
           <div class="vbox">
             <div class="arabic ${arSize(Math.max(full.w, 1))} ${q.show.ar ? '' : 'none'}" lang="ar" dir="rtl" data-ar>${arHtml}</div>
+            ${q.show.ar === true ? trLine(full.s, full.a, 'q-tr') : ''}
             <div class="bangla${mcls()}" lang="${I18N.lang}" data-bn>${bnHtml}</div>
           </div>
           <div class="cfoot">${audioBarHtml()}${r.lifelines ? `<button class="btn small ghost lifeline" data-5050 ${r.lifeLeft > 0 ? '' : 'disabled'}>${ICON.half} ${T('life')} <small>${T('life.left', { n: r.lifeLeft })}</small></button>` : ''}</div>
@@ -813,7 +823,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
   const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
   window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);
-  G.UI = { T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, KINDS, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
+  G.UI = { trLine, trOn, T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, KINDS, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
   G.APP = { route };
   applyStatic();
   route();
