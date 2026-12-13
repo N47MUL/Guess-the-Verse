@@ -16,7 +16,7 @@
 .ord-tip svg { width: 1.1em; height: 1.1em; flex: none; }
 .ord-list { display: grid; gap: .6rem; }
 .ord-item { display: flex; gap: .4rem; align-items: stretch; }
-.ord-card { flex: 1; min-width: 0; display: flex; gap: .7rem; align-items: center; text-align: start; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: .7rem .8rem; cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s, background .15s; }
+.ord-card { flex: 1; min-width: 0; display: flex; gap: .7rem; align-items: center; text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: .7rem .8rem; cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s, background .15s; }
 .ord-card:hover { border-color: var(--green-2); transform: translateY(-1px); }
 .ord-card.sel { border-color: var(--green); background: var(--mint); }
 .ord-card.hinted { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent); }

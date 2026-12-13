@@ -17,8 +17,11 @@
     get(k, d) { try { const v = localStorage.getItem('gtv.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('gtv.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
-  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, fx: true, translit: true }, store.get('settings', {}));
-  const applyFx = () => { document.body.classList.toggle('no-fx', !settings.fx); document.body.classList.toggle('no-tr', settings.translit === false); };
+  const settings = Object.assign({ reciter: 'shuraim', autoplay: true, sound: true, fx: true, translit: true, mode: 'light' }, store.get('settings', {}));
+  const darkNow = () => settings.mode === 'dark' || (settings.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const applyMode = () => { document.documentElement.dataset.mode = darkNow() ? 'dark' : 'light'; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = darkNow() ? '#0f1a14' : (G.PROG ? G.PROG.themeColor() : m.content); };
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (settings.mode === 'system') applyMode(); }); } catch (e) { /* old browser */ }
+  const applyFx = () => { applyMode(); document.body.classList.toggle('no-fx', !settings.fx); document.body.classList.toggle('no-tr', settings.translit === false); };
   const saveSettings = () => { store.set('settings', settings); SFX.enabled = settings.sound; applyFx(); };
   SFX.enabled = settings.sound; applyFx();
   const best = store.get('best', {});
@@ -28,6 +31,8 @@
 
   /* ---------- icons ---------- */
   const P = {
+    play: '<path d="M7 4.5l12 7.5-12 7.5z"/>',
+    moon: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
     home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
     next: '<path d="M6 17l5-5-5-5M13 17l5-5-5-5"/>',
@@ -119,7 +124,7 @@
     app.replaceChildren(node);
     node.classList.add('page-in');
     window.scrollTo(0, 0);
-    $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
+    $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey)); { const g = $('.nav-group'); if (g) g.classList.toggle('has-active', NAV_PLAY.includes(navKey)); }
     document.body.dataset.view = navKey || '';
     updateLangLock();
   }
@@ -138,12 +143,29 @@
   }
 
   /* ---------- static chrome (header/footer) translations ---------- */
-  const NAV_ICONS = { home: 'home', daily: 'calendar', general: 'target', next: 'next', match: 'trophy', jackpot: 'bolt', surah: 'book', complete: 'puzzle', shop: 'bag', about: 'info' };
+  /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
+  const NAV_META = { home: ['home', '#23a35d'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', '#23a35d'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', '#23a35d'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', '#23a35d'] };
+  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
+  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'review'];
+  const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
+  function buildNav() {
+    const nav = $('#nav'); if (!nav) return;
+    const active = document.body.dataset.view || '';
+    nav.innerHTML = `${navLink('home')}${navLink('daily')}
+      <div class="nav-group"><button type="button" class="nav-btn" id="nav-play" aria-expanded="false" aria-haspopup="true" style="--nc:${NAV_META.play[1]}">${ic('play')}<span>${esc(T('nav.play'))}</span>${ic('arrow', 'caret')}</button>
+        <div class="nav-panel" id="nav-panel">${NAV_PLAY.map(navLink).join('')}</div></div>
+      ${navLink('shop')}${navLink('about')}`;
+    $$('.nav a').forEach((a) => { a.title = NAV_LABEL(a.dataset.nav); a.classList.toggle('active', a.dataset.nav === active); a.addEventListener('click', () => { document.body.classList.remove('nav-open'); nav.classList.remove('play-open'); }); });
+    const btn = $('#nav-play'); btn.onclick = (e) => { e.stopPropagation(); const o = nav.classList.toggle('play-open'); btn.setAttribute('aria-expanded', o); };
+    $('.nav-group', nav).classList.toggle('has-active', NAV_PLAY.includes(active));
+  }
+  document.addEventListener('click', (e) => { const nav = $('#nav'); if (nav && !e.target.closest('.nav-group')) { nav.classList.remove('play-open'); const b = $('#nav-play'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const nav = $('#nav'); if (nav) nav.classList.remove('play-open'); } });
   function applyStatic() {
     $$('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach((el) => { el.innerHTML = T(el.dataset.i18nHtml); });
     $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', T(el.dataset.i18nAria)); });
-    $$('.nav a').forEach((a) => { a.title = T('nav.' + a.dataset.nav); if (!$('svg', a)) a.insertAdjacentHTML('afterbegin', ic(NAV_ICONS[a.dataset.nav])); });
+    buildNav();
     document.title = T('doc.title');
     const md = $('meta[name="description"]'); if (md) md.content = T('doc.desc');
     $$('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === I18N.lang));
@@ -170,6 +192,7 @@
       <label class="switch"><input type="checkbox" id="set-auto" ${settings.autoplay ? 'checked' : ''}>${ic('volume')}<span>${T('set.auto')}</span></label>
       <label class="switch"><input type="checkbox" id="set-sfx" ${settings.sound ? 'checked' : ''}>${ic('music')}<span>${T('set.sfx')}</span></label>
       <label class="switch"><input type="checkbox" id="set-fx" ${settings.fx ? 'checked' : ''}>${ic('sparkles')}<span>${T('set.fx')}</span></label>
+      <label class="field"><span>${ic('moon')} ${T('set.mode')}</span><select id="set-mode">${['light', 'dark', 'system'].map((k) => `<option value="${k}" ${settings.mode === k ? 'selected' : ''}>${T('set.mode.' + k)}</option>`).join('')}</select></label>
       <label class="switch"><input type="checkbox" id="set-tr" ${trOn() ? 'checked' : ''}>${ic('book')}<span>${T('set.tr')}</span></label>
       <p class="muted small">${T('set.note')}</p>
       <div class="row end"><button class="btn primary" data-close>${ic('check')} ${T('common.done')}</button></div>`, { onClose: () => AUDIO.stop() });
@@ -178,6 +201,7 @@
     $('#set-auto', m.el).onchange = (e) => { settings.autoplay = e.target.checked; saveSettings(); };
     $('#set-sfx', m.el).onchange = (e) => { settings.sound = e.target.checked; saveSettings(); SFX.click(); };
     $('#set-tr', m.el).onchange = (e) => { settings.translit = e.target.checked; saveSettings(); document.body.classList.toggle('no-tr', !settings.translit); if (settings.translit) { trLoad(); } };
+    $('#set-mode', m.el).onchange = (e) => { settings.mode = e.target.value; saveSettings(); };
     $('#set-fx', m.el).onchange = (e) => { settings.fx = e.target.checked; saveSettings(); };
   }
   $('#btn-settings').onclick = openSettings;
@@ -820,7 +844,6 @@
     if (document.body.dataset.view === 'results' && lastResults) lastResults(); else route();
   });
   $('#nav-toggle').onclick = () => document.body.classList.toggle('nav-open');
-  $$('.nav a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
   const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
   window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);

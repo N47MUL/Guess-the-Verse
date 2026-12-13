@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/amiri-quran-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var s=JSON.parse(localStorage.getItem('gtv.settings')||'{}'),m=s.mode||'light';document.documentElement.dataset.mode=(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/stage1.css">
 <link rel="stylesheet" href="css/stage2.css">
@@ -18,18 +19,7 @@
 <a class="skip" href="#app" data-i18n="skip">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="#/" data-i18n-aria="home.aria" aria-label="Guess the Verse – home"><span class="logo"><img src="img/logo.png" alt="" width="48" height="48"></span><span class="brand-text"><span data-i18n="brand.a">Guess the </span><b data-i18n="brand.b">Verse</b></span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="#/" data-nav="home"><span data-i18n="nav.home">Home</span></a>
-    <a href="#/daily" data-nav="daily"><span data-i18n="nav.daily">Daily</span></a>
-    <a href="#/general" data-nav="general"><span data-i18n="nav.general">Guess the Surah</span></a>
-    <a href="#/next" data-nav="next"><span data-i18n="nav.next">Next Verse</span></a>
-    <a href="#/match" data-nav="match"><span data-i18n="nav.match">Match</span></a>
-    <a href="#/jackpot" data-nav="jackpot"><span data-i18n="nav.jackpot">Jackpot</span></a>
-    <a href="#/surah" data-nav="surah"><span data-i18n="nav.surah">Surah Practice</span></a>
-    <a href="#/complete" data-nav="complete"><span data-i18n="nav.complete">Complete</span></a>
-    <a href="#/shop" data-nav="shop"><span data-i18n="nav.shop">Shop</span></a>
-    <a href="#/about" data-nav="about"><span data-i18n="nav.about">About</span></a>
-  </nav>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
   <div class="lang" id="lang" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="bn">বাংলা</button></div>
   <a class="me-chip" id="me-chip" href="#/profile" data-i18n-aria="nav.profile" aria-label="Profile"></a>
   <button class="icon-btn" id="btn-settings" data-i18n-aria="settings" aria-label="Settings"></button>
