@@ -213,6 +213,7 @@
         <div class="feat-grid">${FEATS.map(([i, c], n) => `<div class="feat" style="--acc:${c}"><span class="fi">${ic(i)}</span><div><b>${T(`f.${n + 1}.t`)}</b><span class="t">${T(`f.${n + 1}.s`)}</span></div></div>`).join('')}</div></div>
       <div class="card dev"><div class="avatar" aria-hidden="true">N</div><div><p class="eyebrow">${ic('code')} ${T('about.dev')}</p><h3>Nazmul Islam Nasir</h3>
         <p>${ic('cap')} <span>${T('about.role')}</span></p></div></div>
+      <div class="card credits"><h3>${ic('info')} ${T('about.credits')}</h3><p>${T('foot.1')}</p><p class="small">${T('foot.2')}</p></div>
       <div class="row center"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a><a class="btn big ghost" href="#/">${ICON.home} ${T('nav.home')}</a></div>
     </div>`);
     setView(v, 'about');

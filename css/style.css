@@ -50,7 +50,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .bg-fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .bg-fx i { position: absolute; display: block; width: var(--s); height: var(--s); left: var(--x); bottom: -12vh; opacity: .0; color: var(--c); animation: drift var(--d) linear infinite; animation-delay: var(--dl); }
 .bg-fx i svg { width: 100%; height: 100%; animation: spin var(--rot) linear infinite; }
-.topbar, main, .footer { position: relative; z-index: 1; }
+.topbar, main { position: relative; z-index: 1; }
 @keyframes drift { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: .55; } 50% { transform: translateY(-60vh) translateX(24px); } 90% { opacity: .4; } 100% { transform: translateY(-120vh) translateX(-18px); opacity: 0; } }
 
 /* ---------- top bar ---------- */
@@ -256,8 +256,6 @@ html[lang="bn"] .prompt { letter-spacing: 0; text-transform: none; font-size: 1r
 .no-fx *, .no-fx *::before, .no-fx *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001s !important; }
 .no-fx .bg-fx, .no-fx .hero-orbit, .no-fx .confetti { display: none; }
 @media (prefers-reduced-motion: reduce) { * , *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001s !important; } .bg-fx, .hero-orbit { display: none; } }
-/* footer */
-.footer { text-align: center; padding: 1.5rem 1rem 2.5rem; font-size: .9rem; color: var(--ink-2); border-top: 2px solid var(--line); background: rgba(255, 255, 255, .55); } .footer p { max-width: 80ch; margin: .4rem auto; } .ornament { width: 160px; height: 12px; margin: 0 auto .6rem; background: radial-gradient(circle, var(--green) 2px, transparent 3px) 0 50% / 16px 12px repeat-x; opacity: .8; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) { .nav a span { display: none; } .nav a { padding: .5rem .65rem; } }
@@ -274,7 +272,6 @@ html[lang="bn"] .prompt { letter-spacing: 0; text-transform: none; font-size: 1r
 
 /* ---------- compact quiz layout: verse, timer and all four options fit one screen ---------- */
 :root { --tb: 64px; }
-body[data-view="play"] .footer { display: none; }
 body[data-view="play"] main { padding: .5rem clamp(.6rem, 2vw, 1.2rem) .6rem; max-width: 1180px; }
 .quiz { display: flex; flex-direction: column; height: calc(100dvh - var(--tb) - 1.1rem); min-height: 440px; max-width: none; }
 .qtop { flex-wrap: nowrap; margin-bottom: .35rem; gap: .5rem; } .qmeta { min-width: 0; } .pill, .qcount { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -378,6 +375,8 @@ button, a, .chip, .opt, .surah-tile { touch-action: manipulation; -webkit-tap-hi
   .rounds th, .rounds td { padding: .4rem .4rem; font-size: .8rem; }
   .about .row.center { flex-direction: column; align-items: stretch; } .about .row .btn { width: 100%; }
   .feat-grid { grid-template-columns: 1fr; }
-  .footer { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+  main { padding-bottom: calc(2.4rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 380px) { .brand-text { display: none; } .lang button { min-width: 42px; } }
+
+.credits p { color: var(--ink-2); max-width: 80ch; } .credits h3 { display: flex; gap: .45rem; align-items: center; }
