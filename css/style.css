@@ -393,3 +393,16 @@ button, a, .chip, .opt, .surah-tile { touch-action: manipulation; -webkit-tap-hi
 
 /* plain background: no floating decorative shapes */
 .bg-fx, .hero-orbit { display: none; }
+
+/* ---------- option layout: compact 2x2 for short options, full row for long ones; never stretched into pillars ---------- */
+.options.fit { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; align-content: start; }
+.options.fit .optw.opt-wide { grid-column: 1 / -1; }
+.options.fit .opt { min-height: 3.4rem; }
+@media (min-width: 900px) { .options.fit.grid2, .options.fit { grid-template-columns: 1fr 1fr; } }
+/* memorisation: card + chips stack, chips stay normal-sized */
+@media (min-width: 900px) {
+  .qwrap.s3memo { display: flex; flex-direction: column; grid-template-areas: none; overflow-y: auto; }
+  .qwrap.s3memo .qcard { flex: 0 0 auto; }
+}
+.qwrap.s3memo .memo-chips { flex: 0 0 auto; align-self: stretch; align-content: flex-start; margin: .6rem 0; }
+.qwrap.s3memo .wchip { flex: 0 0 auto; height: auto; }

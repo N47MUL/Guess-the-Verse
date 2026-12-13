@@ -877,6 +877,15 @@
     }
     (routes[hsh] || viewHome)();
   }
+  /* Option layout: short options sit in a compact 2x2 grid, long ones take a full row (see .options.fit in style.css) */
+  const fitOptions = (box) => {
+    const ws = [...box.querySelectorAll(':scope > .optw')]; if (!ws.length) return;
+    const len = (w) => { const b = w.querySelector('.opt'); if (!b) return 0; const c = b.cloneNode(true); c.querySelectorAll('.k, .o-sub').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim().length; };
+    const lens = ws.map(len), LONG = 22;
+    ws.forEach((w, i) => w.classList.toggle('opt-wide', lens[i] > LONG));
+    box.classList.toggle('fit', lens.some((n) => n <= LONG));
+  };
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.matches('.options') ? [n] : [...n.querySelectorAll('.options')]).forEach(fitOptions); }))).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('hashchange', route);
   /* language switch: re-render whatever is on screen (disabled while a quiz is running) */
   I18N.on(() => {
