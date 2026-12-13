@@ -163,7 +163,7 @@ html[data-mode="dark"][data-theme="mono"] { --bg1: #0a0a0a; --bg2: #111; --bg3: 
 html[data-mode="dark"] .arabic, html[data-mode="dark"] .o-arv, html[data-mode="dark"] .ord-body .o-arv { color: var(--ink); }
 html[data-mode="dark"] .o-tr { color: var(--ink-2); }
 html[data-mode="dark"] .topbar, html[data-mode="dark"] .nav { background: color-mix(in srgb, var(--bg1) 92%, transparent); }
-html[data-mode="dark"] img.avatar, html[data-mode="dark"] .logo img { filter: brightness(.95); }
+html[data-mode="dark"] img.avatar { filter: brightness(.95); } html[data-mode="dark"] .logo { color: var(--green-2); }
 html[data-mode="dark"] .btn.primary, html[data-mode="dark"] .nav a.active { color: #fff; }
 html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea { background: var(--card); color: var(--ink); border-color: var(--line); }
 

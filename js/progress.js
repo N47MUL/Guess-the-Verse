@@ -12,6 +12,8 @@
     coinDayCap: 60,                                                   // ... but never more than 60 coins a day from normal quizzes
     dailyPerCorrect: 3, dailyDone: 10, dailyStreakStep: 2, dailyStreakMax: 7,   // Daily Challenge (once a day): max 15 + 10 + 14
     mistakeMax: 200, invMax: 9,
+    xpLearn: 2, xpMem: 5, xpMemDay: 100, memBoxDays: [0, 1, 3, 7, 14, 30],   // Stage 3: XP per newly learned verse / per recalled verse; spaced-repetition gaps (days) per box
+    kidsStar: 1, kidsStarDone: 3,
   };
   const SHOP = {
     life: [
@@ -30,8 +32,8 @@
     v: 1, name: '', xp: 0, coins: 0, earned: 0,
     coinDay: { date: '', n: 0 },
     dstreak: { count: 0, best: 0, last: '' }, daily: {},          // daily: { 'YYYY-MM-DD': {score, correct, total, coins, xp} }
-    stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0 },
-    ach: {}, mistakes: [],
+    stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0, duels: 0, memOk: 0 },
+    ach: {}, mistakes: [], learn: {}, mem: {}, stars: 0,
     inv: { fifty: 0, hint: 0, time: 0, skip: 0 }, owned: ['theme:mint', 'avatar:user', 'frame:none', 'badge:none'],
     eq: { theme: 'mint', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
   });
@@ -80,6 +82,12 @@
     { id: 'orderer', icon: 'list', coins: 20, test: (c) => (c.st.stats.types.order || 0) >= 10 },
     { id: 'listener', icon: 'headphones', coins: 20, test: (c) => (c.st.stats.types.listen || 0) >= 10 },
     { id: 'facts', icon: 'bulb', coins: 20, test: (c) => (c.st.stats.types.fact || 0) >= 15 },
+    { id: 'learner50', icon: 'layers', coins: 20, test: (c) => Object.keys(c.st.learn).length >= 50 },
+    { id: 'learner300', icon: 'cap', coins: 50, test: (c) => Object.keys(c.st.learn).length >= 300 },
+    { id: 'memo10', icon: 'brain', coins: 25, test: (c) => c.st.stats.memOk >= 10 },
+    { id: 'juzfan', icon: 'juz', coins: 20, test: (c) => c.st.stats.modes.includes('juz') },
+    { id: 'duelist', icon: 'duel', coins: 15, test: (c) => c.st.stats.duels >= 1 },
+    { id: 'kidstar', icon: 'smile', coins: 15, test: (c) => c.st.stars >= 30 },
     { id: 'shopper', icon: 'bag', coins: 10, test: (c) => c.st.bought >= 1 },
   ];
   const unlock = (ctx, out) => {
@@ -116,6 +124,8 @@
         st.daily[d] = { score: sess.score, correct: right, total: n, coins: rw.coins, xp: rw.xp };
         rw.dailyStreak = ds.count;
       } else { rw.xp = 0; }                                  // a repeat of today's challenge (should not happen) earns nothing
+    } else if (mode === 'kids') {
+      rw.stars = right * CFG.kidsStar + (n >= 5 ? CFG.kidsStarDone : 0); st.stars += rw.stars;      // kids earn stars, not coins
     } else if (mode !== 'review') {
       let c = mode === 'jackpot' ? Math.floor(right / 2) : right * CFG.coinPerCorrect;
       if (n >= 5 && acc >= 0.6) c += CFG.coinSession;
@@ -133,6 +143,33 @@
     save();
     return rw;
   }
+
+  /* ---------- Stage 3: Learn Mode, Memorisation Test (spaced repetition), Duel ---------- */
+  const key = (s, a) => `${s}:${a}`;
+  function award(xp, extra) {                       // XP outside a quiz session; returns the new achievements
+    const before = levelInfo().level; st.xp += Math.max(0, xp | 0);
+    const ach = []; unlock({ st, sess: null, played: 0 }, ach); if (extra) extra();
+    const out = { xp, ach, levelUp: levelInfo().level > before ? levelInfo().level : 0 };
+    out.ach = ach.concat((() => { const a2 = []; unlock({ st, sess: null, played: 0 }, a2); return a2; })()); save(); return out;
+  }
+  const isKnown = (s, a) => !!st.learn[key(s, a)];
+  function learnMark(s, a, known) {                 // known: true = "know it", false = "review again"
+    const k = key(s, a), was = !!st.learn[k];
+    if (known && !was) { st.learn[k] = today(); return award(CFG.xpLearn); }
+    if (!known && was) { delete st.learn[k]; save(); }
+    return { xp: 0, ach: [] };
+  }
+  const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+  function memGrade(s, a, ok) {                     // Leitner boxes 0..5: a miss goes back to box 0 (due today), a hit moves up
+    const k = key(s, a), m = st.mem[k] || { b: 0, due: today(), miss: 0 }, G = CFG.memBoxDays;
+    if (ok) { m.b = Math.min(G.length - 1, m.b + 1); m.due = addDays(G[m.b]); st.stats.memOk++; } else { m.b = 0; m.due = today(); m.miss++; }
+    st.mem[k] = m; const dayXp = st.memDay && st.memDay.date === today() ? st.memDay.xp : 0;
+    const xp = ok ? Math.min(CFG.xpMem, Math.max(0, CFG.xpMemDay - dayXp)) : 0; st.memDay = { date: today(), xp: dayXp + xp };
+    return award(xp);
+  }
+  const memDue = () => Object.entries(st.mem).filter(([, m]) => m.due <= today()).sort((p, q) => p[1].b - q[1].b || p[1].due.localeCompare(q[1].due)).map(([k]) => k.split(':').map(Number));
+  const memHeld = () => Object.values(st.mem).filter((m) => m.b >= 3).length;
+  const duelDone = () => { st.stats.duels++; const ach = []; unlock({ st, sess: null, played: 0 }, ach); save(); return { xp: 0, ach }; };
 
   /* ---------- daily ---------- */
   function dailyStatus() {
@@ -173,7 +210,7 @@
 
   G.PROG = {
     CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme, themeColor,
-    weakSurahs, setName, reset, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
+    weakSurahs, setName, award, isKnown, learnMark, memGrade, memDue, memHeld, duelDone, reset, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
     mistakes: () => st.mistakes, accuracy: () => (st.stats.answered ? st.stats.correct / st.stats.answered : 0),
   };
 })((window.GTV = window.GTV || {}));

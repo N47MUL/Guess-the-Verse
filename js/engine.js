@@ -234,7 +234,7 @@
     const d = i < 5 ? 'easy' : i < 12 ? pick(['easy', 'medium']) : pick(['medium', 'medium', 'hard']);
     const v = pickFromPool(POOL_BY.fast);
     const q = buildSurahQ(v, d === 'hard' ? 'hard' : d, { time: 0 });
-    q.time = 0; q.jackpot = true; q.audio.auto = false; return q;
+    q.time = 0; q.jackpot = true; q.audio.auto = true; return q;
   }
 
 

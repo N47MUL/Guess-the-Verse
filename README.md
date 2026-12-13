@@ -19,6 +19,9 @@ You can also just double-click `index.html` to play locally (verse text works of
 - Fonts bundled (SIL OFL, work offline): Amiri Quran and Scheherazade New (Arabic), Hind Siliguri and Baloo Da 2 (Bangla), Nunito (Latin).
 - The per-verse illustrations were removed in favour of animations.
 
+## Stage 3: learning and fun
+Learn Mode (flashcards by Surah, progress saved on the device) · Juz Mode (Juz 1-30) · Memorisation Test (tap-to-fill word chips, spaced repetition: 1, 3, 7, 14, 30 days) · Duel Mode (two players, one device) · Kids Mode (Surahs 100-114, no timer, stars). Juz boundaries come from Al-Quran Cloud (`data/juz.js`, rebuilt with `tools/build_juz.py`). Run `node tools/validate_stage3.js [quran-uthmani.json]` to check the Juz table for all 6,236 verses and every generated question.
+
 ## Stage 2 quiz types
 Order the Verses · Verse Number · Makki or Madani · Surah Facts · Fill the Word (audio) · Listen & Guess. Run `node tools/validate_stage2.js` to check every generator against the bundled Quran text (verse counts, uniqueness of ordered verses, Juz anchors, answers).
 Makki/Madani uses the classification in `data/surahs.js` (Tanzil metadata via quran-json) and skips Surahs scholars disagree on. Juz uses the standard 30-part start points.

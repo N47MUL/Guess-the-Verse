@@ -1,0 +1,47 @@
+/* Guess the Verse - Stage 3 styles. Every colour comes from the theme variables, so all themes, dark mode and Black & white match. */
+.m-learn { --tint: color-mix(in srgb, var(--green) 14%, var(--card)); --acc: var(--green-d); } .m-juz { --tint: #fdf0d3; --acc: #d08a0c; } .m-memo { --tint: #fde6ee; --acc: #d9468f; } .m-duel { --tint: #ffe4df; --acc: #e0574a; } .m-kids { --tint: #fff0d6; --acc: #e08a1a; }
+html[data-mode="dark"] .m-juz, html[data-mode="dark"] .m-memo, html[data-mode="dark"] .m-duel, html[data-mode="dark"] .m-kids { --tint: color-mix(in srgb, var(--acc) 22%, var(--card)); }
+html[data-theme="mono"] .m-juz, html[data-theme="mono"] .m-memo, html[data-theme="mono"] .m-duel, html[data-theme="mono"] .m-kids, html[data-theme="mono"] .m-learn { --tint: var(--mint); --acc: var(--green-d); }
+/* Learn */
+.surah-tile .lbar { display: block; height: 6px; border-radius: 99px; background: var(--mint-2); overflow: hidden; margin-top: .3rem; } .surah-tile .lbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green-2), var(--green)); border-radius: inherit; transition: width .4s; }
+.surah-tile.done { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--card)); }
+.learn-study { max-width: 760px; margin: 0 auto; display: grid; gap: 1rem; } .learn-top { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .learn-top .qcount { margin-left: auto; font-weight: 800; color: var(--ink-2); }
+.flash { background: var(--card); border: 2px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: 1.4rem 1.2rem; display: grid; gap: .9rem; justify-items: center; text-align: center; }
+.flash-ref { font-weight: 800; color: var(--green-d); } .flash .arabic { text-align: center; } .flash-mean { font-family: var(--bn); font-size: 1.15rem; line-height: 1.8; border-top: 2px dashed var(--line); padding-top: .7rem; width: 100%; }
+.flash-tools { gap: .6rem; flex-wrap: wrap; } .flash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: 100%; } .flash-actions .btn { justify-content: center; }
+.btn.again { background: var(--card); } .learn-done { text-align: center; } .learn-done .row { justify-content: center; }
+.play-btn { display: inline-flex; align-items: center; gap: .35rem; }
+/* Juz */
+.juz-info { background: var(--mint); border: 2px solid var(--line); border-radius: 16px; padding: .6rem .9rem; margin: .8rem 0; color: var(--ink); }
+.chip-group[data-name="juz"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: .5rem; } .chip-group[data-name="juz"] .chip { display: flex; justify-content: center; align-items: center; padding: .5rem 0; min-width: 0; text-align: center; }
+/* Memorisation */
+.memo-verse { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem .6rem; line-height: 2.1; padding: .6rem 0; }
+.gap { min-width: 4.2em; min-height: 2.1em; padding: 0 .6em; font-family: var(--ar); font-size: inherit; line-height: 1.6; color: var(--ink); background: var(--mint); border: 2px dashed var(--green); border-radius: 14px; cursor: pointer; transition: background .2s, border-color .2s, transform .15s; }
+.gap.filled { border-style: solid; background: color-mix(in srgb, var(--green) 14%, var(--card)); } .gap:not(:disabled):hover { transform: translateY(-2px); }
+.gap.ok { border: 2px solid var(--ok); background: var(--ok-bg); } .gap.bad { border: 2px solid var(--bad); background: var(--bad-bg); }
+.memo-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0; } .memo-chips.dim { opacity: .45; }
+.wchip { font-family: var(--ar); font-size: 1.7rem; line-height: 1.7; padding: .15rem 1rem; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 4px 0 var(--line); transition: transform .15s, border-color .2s, box-shadow .15s; }
+.wchip:not(:disabled):hover { transform: translateY(-3px); border-color: var(--green-2); } .wchip:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); } .wchip.used { opacity: .3; box-shadow: none; }
+.memo-after { margin-top: .8rem; } .memo-after .row { align-items: center; gap: .6rem; flex-wrap: wrap; }
+/* Duel */
+.duel-score { display: flex; justify-content: center; gap: .8rem; margin-bottom: .8rem; } .ds { display: grid; justify-items: center; min-width: 7rem; padding: .4rem .9rem; border-radius: 18px; border: 2px solid var(--line); background: var(--card); } .ds b { font-size: .9rem; color: var(--ink-2); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds i { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 1.8rem; color: var(--green-dd); }
+.ds.p0 { border-color: var(--green); } .ds.p1 { border-color: var(--green-2); background: var(--mint); } .ds.win { box-shadow: 0 0 0 5px color-mix(in srgb, var(--green) 30%, transparent); animation: pop .6s; } .duel-score.big .ds { min-width: 9rem; } .duel-score.big .ds i { font-size: 3rem; }
+.duel-pass { text-align: center; display: grid; justify-items: center; gap: .5rem; } .big-ico svg { width: 3rem; height: 3rem; color: var(--green-d); }
+.duel-turn { text-align: center; font-weight: 800; font-size: 1.15rem; color: var(--green-dd); margin-bottom: .6rem; display: flex; justify-content: center; align-items: center; gap: .4rem; }
+.opt.locked { border-color: var(--green); background: var(--mint); }
+.duel-result { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 1rem 0; } .dr { display: grid; justify-items: center; gap: .15rem; padding: .8rem; border-radius: 18px; border: 2px solid var(--line); background: var(--card); text-align: center; } .dr.ok { border-color: var(--ok); background: var(--ok-bg); } .dr.bad { border-color: var(--bad); background: var(--bad-bg); } .dr em { font-style: normal; font-weight: 800; } .dr .fb-ico svg { width: 1.6rem; height: 1.6rem; }
+.duel-final { text-align: center; } .duel-final .big-ico svg { width: 4.5rem; height: 4.5rem; }
+/* Kids: bigger, rounder, friendlier, no timer */
+body.kids .options { gap: 1.1rem; } body.kids .opt { min-height: 5.2rem; padding: 1rem 1.2rem; border-radius: 26px; font-size: 1.25rem; } body.kids .o-ar { font-size: 2rem; } body.kids .o-en { font-size: 1.3rem; }
+body.kids .prompt { font-size: 1.35rem; } body.kids .btn { font-size: 1.15rem; padding: .8rem 1.4rem; border-radius: 22px; } body.kids .btn.big { font-size: 1.35rem; padding: 1rem 1.8rem; } body.kids .qcard { border-radius: 34px; }
+body.kids .opt:not(:disabled):hover { animation: wiggle .5s; } body.kids .opt.correct { animation: bounce .7s; }
+.kids-setup { text-align: center; } .kids-setup .row { justify-content: center; } .kids-setup .chip-group { justify-content: center; }
+.kids-faces { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; } .kids-faces span { animation: bob 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * .25s); } .kids-faces svg { width: 3rem; height: 3rem; color: var(--green); } .kids-faces span:nth-child(odd) svg { color: var(--gold); }
+.kids-res { display: flex; justify-content: center; align-items: center; gap: .5rem; font-weight: 800; } .kids-res svg { color: var(--gold); width: 1.6rem; height: 1.6rem; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.4deg) translateY(-3px); } 75% { transform: rotate(1.4deg) translateY(-3px); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px) scale(1.03); } 55% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+/* profile */
+.s3-prog .stat-grid { margin-bottom: .8rem; }
+@media (max-width: 640px) { .flash-actions { grid-template-columns: 1fr; } .duel-result { grid-template-columns: 1fr; } .ds { min-width: 5.5rem; } .wchip { font-size: 1.45rem; } .chip-group[data-name="juz"] { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .kids-faces span, body.kids .opt { animation: none !important; } }

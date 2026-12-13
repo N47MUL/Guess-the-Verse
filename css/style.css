@@ -57,7 +57,9 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--green-dd); font-family: var(--head); font-weight: 800; font-size: 1.25rem; margin-right: auto; white-space: nowrap; }
 .brand b { color: var(--green); }
 .logo { width: 44px; height: 44px; display: grid; place-items: center; }
-.logo img { width: 100%; height: 100%; object-fit: contain; }
+.logo { color: var(--green-d); } .logo svg { width: 100%; height: 100%; overflow: visible; transition: color .3s; }
+.logo .lg-moon, .logo .lg-star, .logo .lg-book { fill: currentColor; } .logo .lg-line { fill: none; stroke: var(--bg1); stroke-width: 2.6; stroke-linecap: round; } .logo .lg-stand { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.brand:hover .logo svg { transform: rotate(-4deg) scale(1.06); } .logo svg { transition: transform .25s, color .3s; }
 .nav { display: flex; gap: .2rem; }
 .nav a { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink-2); text-decoration: none; padding: .45rem .8rem; border-radius: 999px; font-size: .95rem; font-weight: 700; transition: background .2s, transform .2s; white-space: nowrap; }
 .nav a:hover { background: var(--mint-2); transform: translateY(-1px); }
@@ -99,12 +101,13 @@ html[lang="bn"] .eyebrow { letter-spacing: .03em; text-transform: none; font-siz
 /* ---------- home ---------- */
 .hero { position: relative; text-align: center; padding: clamp(1.5rem, 6vw, 4rem) 0 2rem; display: grid; justify-items: center; }
 .hero h1 { font-size: clamp(2.8rem, 9vw, 5.4rem); margin-bottom: .6rem; line-height: 1.1; }
-.hero h1 .w1 { display: inline-block; animation: bob 3.2s ease-in-out infinite; }
-.hero h1 .w2 { display: inline-block; background: linear-gradient(100deg, var(--green) 0%, var(--sky) 45%, var(--green) 90%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 5s linear infinite, bob 3.2s ease-in-out .4s infinite; }
+.hero h1 .w1 { display: inline-block; }
+.hero h1 .w2 { display: inline-block; background: linear-gradient(100deg, var(--green) 0%, var(--sky) 45%, var(--green) 90%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .row, .hero .chips { justify-content: center; }
 .hero-orbit { position: absolute; inset: 0; pointer-events: none; }
-.hero-orbit i { position: absolute; color: var(--c); width: var(--s); height: var(--s); left: var(--x); top: var(--y); animation: floaty var(--d) ease-in-out infinite; animation-delay: var(--dl); opacity: .75; }
-.hero-orbit i svg { width: 100%; height: 100%; animation: spin var(--rot) linear infinite; }
+.hero-orbit i { position: absolute; color: var(--c); width: var(--s); height: var(--s); left: var(--x); top: var(--y); opacity: .55; }
+.hero-orbit i svg { width: 100%; height: 100%; }
+.hero .btn, .hero .btn.primary { animation: none; }
 .sec-title { margin: 2.2rem 0 1rem; display: flex; align-items: center; gap: .8rem; } .sec-title svg { color: var(--green); }
 .sec-title::after { content: ''; flex: 1; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--green-2), transparent); }
 .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem; }
