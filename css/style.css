@@ -30,7 +30,6 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); font-family: var(--ui); line-height: 1.55; position: relative; overflow-x: hidden;
   background:
-    url("../img/pattern.svg") 0 0 / 145px 145px repeat,
     linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%);
   background-attachment: fixed; background-color: var(--bg1);
 }
@@ -390,3 +389,6 @@ button, a, .chip, .opt, .surah-tile { touch-action: manipulation; -webkit-tap-hi
   .mc-body { padding: .8rem .85rem .9rem; } .mc-body h3 { font-size: 1.1rem; } .mc-body p { font-size: .88rem; }
 }
 @media (min-width: 641px) and (max-width: 1099px) { .mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* plain background: no floating decorative shapes */
+.bg-fx, .hero-orbit { display: none; }
