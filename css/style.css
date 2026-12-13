@@ -134,7 +134,7 @@ html[lang="bn"] .mc-tag { text-transform: none; letter-spacing: 0; font-size: .8
 .feat .fi { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: var(--acc, var(--green-d)); box-shadow: var(--shadow-s); } .feat .fi svg { width: 26px; height: 26px; }
 .feat b { display: block; font-family: var(--head); color: var(--green-dd); } .feat span.t { font-size: .92rem; color: var(--ink-2); }
 .dev { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; align-items: center; background: linear-gradient(135deg, var(--mint), #fff); }
-.avatar { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--green-2), var(--sky)); color: #fff; font-family: var(--head); font-weight: 800; font-size: 2.2rem; box-shadow: 0 6px 0 var(--green-d); animation: bob 3.5s ease-in-out infinite; }
+.avatar { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--green-2), var(--sky)); color: #fff; font-family: var(--head); font-weight: 800; font-size: 2.2rem; box-shadow: 0 6px 0 var(--green-d); }
 .dev h3 { font-size: 1.5rem; margin: 0; } .dev p { margin: .1rem 0; color: var(--ink-2); display: flex; gap: .5rem; align-items: flex-start; } .dev p svg { margin-top: .2em; color: var(--green-d); }
 
 /* ---------- setup ---------- */
