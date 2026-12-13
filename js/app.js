@@ -596,6 +596,7 @@
       const full = q.verse;
       const ar = $('[data-ar]', node);
       if (q.show.ar !== true) { ar.classList.remove('none'); ar.innerHTML = arWords(full.ar); ar.classList.add('revealed'); }
+      if (q.show.ar !== true && !$('.q-tr', node)) { ar.insertAdjacentHTML('afterend', trLine(full.s, full.a, 'q-tr rev-tr')); trFill(node); }
       const bn = $('[data-bn]', node); if (q.show.bn !== true) { bn.innerHTML = mean(full); bn.classList.add('revealed'); }
     }
 
@@ -694,7 +695,7 @@
       const full = q.verse;
       const node = h(`<div class="qwrap anim-slide fast kind-surah"><div class="qcard">
         <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
-        <div class="vbox"><div class="arabic ${arSize(full.w)}" lang="ar" dir="rtl">${arWords(full.ar)}</div>
+        <div class="vbox"><div class="arabic ${arSize(full.w)}" lang="ar" dir="rtl">${arWords(full.ar)}</div>${trLine(full.s, full.a, 'q-tr')}
           <div class="bangla${mcls()}" lang="${I18N.lang}">${mean(full)}</div></div>
         <div class="cfoot">${audioBarHtml()}</div></div>
         <div class="options grid2" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div></div>`);
@@ -730,7 +731,7 @@
       const q = l.q, s = nameOf(q.verse.s);
       const mine = l.chosen >= 0 ? optLabel(q.options[l.chosen]) : T('res.none');
       const nextV = q.kind === 'nextverse' ? q.options[q.answer] : null;
-      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(I18N.sName(q.verse.s))} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div><div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div><div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
+      return `<li class="${l.ok ? 'ok' : 'bad'}"><span class="ri">${l.ok ? ICON.check : ICON.cross}</span><div><b>${esc(I18N.sName(q.verse.s))} ${N(q.verse.s + ':' + q.verse.a)}</b> <span class="muted">${esc(promptOf(q))}</span>${l.ok ? '' : `<div class="muted small">${T('res.yours', { x: esc(mine) })}</div>`}<div class="rv" lang="ar" dir="rtl">${arText(trunc(q.verse.ar, 140))}</div>${trLine(q.verse.s, q.verse.a)}<div class="rb${mcls()}" lang="${I18N.lang}">${mean(q.verse)}</div>${nextV ? `<div class="rv" lang="ar" dir="rtl">${ic('arrow')} ${arText(trunc(nextV.ar, 140))}</div>${trLine(nextV.s, nextV.a)}<div class="rb${mcls()}">${mean(nextV)}</div>` : ''}</div><button class="btn small ghost" data-listen="${nextV ? `${nextV.s}:${nextV.a}` : `${q.verse.s}:${q.verse.a}`}" aria-label="${esc(T('play.aria'))}">${ICON.play}</button></li>`;
     }).join('')}</ol></details>`;
   }
   function bindReview(root) { root.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (!b) return; const [s, a] = b.dataset.listen.split(':').map(Number); AUDIO.toggle(s, a, settings.reciter); }); }
