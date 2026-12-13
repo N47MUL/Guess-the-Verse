@@ -238,7 +238,7 @@
    * follows it is unambiguous. Every option is a real verse (with its own recitation); distractors never
    * share text with the answer or the question, and are never refrains that occur more than once. */
   const NEXT_OK = (v) => occ.get(v.key) === 1;
-  const OPT_MAX = 18;   // option verses stay short so four of them fit on one screen
+  const OPT_MAX = 16;   // option verses stay short so four of them fit on one screen
   const nextPools = (() => {
     const base = V.filter((v, i) => {
       const n = V[i + 1];
