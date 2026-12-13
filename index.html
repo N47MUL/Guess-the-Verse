@@ -6,6 +6,7 @@
 <title>Guess the Verse – Quran Quiz</title>
 <meta name="description" content="Guess the Verse: an interactive Quran quiz in Bangla and English. Guess the Surah, choose the next verse, complete the verse, daily challenge, match mode, Jackpot and practice for all 114 Surahs.">
 <meta name="theme-color" content="#dcf5e6">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/amiri-quran-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,11 +15,12 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/stage1.css">
 <link rel="stylesheet" href="css/stage2.css">
+<link rel="stylesheet" href="css/stage3.css">
 </head>
 <body>
 <a class="skip" href="#app" data-i18n="skip">Skip to content</a>
 <header class="topbar">
-  <a class="brand" href="#/" data-i18n-aria="home.aria" aria-label="Guess the Verse – home"><span class="logo"><img src="img/logo.png" alt="" width="48" height="48"></span><span class="brand-text"><span data-i18n="brand.a">Guess the </span><b data-i18n="brand.b">Verse</b></span></a>
+  <a class="brand" href="#/" data-i18n-aria="home.aria" aria-label="Guess the Verse – home"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lg-moon" d="M32 5.5a8.5 8.5 0 1 0 5.4 15A6.6 6.6 0 1 1 32 5.5z"/><path class="lg-star" d="M41.5 8.2l1.1 2.5 2.7.3-2 1.8.6 2.7-2.4-1.4-2.4 1.4.6-2.7-2-1.8 2.7-.3z"/><path class="lg-book" d="M32 27.5c-5.3-3.2-12.4-3.6-19-1.5v19.5c6.6-2.1 13.7-1.7 19 1.6 5.3-3.3 12.4-3.7 19-1.6V26c-6.6-2.1-13.7-1.7-19 1.5z"/><path class="lg-line" d="M32 29v19.4M17 31.5c3.6-.7 7.5-.4 11 1M17 36.5c3.6-.7 7.5-.4 11 1M47 31.5c-3.6-.7-7.5-.4-11 1M47 36.5c-3.6-.7-7.5-.4-11 1"/><path class="lg-stand" d="M15 56l17-10 17 10M12 58.5h40" /></svg></span><span class="brand-text"><span data-i18n="brand.a">Guess the </span><b data-i18n="brand.b">Verse</b></span></a>
   <nav class="nav" id="nav" aria-label="Main"></nav>
   <div class="lang" id="lang" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="bn">বাংলা</button></div>
   <a class="me-chip" id="me-chip" href="#/profile" data-i18n-aria="nav.profile" aria-label="Profile"></a>
@@ -34,15 +36,19 @@
 <script src="data/arabic.js"></script>
 <script src="data/bangla.js"></script>
 <script src="data/english.js"></script>
+<script src="data/juz.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n-stage1.js"></script>
 <script src="js/i18n-stage2.js"></script>
+<script src="js/i18n-stage3.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/engine2.js"></script>
+<script src="js/engine3.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/app.js"></script>
 <script src="js/stage2.js"></script>
+<script src="js/stage3.js"></script>
 <script src="js/stage1.js"></script>
 </body>
 </html>

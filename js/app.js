@@ -89,6 +89,10 @@
     star: '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.2l7.1-.6z"/>',
     half: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 010 18z" fill="currentColor"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    juz: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.5 8h5M9.5 11.5h5"/>',
+    brain: '<path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 003 3V4zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-3 3V4z"/><path d="M9 9h1M14 9h1M9 14h1M14 14h1"/>',
+    duel: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 5.5 2 5.5 5.5"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
   };
   const ic = (n, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
   const ICON = {
@@ -103,7 +107,7 @@
   const CRESCENT = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M31 6a19 19 0 1 0 0 36 15 15 0 1 1 0-36z"/><polygon fill="currentColor" points="37,15 38.8,19.6 43.6,19.8 39.8,22.8 41.1,27.5 37,24.8 32.9,27.5 34.2,22.8 30.4,19.8 35.2,19.6"/></svg>';
 
   /* ---------- decorative floating shapes ---------- */
-  const COLORS = ['#6fd69a', '#3dbb76', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
+  const COLORS = ['var(--green-2)', 'var(--green)', '#8fdcf0', '#f6d57a', '#c4b9f7', '#ffb3a7'];
   function buildBgFx() {
     const box = h('<div class="bg-fx" aria-hidden="true"></div>');
     for (let i = 0; i < 12; i++) {
@@ -125,7 +129,7 @@
     node.classList.add('page-in');
     window.scrollTo(0, 0);
     $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey)); { const g = $('.nav-group'); if (g) g.classList.toggle('has-active', NAV_PLAY.includes(navKey)); }
-    document.body.dataset.view = navKey || '';
+    document.body.dataset.view = navKey || ''; document.body.classList.remove('kids');
     updateLangLock();
   }
   function toast(msg) {
@@ -144,9 +148,9 @@
 
   /* ---------- static chrome (header/footer) translations ---------- */
   /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
-  const NAV_META = { home: ['home', '#23a35d'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', '#23a35d'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', '#23a35d'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', '#23a35d'] };
-  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
-  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'review'];
+  const NAV_META = { home: ['home', 'var(--green)'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', 'var(--green)'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', 'var(--green)'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
+  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
+  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'];
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
   function buildNav() {
     const nav = $('#nav'); if (!nav) return;
@@ -225,7 +229,7 @@
       <div class="dh-body"><span class="mc-tag">${T('daily.tag')}</span><h2>${T('daily.title')}</h2><p>${T(d.done ? 'daily.sub.done' : d.atRisk ? 'daily.sub.risk' : 'daily.sub')}</p></div>
       <div class="dh-side">${streak}<div class="dh-act">${act}</div></div></section>`;
   }
-  const orbit = [['6%', '14%', 34, '#6fd69a', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
+  const orbit = [['6%', '14%', 34, 'var(--green-2)', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
   function viewHome() {
     const v = h(`<div class="home">
       <section class="hero">
@@ -254,6 +258,14 @@
           ${modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' })}
           ${modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' })}
         </div>
+        <h2 class="sec-title">${ic('layers')} ${T('home.s3')}</h2>
+        <div class="mode-grid mini">
+          ${modeCard({ href: '#/learn', cls: 'm-learn', icon: 'layers', k: 'learn', foot: T('learn.known', { n: Object.keys(PR.st.learn).length }) })}
+          ${modeCard({ href: '#/juz', cls: 'm-juz', icon: 'juz', k: 'juz', bestKey: 'juz' })}
+          ${modeCard({ href: '#/memo', cls: 'm-memo', icon: 'brain', k: 'memo', foot: PR.memDue().length ? T('memo.due', { n: PR.memDue().length }) : null })}
+          ${modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' })}
+          ${modeCard({ href: '#/kids', cls: 'm-kids', icon: 'smile', k: 'kids', bestKey: 'kids' })}
+        </div>
         <h2 class="sec-title">${ic('cap')} ${T('home.train')}</h2>
         <div class="mode-grid mini">
           ${modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' })}
@@ -275,7 +287,7 @@
   }
 
   /* ---------- ABOUT ---------- */
-  const FEATS = [['target', '#23a35d'], ['next', '#2a8fcb'], ['trophy', '#d08a0c'], ['bolt', '#e0574a'], ['book', '#6f5fd6'], ['globe', '#23a35d'], ['headphones', '#2a8fcb'], ['sparkles', '#d08a0c'], ['layers', '#6f5fd6']];
+  const FEATS = [['target', 'var(--green)'], ['next', '#2a8fcb'], ['trophy', '#d08a0c'], ['bolt', '#e0574a'], ['book', '#6f5fd6'], ['globe', 'var(--green)'], ['headphones', '#2a8fcb'], ['sparkles', '#d08a0c'], ['layers', '#6f5fd6']];
   function viewAbout() {
     const v = h(`<div class="about">
       <div class="card"><p class="eyebrow">${ic('info')} ${T('about.eyebrow')}</p><h1>${T('about.title')}</h1><p class="lead">${T('about.lead')}</p>
@@ -396,7 +408,7 @@
 
   /* ---------- effects ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
-  const CONF = ['#3dbb76', '#6fd69a', '#f6b93b', '#4fb3e8', '#ff7b6b', '#9b8cf0', '#ffffff'];
+  const CONF = ['var(--green)', 'var(--green-2)', '#f6b93b', '#4fb3e8', '#ff7b6b', '#9b8cf0', '#ffffff'];
   function confetti(n = 70) {
     if (reduced()) return;
     const box = h('<div class="confetti" aria-hidden="true"></div>');
@@ -504,7 +516,7 @@
       <div class="progress" aria-hidden="true"><i data-prog></i></div>
       <div class="stage" data-stage></div>
     </section>`);
-    setView(shell, 'play');
+    setView(shell, 'play'); if (sess.kids) document.body.classList.add('kids');
     $('[data-label]', shell).textContent = label();
     let timer = null, alive = true, shownScore = 0;
     const stage = $('[data-stage]', shell);
@@ -568,15 +580,17 @@
       current.dispose = bindAudioUi(node, q, $('[data-aname]', node));
       if (K && K.mount) K.mount(node, q, { answer: (i) => answer(i), current, settings, helped: (m) => { current.helped = Math.min(current.helped || 1, m); } });
       if (settings.autoplay && q.audio.auto) { AUDIO.play(q.audio.s, q.audio.a, settings.reciter); }
+      { const nq = r.questions[sess.qi + 1]; if (settings.autoplay && nq && nq.audio && nq.audio.auto) AUDIO.preload(nq.audio.s, nq.audio.a, settings.reciter); }
       // timer
       const ring = $('[data-ring]', node), secs = $('[data-secs]', node), timerEl = $('[data-timer]', node);
       const C = 2 * Math.PI * 27; ring.style.strokeDasharray = C;
       const t0 = performance.now(); let lastTick = -1;
+      if (sess.noTimer) { timerEl.hidden = true; }
       current.bonus = 0;
-      const timeLeft = () => Math.max(0, q.time + current.bonus - (performance.now() - t0) / 1000);
+      const timeLeft = () => (sess.noTimer ? q.time : Math.max(0, q.time + current.bonus - (performance.now() - t0) / 1000));
       current.timeLeft = timeLeft;
       stopTimer();
-      timer = setInterval(() => {
+      if (!sess.noTimer) timer = setInterval(() => {
         const left = timeLeft(), f = left / (q.time + current.bonus);
         ring.style.strokeDashoffset = C * (1 - f); secs.textContent = N(Math.ceil(left));
         timerEl.dataset.state = f > 0.5 ? 'ok' : f > 0.25 ? 'warn' : 'low';
@@ -712,10 +726,11 @@
       shownScore = sess.score;
       const st = $('[data-streak]', shell); st.hidden = sess.streak < 2; $('b', st).textContent = N(sess.streak); if (animate && sess.streak >= 2) bump(st);
     };
+    let pre = null;
     function nextQ() {
       if (!alive) return;
       offAudio && offAudio();
-      q = E.jackpotNext(sess.i++); locked = false; qStart = performance.now();
+      q = pre || E.jackpotNext(sess.i++); pre = null; locked = false; qStart = performance.now();
       const full = q.verse;
       const node = h(`<div class="qwrap anim-slide fast kind-surah"><div class="qcard">
         <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
@@ -725,6 +740,7 @@
         <div class="options grid2" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div></div>`);
       stage.replaceChildren(node);
       offAudio = bindAudioUi(node, q, $('[data-aname]', node));
+      if (settings.autoplay) { AUDIO.play(q.verse.s, q.verse.a, settings.reciter); pre = E.jackpotNext(sess.i++); AUDIO.preload(pre.verse.s, pre.verse.a, settings.reciter); }
       $('[data-options]', node).onclick = (e) => {
         const b = e.target.closest('.opt'); if (!b || locked) return; locked = true;
         const i = +b.dataset.i, ok = i === q.answer, sec = (performance.now() - qStart) / 1000;
@@ -764,12 +780,12 @@
     if (!rw) return '';
     const ach = rw.ach.map((id) => `<li style="--acc:${achColor(id)}"><span class="fi">${ic(PR.ACH.find((a) => a.id === id).icon)}</span><div><b>${T('ach.' + id)}</b><span class="t">${T('ach.' + id + '.d')}</span></div><em>+${N(PR.ACH.find((a) => a.id === id).coins)} ${ic('coin')}</em></li>`).join('');
     return `<div class="rewards"><h3>${ic('gift')} ${T('rw.title')}</h3>
-      <div class="rw-row"><span class="rw xp">${ic('sparkles')}<b>+${N(rw.xp)}</b> ${T('rw.xp')}</span><span class="rw coin">${ic('coin')}<b>+${N(rw.coins)}</b> ${T('rw.coins')}</span>${rw.dailyStreak ? `<span class="rw flame">${ICON.flame}<b>${N(rw.dailyStreak)}</b> ${T('daily.streak')}</span>` : ''}</div>
+      <div class="rw-row"><span class="rw xp">${ic('sparkles')}<b>+${N(rw.xp)}</b> ${T('rw.xp')}</span>${rw.stars != null ? `<span class="rw coin">${ICON.star}<b>+${N(rw.stars)}</b> ${T('kids.stars')}</span>` : `<span class="rw coin">${ic('coin')}<b>+${N(rw.coins)}</b> ${T('rw.coins')}</span>`}${rw.dailyStreak ? `<span class="rw flame">${ICON.flame}<b>${N(rw.dailyStreak)}</b> ${T('daily.streak')}</span>` : ''}</div>
       ${rw.levelUp ? `<p class="levelup">${ic('award')} ${T('rw.level', { n: N(rw.levelUp.to) })}</p>` : ''}
       ${rw.capped ? `<p class="muted small">${ic('info')} ${T('rw.cap', { n: N(PR.CFG.coinDayCap) })}</p>` : rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
       ${ach ? `<ul class="ach-new">${ach}</ul>` : ''}</div>`;
   }
-  const ACH_COLORS = ['#23a35d', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
+  const ACH_COLORS = ['var(--green)', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
   const achColor = (id) => ACH_COLORS[Math.max(0, PR.ACH.findIndex((a) => a.id === id)) % ACH_COLORS.length];
   function announceRewards(sess) {
     const rw = sess.reward; if (!rw || rw.announced) return; rw.announced = true;
@@ -847,7 +863,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('.brand')) SFX.click(); });
   const fitTop = () => document.documentElement.style.setProperty('--tb', $('.topbar').offsetHeight + 'px');
   window.addEventListener('resize', fitTop); fitTop(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTop);
-  G.UI = { trLine, trOn, T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, KINDS, applyStatic, DIFF_ICON, reduced, bump, countTo, fmtTime, achColor };
+  G.UI = { trLine, trOn, T, N, $, $$, h, esc, ic, ICON, P, modal, toast, store, settings, setView, setBest, best, nameOf, mean, mcls, startSession, openSurahSetup, chipGroup, bindChips, readChips, diffChips, countChips, timeChips, reciterSelect, bindReciter, confetti, burstAt, arText, resultsView, routes, MODES, KINDS, applyStatic, DIFF_ICON, rewardsHtml, announceRewards, reduced, bump, countTo, fmtTime, achColor };
   G.APP = { route };
   applyStatic();
   route();
