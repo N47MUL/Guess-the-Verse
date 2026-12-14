@@ -107,7 +107,7 @@
   /* ================= MISTAKE REVIEW ================= */
   function viewReview() {
     const ms = PR.mistakes(), n = ms.length;
-    const list = ms.slice(-6).reverse().map((m) => `<li>${ic('cross')}<b>${esc(I18N.sName(m.s))} ${N(m.s + ':' + m.a)}</b><span class="muted">${T('rtype.' + m.t)}</span></li>`).join('');
+    const list = ms.slice(-6).reverse().map((m) => `<li>${ic('cross')}<b>${esc(I18N.sName(m.s))}${m.t === 'story' ? '' : ' ' + N(m.s + ':' + m.a)}</b><span class="muted">${T('rtype.' + m.t)}</span></li>`).join('');
     const v = h(`<div class="setup card">${pageHead('again', 'r.eyebrow', 'm.review.title', 'r.lead')}
       ${n ? `<div class="stat-grid one">${statTile('again', N(n), T('r.saved'), 0)}</div>
         <div class="setup-grid"><div><h3>${ic('list')} ${T('common.count')}</h3>${countChips([5, 10, 15].filter((c) => c < n).concat([Math.min(n, 15)]).filter((c, i, a) => a.indexOf(c) === i), Math.min(n, 10))}</div><div>${reciterSelect()}</div></div>

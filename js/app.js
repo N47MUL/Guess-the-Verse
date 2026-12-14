@@ -149,9 +149,9 @@
 
   /* ---------- static chrome (header/footer) translations ---------- */
   /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
-  const NAV_META = { home: ['home', '#2fa36b'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], practice: ['star', '#f2800f'], profile: ['user', 'var(--green)'], shop: ['bag', '#d9468f'], about: ['info', '#6f5fd6'], play: ['play', '#2a8fcb'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
-  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
-  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'];
+  const NAV_META = { home: ['home', '#2fa36b'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], stories: ['book', '#8a5cc2'], review: ['again', '#2a8fcb'], practice: ['star', '#f2800f'], profile: ['user', 'var(--green)'], shop: ['bag', '#d9468f'], about: ['info', '#6f5fd6'], play: ['play', '#2a8fcb'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
+  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
+  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'];
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
   function buildNav() {
     const nav = $('#nav'); if (!nav) return;
@@ -282,6 +282,7 @@
           ${modeCard({ href: '#/facts', cls: 'm-facts', icon: 'bulb', k: 'facts', bestKey: 'facts' })}
           ${modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' })}
           ${modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' })}
+          ${modeCard({ href: '#/stories', cls: 'm-stories', icon: 'book', k: 'stories', bestKey: 'stories' })}
         </div>
         <h2 class="sec-title">${ic('layers')} ${T('home.s3')}</h2>
         <div class="mode-grid mini">
