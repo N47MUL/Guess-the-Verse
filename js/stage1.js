@@ -134,6 +134,20 @@
     setView(v, 'practice'); bindPractice(v);
   }
 
+  /* ================= LEVELS LIST ================= */
+  function viewLevels() {
+    const L = PR.levelInfo(), TT = GTV.TITLES, lang = I18N.lang, last = TT.NAMES.length + 1;
+    let xp = 0; const rows = [];
+    for (let n = 1; n <= last; n++) {
+      const t = TT.tierOf(n), cur = n === L.level, lock = n > L.level;
+      rows.push(`<li class="lv-row${cur ? ' cur' : ''}${lock ? ' lock' : ''}" style="--tc:${t.color}"${cur ? ' aria-current="true"' : ''}><span class="lv-n">${n === last ? N(last) + '+' : N(n)}</span><span class="lv-name">${TT.titleOf(n, lang)}</span><span class="lv-tier">${t.t[lang === 'bn' ? 1 : 0]}</span><span class="lv-xp">${N(xp)} XP</span>${cur ? `<b class="lv-you">${T('lv.you')}</b>` : lock ? `<span class="lv-lk">${ic('lock')}</span>` : ''}</li>`);
+      xp += PR.need(n);
+    }
+    const v = h(`<div class="profile"><div class="card"><a class="btn small ghost" href="#/profile">${T('lv.back')}</a><h3>${ic('award')} ${T('lv.title')}</h3><p class="muted small">${T('lv.sub')}</p><ol class="lv-list">${rows.join('')}</ol></div></div>`);
+    setView(v, 'profile');
+    const c = $('.lv-row.cur', v); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+  }
+
   /* ================= PROFILE ================= */
   function viewProfile() {
     const S = PR.st.stats, L = PR.levelInfo(), weak = PR.weakSurahs(5), ach = PR.ACH, got = ach.filter((a) => PR.st.ach[a.id]).length;
@@ -146,7 +160,7 @@
         <div class="ph-main"><p class="eyebrow">${ic('user')} ${T('nav.profile')}</p>
           <label class="name-field"><span class="sr">${T('prof.name')}</span><input id="pname" maxlength="24" value="${esc(PR.st.name)}" placeholder="${esc(T('prof.guest'))}" autocomplete="off"></label>
           ${badgeHtml()}
-          <div class="lvl"><div class="lvl-top"><b>${T('lvl')} ${N(L.level)}</b>${GTV.TITLES.chip(L.level)}<span>${N(L.into)} / ${N(L.need)} XP</span></div><div class="lvl-bar"><i style="width:${L.pct}%"></i></div></div>
+          <div class="lvl"><div class="lvl-top"><b>${T('lvl')} ${N(L.level)}</b>${GTV.TITLES.chip(L.level)}<span>${N(L.into)} / ${N(L.need)} XP</span></div><div class="lvl-bar"><i style="width:${L.pct}%"></i></div><a class="lvl-link" href="#/levels">${T('lv.all')}</a></div>
         </div>
         <div class="ph-side"><span class="pill coin">${ic('coin')} <b>${N(PR.st.coins)}</b></span><a class="btn small primary" href="#/shop">${ic('bag')} ${T('nav.shop')}</a></div>
       </div>
@@ -291,7 +305,7 @@
   G.SHARE = SHARE;
 
   /* ---------- register routes ---------- */
-  Object.assign(UI.routes, { '#/daily': viewDaily, '#/complete': viewComplete, '#/review': viewReview, '#/practice': viewPractice, '#/profile': viewProfile, '#/shop': () => viewShop(false) });
+  Object.assign(UI.routes, { '#/daily': viewDaily, '#/complete': viewComplete, '#/review': viewReview, '#/practice': viewPractice, '#/profile': viewProfile, '#/levels': viewLevels, '#/shop': () => viewShop(false) });
   renderChip();
   G.APP.route();
 })((window.GTV = window.GTV || {}));

@@ -218,3 +218,13 @@ html[data-mode="dark"] .nav a svg:not(.caret), html[data-mode="dark"] .nav-btn s
 @media (max-width: 480px) { .theme-pop { top: 58px; right: 8px; } }
 .lvl-title { display: inline-block; font-weight: 800; font-size: .8rem; color: var(--tc, #2e9e5b); border: 1.5px solid var(--tc, #2e9e5b); border-radius: 999px; padding: 0 .6rem; margin-left: .5rem; vertical-align: middle; }
 .levelup .lvl-title { background: #fff; }
+
+/* level titles list */
+.lvl-link { display: inline-block; margin-top: .5rem; font-weight: 700; font-size: .85rem; color: var(--green); }
+.lv-list { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.lv-row { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: center; gap: .1rem .6rem; padding: .5rem .7rem; border: 1.5px solid var(--mint-2); border-left: 5px solid var(--tc); border-radius: 12px; }
+.lv-n { font-weight: 800; color: var(--tc); } .lv-name { font-weight: 800; } .lv-xp, .lv-tier { font-size: .78rem; color: var(--ink-2); }
+.lv-tier { grid-column: 2; } .lv-xp { grid-column: 3; grid-row: 1; text-align: right; } .lv-you, .lv-lk { grid-column: 3; grid-row: 2; text-align: right; font-size: .78rem; }
+.lv-you { color: var(--tc); } .lv-lk svg { width: 1em; height: 1em; }
+.lv-row.cur { background: #fff; border-color: var(--tc); box-shadow: 0 0 0 2px var(--tc) inset; }
+.lv-row.lock { opacity: .5; }
