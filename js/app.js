@@ -95,7 +95,7 @@
     duel: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 5.5 2 5.5 5.5"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.7 2.4 2.5 4 2.5s3-.8 4-2.5M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/>',
   };
-  const ic = (n, extra = '') => `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+  const ic = (n, extra = '') => `<svg class="i i-${n} ${extra}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
   const ICON = {
     play: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
     pause: '<svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
@@ -586,6 +586,7 @@
       const bnHtml = q.show.bn === true ? mean(full) : '';
       const node = h(`<div class="qwrap anim-slide kind-${q.kind}">
         <div class="qcard">
+          <span class="kid-wrap" data-kid data-who="${sess.qi % 2 ? 'girl' : 'boy'}">${window.ART.kid(sess.qi % 2 ? 'girl' : 'boy', 'idle')}</span>
           <div class="prompt">${ic('help')} <span>${esc(promptOf(q))}</span></div>
           <div class="vbox">
             <div class="arabic ${arSize(Math.max(full.w, 1))} ${q.show.ar ? '' : 'none'}" lang="ar" dir="rtl" data-ar>${arHtml}</div>
@@ -693,6 +694,7 @@
       fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : skipped ? ic('skip') : ICON.cross}</span><div><b>${ok ? T('fb.ok') : skipped ? T('fb.skip') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
         <p class="fb-ans">${explain}</p>
         <button class="btn primary big" data-next>${isLast ? T('results') : T('next')} ${ICON.arrow}</button>`;
+      { const k = $('[data-kid]', node); if (k && !skipped) { k.innerHTML = window.ART.kid(k.dataset.who, ok ? 'happy' : 'sad'); k.classList.add(ok ? 'cheer' : 'cheer-sad'); } }
       $('[data-next]', node).onclick = next;
       setTimeout(() => { const nb = $('[data-next]', node); if (nb && alive) nb.focus({ preventScroll: true }); }, 50);
       fb.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
@@ -824,7 +826,7 @@
     const stat = (i, n, icon, val, lab) => `<div style="--i:${i}"><b>${val}</b><span>${ic(icon)} ${lab}</span></div>`;
     const v = h(`<div class="results card anim-pop">
       <p class="eyebrow">${ic('award')} ${esc(typeof title === 'function' ? title() : title)}</p><h1>${T('v.' + vn)}</h1><p class="lead">${T(`v.${vn}s`)}</p>
-      <div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? 'on' : ''}" style="--d:${i * 0.25}s">${ICON.star}</span>`).join('')}</div>
+      <div class="res-kids"><span class="kid-wrap lg cheer">${window.ART.kid('boy', pct >= 50 ? 'happy' : 'sad')}</span><div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? 'on' : ''}" style="--d:${i * 0.25}s">${ICON.star}</span>`).join('')}</div><span class="kid-wrap lg cheer">${window.ART.kid('girl', pct >= 50 ? 'happy' : 'sad')}</span></div>
       <div class="bigscore"><span data-bigscore>${N(sess.score)}</span><small>${T('res.points')}</small>${extra && extra.newBest ? `<em class="newbest">${T('res.newbest')}</em>` : best[accKey] ? `<em>${T('res.best', { n: N(best[accKey]) })}</em>` : ''}</div>
       <div class="stat-grid">
         ${stat(0, 0, 'check', N(sess.correct), T('res.correct'))}${stat(1, 0, 'cross', N(sess.wrong), T('res.wrong'))}${stat(2, 0, 'target', N(pct) + '%', T('res.acc'))}
