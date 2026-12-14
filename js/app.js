@@ -239,7 +239,7 @@
   function modeCard({ href, cls, icon, k, bestKey, foot }) {
     const b = best[bestKey];
     return `<a class="mode-card ${cls}" href="${href}">
-      <div class="mc-art">${ic(icon)}</div>
+      <div class="mc-art">${(G.CARDART && G.CARDART(k)) || ic(icon)}</div>
       <div class="mc-body"><span class="mc-tag">${T(`m.${k}.tag`)}</span><h3>${T(`m.${k}.title`)}</h3><p>${T(`m.${k}.sub`)}</p>
       <div class="mc-foot"><span class="mc-best">${foot != null ? foot : b ? `${T('mode.best')}<b>${N(b)}</b>` : T('mode.new')}</span><span class="mc-go">${T('mode.play')} ${ICON.arrow}</span></div></div></a>`;
   }

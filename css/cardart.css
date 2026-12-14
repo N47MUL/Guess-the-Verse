@@ -1,0 +1,12 @@
+/* Homepage mode cards: colourful illustrations. Stable cards - no floating; simple hover/press feedback only. */
+.mc-art .cart { width: 84px; height: 84px; position: relative; z-index: 1; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .07)); transition: transform .2s; }
+.mc-art:has(.cart)::before, .mc-art:has(.cart)::after { animation: none; }
+.mode-card:hover .mc-art > .cart { animation: none; transform: scale(1.06); }
+.mode-card:active .mc-art > .cart { animation: none; transform: scale(.96); }
+.mode-card:hover { transform: translateY(-3px); }
+.mode-card:active { transform: scale(.985); }
+@media (max-width: 700px) {
+  .mc-art .cart { width: 56px; height: 56px; }
+  .mode-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mode-card:hover, .mode-card:active, .mode-card:hover .mc-art > .cart, .mode-card:active .mc-art > .cart { transform: none; } }
