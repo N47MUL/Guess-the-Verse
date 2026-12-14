@@ -1,0 +1,8 @@
+/* Global back button: top-left of the top bar on every screen except Home */
+.back-btn { flex: none; display: inline-flex; align-items: center; gap: .3rem; min-height: 42px; padding: 0 .9rem 0 .65rem; border: 0; border-radius: 999px; color: #fff; font: inherit; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #2bb673, #1c8fd1); box-shadow: 0 3px 0 rgba(0,0,0,.15); transition: transform .15s; }
+.back-btn[hidden] { display: none; }
+.back-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.back-btn:hover { transform: translateX(-2px); } .back-btn:active { transform: scale(.95); }
+.back-btn:focus-visible { outline: 3px solid var(--green-d, #1c8fd1); outline-offset: 2px; }
+@media (max-width: 480px) { .back-btn { padding: 0 .65rem 0 .5rem; min-width: 44px; justify-content: center; } }
+html[dir="rtl"] .back-btn svg { transform: scaleX(-1); }
