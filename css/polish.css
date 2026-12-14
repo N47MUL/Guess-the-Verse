@@ -134,3 +134,12 @@ html[data-theme="mono"] #btn-theme, html[data-theme="mono"] #btn-settings, html[
   .results .bigscore span { font-size: clamp(2.4rem, 7vh, 3.4rem); }
 }
 @media (max-width: 640px) { .results .res-kids .stars span { width: 40px; height: 40px; } .results.card::before, .results.card::after { height: 150px; } }
+
+/* mobile quiz: option cards grow to fit their content (never a fixed share of the height); the list scrolls instead of overlapping */
+@media (max-width: 899px) {
+  .options, .options.grid2, .options.stack, .options.fit { grid-template-rows: none; grid-auto-rows: auto; align-content: start; overflow-y: auto; overflow-x: hidden; }
+  .optw, .optw > .opt { height: auto; min-height: 0; }
+  .opt { min-height: 64px; overflow: visible; }
+  .opt > *, .o-main { min-width: 0; overflow-wrap: anywhere; }
+  .options > * { min-width: 0; }
+}

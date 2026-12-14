@@ -96,7 +96,7 @@ html[data-theme]:not([data-theme="mint"]) .nav { background: color-mix(in srgb, 
 .ph-main { min-width: 0; display: grid; gap: .4rem; justify-items: start; } .ph-main .eyebrow { margin: 0; }
 .name-field input { font: inherit; font-family: var(--head); font-weight: 800; font-size: 1.5rem; color: var(--green-dd); background: transparent; border: 0; border-bottom: 2px dashed var(--line); padding: .1rem .2rem; width: min(100%, 22rem); } .name-field input:focus { outline: none; border-bottom-color: var(--green); background: var(--mint); border-radius: 8px 8px 0 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.lvl { width: min(100%, 26rem); } .lvl-top { display: flex; justify-content: space-between; font-weight: 800; color: var(--ink-2); font-size: .9rem; } .lvl-bar { height: 14px; background: var(--mint-2); border-radius: 999px; overflow: hidden; } .lvl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green-2), var(--green)); border-radius: 999px; transition: width .6s; }
+.lvl { width: min(100%, 26rem); max-width: 100%; } .lvl-top { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; justify-content: space-between; font-weight: 800; color: var(--ink-2); font-size: .9rem; } .lvl-bar { height: 14px; background: var(--mint-2); border-radius: 999px; overflow: hidden; } .lvl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green-2), var(--green)); border-radius: 999px; transition: width .6s; }
 .ph-side { display: grid; gap: .5rem; justify-items: end; }
 .pill.coin { display: inline-flex; align-items: center; gap: .4rem; background: #fff6d6; border: 2px solid #f1d58a; color: #8a5a00; border-radius: 999px; padding: .2rem .9rem; font-size: 1.1rem; } .pill.coin svg { color: #d99a0b; } .pill.coin.big { font-size: 1.6rem; padding: .3rem 1.1rem; }
 .stat-grid.six { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
@@ -228,3 +228,14 @@ html[data-mode="dark"] .nav a svg:not(.caret), html[data-mode="dark"] .nav-btn s
 .lv-you { color: var(--tc); } .lv-lk svg { width: 1em; height: 1em; }
 .lv-row.cur { background: #fff; border-color: var(--tc); box-shadow: 0 0 0 2px var(--tc) inset; }
 .lv-row.lock { opacity: .5; }
+
+/* mobile fixes: level title is a pill on its own row, XP never wraps, no sideways overflow */
+.lvl-top > span { white-space: nowrap; margin-left: auto; }
+.lvl-top .lvl-title { order: 3; flex: 0 0 100%; margin-left: 0; width: fit-content; max-width: 100%; white-space: nowrap; text-align: center; line-height: 1.5; }
+.lvl-title { white-space: nowrap; }
+@media (max-width: 640px) {
+  .prof-head { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .ph-main { justify-items: center; width: 100%; } .ph-main .lvl { width: 100%; text-align: left; }
+  .name-field input { text-align: center; width: 100%; }
+  .ph-side { grid-column: auto; width: 100%; }
+}
