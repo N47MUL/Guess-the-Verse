@@ -39,6 +39,7 @@
     'rw.title': 'Rewards', 'rw.xp': 'XP', 'rw.coins': 'coins', 'rw.level': 'Level up! You are now level {n}.', 'rw.ach': 'Achievement unlocked',
     'rw.cap': 'Daily coin limit reached ({n} coins from quizzes per day). XP still counts!', 'rw.reviewNote': 'Mistake Review gives half XP and no coins.',
     /* profile */
+    'lv.all': 'See all level titles', 'lv.title': 'Level titles', 'lv.sub': 'The title you earn at each level. Levels you have not reached yet are dimmed.', 'lv.you': 'You', 'lv.back': 'Back to profile',
     'prof.guest': 'Learner', 'prof.ph.up': 'Upload photo', 'prof.ph.cam': 'Take photo', 'prof.ph.rm': 'Remove photo', 'prof.ph.ok': 'Photo saved', 'prof.ph.type': 'Please choose a JPG, PNG, WebP or GIF image.', 'prof.ph.big': 'That image is too large (max 8 MB).', 'prof.ph.fail': 'Could not save the photo on this device.', 'prof.name': 'Your name', 'prof.stats': 'Your stats', 'prof.answered': 'Answered', 'prof.ach': 'Achievements',
     'prof.weak': 'Surahs to practise', 'prof.weak.none': 'Nothing to show yet. Play a few quizzes and your weakest Surahs will appear here.', 'prof.practise': 'Practise',
     'prof.data': 'Your data', 'prof.data.s': 'Progress is saved in this browser, and in your account if you are logged in. Resetting clears XP, coins, achievements, mistakes and shop items.',
@@ -100,6 +101,7 @@
     'life.skip': 'এড়িয়ে যান', 'life.skip.d': 'কোনো জরিমানা ছাড়াই প্রশ্নটি এড়িয়ে যান',
     'rw.title': 'পুরস্কার', 'rw.xp': 'XP', 'rw.coins': 'কয়েন', 'rw.level': 'লেভেল আপ! আপনি এখন লেভেল {n}-এ।', 'rw.ach': 'অর্জন আনলক হয়েছে',
     'rw.cap': 'দৈনিক কয়েনের সীমা পূর্ণ হয়েছে (কুইজ থেকে দিনে সর্বোচ্চ {n} কয়েন)। XP তবুও যোগ হচ্ছে!', 'rw.reviewNote': 'ভুল পর্যালোচনায় অর্ধেক XP মেলে, কয়েন মেলে না।',
+    'lv.all': 'সব লেভেলের উপাধি দেখুন', 'lv.title': 'লেভেলের উপাধি', 'lv.sub': 'প্রতিটি লেভেলে আপনি যে উপাধি পাবেন। যে লেভেলে এখনো পৌঁছাননি সেগুলো ফ্যাকাশে।', 'lv.you': 'আপনি', 'lv.back': 'প্রোফাইলে ফিরুন',
     'prof.guest': 'শিক্ষার্থী', 'prof.ph.up': 'ছবি আপলোড করুন', 'prof.ph.cam': 'ছবি তুলুন', 'prof.ph.rm': 'ছবি সরান', 'prof.ph.ok': 'ছবি সংরক্ষিত হয়েছে', 'prof.ph.type': 'অনুগ্রহ করে JPG, PNG, WebP বা GIF ছবি বেছে নিন।', 'prof.ph.big': 'ছবিটি অনেক বড় (সর্বোচ্চ ৮ এমবি)।', 'prof.ph.fail': 'এই ডিভাইসে ছবি সংরক্ষণ করা যায়নি।', 'prof.name': 'আপনার নাম', 'prof.stats': 'আপনার পরিসংখ্যান', 'prof.answered': 'উত্তর দেওয়া', 'prof.ach': 'অর্জন',
     'prof.weak': 'যে সূরাগুলো অনুশীলন করা দরকার', 'prof.weak.none': 'এখনও দেখানোর মতো কিছু নেই। কয়েকটি কুইজ খেলুন, আপনার দুর্বল সূরাগুলো এখানে দেখা যাবে।', 'prof.practise': 'অনুশীলন',
     'prof.data': 'আপনার তথ্য', 'prof.data.s': 'অগ্রগতি এই ব্রাউজারে জমা থাকে, লগইন করা থাকলে অ্যাকাউন্টেও। রিসেট করলে XP, কয়েন, অর্জন, ভুল ও শপের জিনিস মুছে যাবে।',
