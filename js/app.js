@@ -296,7 +296,7 @@
         <div class="mode-grid mini">
           ${modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' })}
           ${modeCard({ href: '#/review', cls: 'm-review', icon: 'again', k: 'review', foot: PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none') })}
-          ${modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b>` })}
+          ${modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b> · ${GTV.TITLES.titleOf(PR.levelInfo().level, I18N.lang)}` })}
           ${modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })}
         </div>
       </section>
@@ -807,7 +807,7 @@
     const ach = rw.ach.map((id) => `<li style="--acc:${achColor(id)}"><span class="fi">${ic(PR.ACH.find((a) => a.id === id).icon)}</span><div><b>${T('ach.' + id)}</b><span class="t">${T('ach.' + id + '.d')}</span></div><em>+${N(PR.ACH.find((a) => a.id === id).coins)} ${ic('coin')}</em></li>`).join('');
     return `<div class="rewards"><h3>${ic('gift')} ${T('rw.title')}</h3>
       <div class="rw-row"><span class="rw xp">${ic('sparkles')}<b>+${N(rw.xp)}</b> ${T('rw.xp')}</span>${rw.stars != null ? `<span class="rw coin">${ICON.star}<b>+${N(rw.stars)}</b> ${T('kids.stars')}</span>` : `<span class="rw coin">${ic('coin')}<b>+${N(rw.coins)}</b> ${T('rw.coins')}</span>`}${rw.dailyStreak ? `<span class="rw flame">${ICON.flame}<b>${N(rw.dailyStreak)}</b> ${T('daily.streak')}</span>` : ''}</div>
-      ${rw.levelUp ? `<p class="levelup">${ic('award')} ${T('rw.level', { n: N(rw.levelUp.to) })}</p>` : ''}
+      ${rw.levelUp ? `<p class="levelup">${ic('award')} ${T('rw.level', { n: N(rw.levelUp.to) })} <b>${GTV.TITLES.chip(rw.levelUp.to)}</b></p>` : ''}
       ${rw.capped ? `<p class="muted small">${ic('info')} ${T('rw.cap', { n: N(PR.CFG.coinDayCap) })}</p>` : rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
       ${ach ? `<ul class="ach-new">${ach}</ul>` : ''}</div>`;
   }
