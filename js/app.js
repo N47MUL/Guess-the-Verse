@@ -558,7 +558,7 @@
     document.addEventListener('keydown', onKey);
     $('[data-act="quit"]', shell).onclick = () => {
       const m = modal(`<h2>${ic('logout')} ${T('quit.t')}</h2><p class="muted">${T('quit.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('quit.keep')}</button><button class="btn danger" id="yes">${T('quit')}</button></div>`);
-      $('#yes', m.el).onclick = () => { m.close(); location.hash = '#/'; };
+      $('#yes', m.el).onclick = () => { m.close(); G.quitOK = true; location.hash = '#/'; };
     };
     const updateStats = (animate) => {
       const el = $('[data-score]', shell); if (animate) { countTo(el, shownScore, sess.score); bump($('[data-star]', shell)); } else el.textContent = N(sess.score);
@@ -751,7 +751,7 @@
     cleanup = () => { alive = false; clearInterval(timerId); document.removeEventListener('keydown', onKey); offAudio && offAudio(); };
     $('[data-act="quit"]', shell).onclick = () => {
       const m = modal(`<h2>${ic('logout')} ${T('quit.jt')}</h2><p class="muted">${T('quit.js')}</p><div class="row end"><button class="btn ghost" data-close>${T('quit.keep')}</button><button class="btn danger" id="yes">${T('quit')}</button></div>`);
-      $('#yes', m.el).onclick = () => { m.close(); location.hash = '#/'; };
+      $('#yes', m.el).onclick = () => { m.close(); G.quitOK = true; location.hash = '#/'; };
     };
     const clock = $('[data-clock]', shell), clockT = $('span', clock), prog = $('[data-prog]', shell);
     timerId = setInterval(() => {
@@ -890,6 +890,13 @@
       if (app.firstElementChild && (app.firstElementChild.classList.contains('quiz') || app.firstElementChild.classList.contains('results'))) return;   // our own navigation
       location.hash = '#/'; return;
     }
+    const cur = app.firstElementChild;
+    if (cur && cur.classList.contains('quiz') && !G.quitOK && !document.querySelector('.modal-back')) {   // phone back gesture inside a running quiz: stay and ask first
+      history.go(1);
+      const q = cur.querySelector('[data-act="quit"]'); if (q) setTimeout(() => q.click(), 50);
+      return;
+    }
+    G.quitOK = false;
     (routes[hsh] || viewHome)();
   }
   /* Option layout: short options sit in a compact 2x2 grid, long ones take a full row (see .options.fit in style.css) */

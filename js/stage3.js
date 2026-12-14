@@ -25,7 +25,7 @@
     setView(shell, 'play'); if (kids) document.body.classList.add('kids');
     $('[data-act="quit"]', shell).onclick = () => {
       const m = modal(`<h2>${ic('logout')} ${T('quit.t')}</h2><p class="muted">${T('quit.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('quit.keep')}</button><button class="btn danger" id="yes">${T('quit')}</button></div>`);
-      $('#yes', m.el).onclick = () => { m.close(); location.hash = '#/'; };
+      $('#yes', m.el).onclick = () => { m.close(); G.quitOK = true; location.hash = '#/'; };
     };
     return { shell, stage: $('[data-stage]', shell), count: (t, pct) => { $('[data-count]', shell).textContent = t; $('[data-prog]', shell).style.width = `${pct}%`; } };
   }
