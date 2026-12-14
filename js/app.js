@@ -808,7 +808,7 @@
     return `<div class="rewards"><h3>${ic('gift')} ${T('rw.title')}</h3>
       <div class="rw-row"><span class="rw xp">${ic('sparkles')}<b>+${N(rw.xp)}</b> ${T('rw.xp')}</span>${rw.stars != null ? `<span class="rw coin">${ICON.star}<b>+${N(rw.stars)}</b> ${T('kids.stars')}</span>` : `<span class="rw coin">${ic('coin')}<b>+${N(rw.coins)}</b> ${T('rw.coins')}</span>`}${rw.dailyStreak ? `<span class="rw flame">${ICON.flame}<b>${N(rw.dailyStreak)}</b> ${T('daily.streak')}</span>` : ''}</div>
       ${rw.levelUp ? `<p class="levelup">${ic('award')} ${T('rw.level', { n: N(rw.levelUp.to) })} <b>${GTV.TITLES.chip(rw.levelUp.to)}</b></p>` : ''}
-      ${rw.capped ? `<p class="muted small">${ic('info')} ${T('rw.cap', { n: N(PR.CFG.coinDayCap) })}</p>` : rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
+      ${rw.mode === 'review' ? `<p class="muted small">${ic('info')} ${T('rw.reviewNote')}</p>` : ''}
       ${ach ? `<ul class="ach-new">${ach}</ul>` : ''}</div>`;
   }
   const ACH_COLORS = ['var(--green)', '#2a8fcb', '#d08a0c', '#e0574a', '#6f5fd6'];
