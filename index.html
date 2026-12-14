@@ -19,10 +19,12 @@
 <link rel="stylesheet" href="css/account.css">
 <link rel="stylesheet" href="css/polish.css">
 <link rel="stylesheet" href="css/cardart.css">
+<link rel="stylesheet" href="css/backbtn.css">
 </head>
 <body>
 <a class="skip" href="#app" data-i18n="skip">Skip to content</a>
 <header class="topbar">
+  <button class="back-btn" id="back-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="back-txt">Back</span></button>
   <a class="brand" href="#/" data-i18n-aria="home.aria" aria-label="Guess the Verse – home"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lg-moon" d="M32 5.5a8.5 8.5 0 1 0 5.4 15A6.6 6.6 0 1 1 32 5.5z"/><path class="lg-star" d="M41.5 8.2l1.1 2.5 2.7.3-2 1.8.6 2.7-2.4-1.4-2.4 1.4.6-2.7-2-1.8 2.7-.3z"/><path class="lg-book" d="M32 27.5c-5.3-3.2-12.4-3.6-19-1.5v19.5c6.6-2.1 13.7-1.7 19 1.6 5.3-3.3 12.4-3.7 19-1.6V26c-6.6-2.1-13.7-1.7-19 1.5z"/><path class="lg-line" d="M32 29v19.4M17 31.5c3.6-.7 7.5-.4 11 1M17 36.5c3.6-.7 7.5-.4 11 1M47 31.5c-3.6-.7-7.5-.4-11 1M47 36.5c-3.6-.7-7.5-.4-11 1"/><path class="lg-stand" d="M15 56l17-10 17 10M12 58.5h40" /></svg></span><span class="brand-text"><span data-i18n="brand.a">Guess the </span><b data-i18n="brand.b">Verse</b></span></a>
   <nav class="nav" id="nav" aria-label="Main"></nav>
   <div class="lang" id="lang" role="group" data-i18n-aria="lang.label" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="bn">বাংলা</button></div>
@@ -61,5 +63,6 @@
 <script src="js/stage3.js"></script>
 <script src="js/stories.js"></script>
 <script src="js/stage1.js"></script>
+<script src="js/backbtn.js"></script>
 </body>
 </html>
