@@ -66,9 +66,9 @@
     'badge.none': 'No badge', 'badge.learner': 'Eager Learner', 'badge.hunter': 'Verse Hunter', 'badge.keeper': 'Streak Keeper', 'badge.star': 'Rising Star',
     /* share */
     'share.btn': 'Share score', 'share.title': 'Share your score', 'share.save': 'Save image', 'share.copy': 'Copy text', 'share.copied': 'Copied!', 'share.fail': 'Could not open sharing. Try Save image or Copy text.',
-    'share.noimg': 'Could not make the image. You can still share the text.', 'share.alt': 'Score card: {score} points', 'share.card.score': 'points',
+    'share.noimg': 'Could not make the image. You can still share the text.', 'share.alt': 'Score card: {score} points', 'share.card.score': 'points', 'share.card.best': 'Best answer streak',
     'share.text': 'I scored {score} points ({c}/{t} correct) in {mode} on Guess the Verse!', 'share.text.daily': 'I finished today\'s Daily Challenge on Guess the Verse: {c}/{t} correct!',
-    'share.streak': '{n}-day streak!', 'share.cta': 'Can you beat me? Play Guess the Verse',
+    'share.streak': '🔥 {n}-day daily streak!', 'share.cta': 'Can you beat me? Play Guess the Verse',
   };
   const bn = {
     'nav.daily': 'প্রতিদিন', 'nav.complete': 'সম্পূর্ণ করুন', 'nav.shop': 'শপ', 'nav.profile': 'প্রোফাইল', 'nav.practice': 'অনুশীলন', 'prac.lead': 'আপনার দুর্বল সূরা ও সংরক্ষিত ভুলগুলো এক জায়গায়। এখনই অনুশীলন শুরু করুন।',
@@ -127,9 +127,9 @@
     'frame.none': 'ফ্রেম নেই', 'frame.leaf': 'সবুজ বৃত্ত', 'frame.gold': 'সোনালি বৃত্ত',
     'badge.none': 'ব্যাজ নেই', 'badge.learner': 'আগ্রহী শিক্ষার্থী', 'badge.hunter': 'আয়াত শিকারি', 'badge.keeper': 'ধারাবাহিকতার রক্ষক', 'badge.star': 'উদীয়মান তারা',
     'share.btn': 'স্কোর শেয়ার করুন', 'share.title': 'আপনার স্কোর শেয়ার করুন', 'share.save': 'ছবি সংরক্ষণ', 'share.copy': 'লেখা কপি', 'share.copied': 'কপি হয়েছে!', 'share.fail': 'শেয়ার খোলা যায়নি। ছবি সংরক্ষণ বা লেখা কপি করে দেখুন।',
-    'share.noimg': 'ছবি তৈরি করা যায়নি। তবুও লেখাটি শেয়ার করতে পারেন।', 'share.alt': 'স্কোর কার্ড: {score} পয়েন্ট', 'share.card.score': 'পয়েন্ট',
+    'share.noimg': 'ছবি তৈরি করা যায়নি। তবুও লেখাটি শেয়ার করতে পারেন।', 'share.alt': 'স্কোর কার্ড: {score} পয়েন্ট', 'share.card.score': 'পয়েন্ট', 'share.card.best': 'সেরা সঠিক ধারা',
     'share.text': 'আমি "আয়াত চেনো"-তে {mode} খেলে {score} পয়েন্ট পেয়েছি ({c}/{t} সঠিক)!', 'share.text.daily': 'আমি "আয়াত চেনো"-তে আজকের প্রতিদিনের চ্যালেঞ্জ শেষ করেছি: {c}/{t} সঠিক!',
-    'share.streak': '{n} দিনের ধারাবাহিকতা!', 'share.cta': 'আমাকে হারাতে পারবেন? খেলুন "আয়াত চেনো"',
+    'share.streak': '🔥 {n} দিনের প্রতিদিন-ধারাবাহিকতা!', 'share.cta': 'আমাকে হারাতে পারবেন? খেলুন "আয়াত চেনো"',
   };
   G.I18N.extend('en', en); G.I18N.extend('bn', bn);
 })((window.GTV = window.GTV || {}));
