@@ -35,7 +35,7 @@
     stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0, duels: 0, memOk: 0 },
     ach: {}, mistakes: [], learn: {}, mem: {}, stars: 0,
     inv: { fifty: 0, hint: 0, time: 0, skip: 0 }, owned: ['theme:mint', 'avatar:user', 'frame:none', 'badge:none'],
-    eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
+    eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, eqAt: 0, bought: 0,
   });
   let st;
   const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats); o.inv = Object.assign(fresh().inv, o.inv); o.eq = Object.assign(fresh().eq, o.eq);
@@ -197,7 +197,7 @@
     const out = []; unlock({ st, sess: null, played: 0 }, out); save();
     return { ok: true, ach: out };
   }
-  function equip(type, id) { if (type !== 'life' && owns(type, id)) { st.eq[type] = id; save(); applyTheme(); return true; } return false; }
+  function equip(type, id) { if (type !== 'life' && owns(type, id)) { st.eq[type] = id; st.eqAt = Date.now(); save(); applyTheme(); return true; } return false; }
   function useItem(id) { if (st.inv[id] > 0) { st.inv[id]--; save(); return true; } return false; }
   function applyTheme() {
     document.documentElement.dataset.theme = st.eq.theme;
@@ -247,7 +247,8 @@
     const dayL = L.memDay, dayR = R.memDay; const md = !dayL ? dayR : !dayR ? dayL : (dayL.date === dayR.date ? (dayL.xp >= dayR.xp ? dayL : dayR) : (dayL.date > dayR.date ? dayL : dayR)); if (md) o.memDay = md;
     Object.keys(o.inv).forEach((k) => { o.inv[k] = Math.min(CFG.invMax, mode === 'first' ? sm(L.inv[k], R.inv[k]) : mx(L.inv[k], R.inv[k])); });
     o.owned = Array.from(new Set([].concat(L.owned, R.owned)));
-    o.eq = Object.assign({}, hasRemote ? R.eq : L.eq);
+    /* the most recent equip wins (a sync must not undo what was just put on); a tie goes to the account copy */
+    const useLocal = !hasRemote || (+L.eqAt || 0) > (+R.eqAt || 0); o.eq = Object.assign({}, useLocal ? L.eq : R.eq); o.eqAt = mx(L.eqAt, R.eqAt);
     Object.keys(o.eq).forEach((k) => { if (k !== 'theme' && o.eq[k] !== fresh().eq[k] && !o.owned.includes(`${k}:${o.eq[k]}`)) o.eq[k] = fresh().eq[k]; });
     return o;
   }
