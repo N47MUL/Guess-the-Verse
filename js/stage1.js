@@ -152,7 +152,7 @@
 
   /* ================= PROFILE ================= */
   function viewProfile() {
-    const S = PR.st.stats, L = PR.levelInfo(), weak = PR.weakSurahs(5), ach = PR.ACH, got = ach.filter((a) => PR.st.ach[a.id]).length;
+    const S = PR.st.stats, L = PR.levelInfo(), ach = PR.ACH, got = ach.filter((a) => PR.st.ach[a.id]).length;
     const ds = PR.dailyStatus();
     const v = h(`<div class="profile">
       <div class="card prof-head">
@@ -172,7 +172,6 @@
         ${statTile('crown', N(Math.max(ds.best, 0)), T('daily.best'), 3)}${statTile('bolt', N(S.bestStreak), T('res.streak'), 4)}${statTile('sparkles', N(PR.st.xp), 'XP', 5)}</div></div>
       <div class="card"><h3>${ic('award')} ${T('prof.ach')} <small class="muted">${N(got)}/${N(ach.length)}</small></h3>
         <div class="ach-grid">${ach.map((a) => { const on = PR.st.ach[a.id]; return `<div class="ach ${on ? 'on' : 'off'}" style="--acc:${UI.achColor(a.id)}"><span class="fi">${ic(on ? a.icon : 'lock')}</span><div><b>${T('ach.' + a.id)}</b><span class="t">${T('ach.' + a.id + '.d')}</span>${on ? '' : `<em>+${N(a.coins)} ${ic('coin')}</em>`}</div></div>`; }).join('')}</div></div>
-      ${practiceCard(weak)}
       <div class="card s3-prog"><h3>${ic('layers')} ${T('prof.s3')}</h3><div class="stat-grid six">
         ${statTile('layers', N(Object.keys(PR.st.learn).length), T('prof.learned'), 0)}${statTile('brain', N(PR.memHeld()), T('prof.held'), 1)}${statTile('again', N(PR.memDue().length), T('prof.due'), 2)}${statTile('star', N(PR.st.stars), T('prof.stars'), 3)}${statTile('duel', N(S.duels), T('prof.duels'), 4)}</div>
         <div class="row"><a class="btn small primary" href="#/learn">${ic('layers')} ${T('prof.s3.go')}</a>${PR.memDue().length ? `<a class="btn small" href="#/memo">${ic('brain')} ${T('memo.review', { n: N(PR.memDue().length) })}</a>` : ''}</div></div>
@@ -184,7 +183,6 @@
     $('#ph-cam', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
     const rm = $('#ph-rm', v); if (rm) rm.onclick = () => { try { localStorage.removeItem('gtv.photo'); } catch (e) { /* ignore */ } renderChip(); viewProfile(); };
     const nm = $('#pname', v); nm.onchange = () => { PR.setName(nm.value); toast(T('prof.saved')); };
-    bindPractice(v);
     $('#reset', v).onclick = () => {
       const m = modal(`<h2>${ic('shield')} ${T('prof.reset.t')}</h2><p class="muted">${T('prof.reset.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('common.cancel')}</button><button class="btn danger" id="yes">${T('prof.reset')}</button></div>`);
       $('#yes', m.el).onclick = () => { if (G.ACCOUNT) G.ACCOUNT.markReset(); PR.reset(); m.close(); viewProfile(); };
@@ -245,42 +243,39 @@
     return parts.join('\n');
   }
   function norm(o) {
-    if (!o.sess) return o;
+    if (!o.sess) { const ds = PR.dailyStatus(); return Object.assign({}, o, { streak: ds.streak, best: ds.best }); }
     const s = o.sess, played = s.log.filter((l) => !l.skipped).length;
-    return { title: o.title, score: s.score, correct: s.correct, total: played, pct: o.pct, stars: o.stars, streak: s.mode === 'daily' ? PR.dailyStatus().streak : s.bestStreak, daily: s.mode === 'daily', best: s.bestStreak };
+    return { title: o.title, score: s.score, correct: s.correct, total: played, pct: o.pct, stars: o.stars, streak: PR.dailyStatus().streak, daily: s.mode === 'daily', best: s.mode === 'daily' ? PR.dailyStatus().best : s.bestStreak };
   }
   async function drawCard(d) {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const css = getComputedStyle(document.documentElement), col = (n, f) => css.getPropertyValue(n).trim() || f;
-    const c1 = col('--bg1', '#f0fbf4'), c2 = col('--bg3', '#c6eed6'), g1 = col('--green', '#3dbb76'), gd = col('--green-d', '#23924f'), gdd = col('--green-dd', '#14663a'), ink2 = col('--ink-2', '#4a6d5b'), line = col('--line', '#b6e3c7');
+    const g1 = col('--green', '#3dbb76'), gd = col('--green-d', '#23924f'), gdd = col('--green-dd', '#14663a'), ink2 = col('--ink-2', '#4a6d5b');
     const bn = I18N.lang === 'bn', head = bn ? '"Baloo Da 2", Nunito, sans-serif' : 'Nunito, "Baloo Da 2", sans-serif', ui = bn ? '"Hind Siliguri", Nunito, sans-serif' : 'Nunito, "Hind Siliguri", sans-serif';
-    const sample = [d.title, T('share.card.score'), T('res.correct'), T('res.acc'), T('res.streak'), T('lvl'), displayName(), T('share.cta'), T('brand.a'), '০১২৩৪৫৬৭৮৯'].join(' ');
+    const L = PR.levelInfo(), tier = GTV.TITLES.tierOf(L.level), ttl = GTV.TITLES.titleOf(L.level, I18N.lang);
+    const sample = [d.title, T('share.card.score'), T('res.correct'), T('res.acc'), T('share.card.best'), T('daily.streak'), T('lvl'), displayName(), ttl, T('share.cta'), T('brand.a'), '০১২৩৪৫৬৭৮৯'].join(' ');
     try { await Promise.all([document.fonts.load(`800 60px ${head}`, sample), document.fonts.load(`700 40px ${ui}`, sample), document.fonts.load(`400 40px ${ui}`, sample)]); } catch (e) { /* use fallback fonts */ }
-    const grd = x.createLinearGradient(0, 0, W * .4, H); grd.addColorStop(0, c1); grd.addColorStop(1, c2); x.fillStyle = grd; x.fillRect(0, 0, W, H);
-    // soft shapes
-    [[120, 160, 150, .10], [980, 260, 110, .10], [900, 1180, 190, .08], [140, 1120, 120, .08]].forEach(([cx, cy, r, a]) => { x.fillStyle = g1; x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); });
-    x.globalAlpha = 1;
     const rr = (px, py, w, hh, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + hh, r); x.arcTo(px + w, py + hh, px, py + hh, r); x.arcTo(px, py + hh, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
     const text = (t, px, py, font, color, align = 'center') => { x.font = font; x.fillStyle = color; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(t, px, py); };
-    const fit = (t, maxW, size, weight, family) => { let s = size; x.font = `${weight} ${s}px ${family}`; while (x.measureText(t).width > maxW && s > 24) { s -= 2; x.font = `${weight} ${s}px ${family}`; } return `${weight} ${s}px ${family}`; };
-    // brand
-    x.fillStyle = gd; x.beginPath(); for (let k = 0; k < 16; k++) { const r = k % 2 ? 22 : 40, an = -Math.PI / 2 + k * Math.PI / 8; x.lineTo(W / 2 - 250 + Math.cos(an) * r, 118 + Math.sin(an) * r); } x.closePath(); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2 - 250, 118, 9, 0, 7); x.fill();
-    text(T('brand.a') + T('brand.b'), W / 2 + 30, 118, fit(T('brand.a') + T('brand.b'), 560, 66, 800, head), gdd);
-    // card
-    x.save(); x.shadowColor = 'rgba(33,120,72,.22)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#fff'; rr(80, 210, W - 160, 860, 56); x.fill(); x.restore();
-    x.strokeStyle = line; x.lineWidth = 4; rr(80, 210, W - 160, 860, 56); x.stroke();
-    text(d.title, W / 2, 292, fit(d.title, 800, 50, 800, head), gd);
-    // stars
-    for (let i = 0; i < 3; i++) { x.save(); x.translate(W / 2 + (i - 1) * 150, 400); x.fillStyle = i < d.stars ? '#f6b93b' : '#e3efe8'; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 30 : 66, a = -Math.PI / 2 + k * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.restore(); }
-    text(N(d.score), W / 2, 570, `800 190px ${head}`, gdd); text(T('share.card.score'), W / 2, 668, `700 40px ${ui}`, ink2);
-    // stats
-    const stats = d.daily ? [[N(d.correct) + '/' + N(d.total), T('res.correct')], [N(d.pct) + '%', T('res.acc')], [N(d.streak || 0), T('daily.streak')]] : [[N(d.correct) + '/' + N(d.total), T('res.correct')], [N(d.pct) + '%', T('res.acc')], [N(d.best || 0), T('res.streak')]];
-    stats.forEach(([v, l], i) => { const px = 150 + i * 270; x.fillStyle = col('--mint', '#e6f8ed'); rr(px, 730, 240, 150, 30); x.fill(); text(v, px + 120, 790, `800 58px ${head}`, gdd); text(l, px + 120, 850, fit(l, 210, 28, 700, ui), ink2); });
-    // player
-    const L = PR.levelInfo(); text(displayName(), W / 2, 948, fit(displayName(), 760, 46, 800, head), gdd);
-    const sub = `${T('lvl')} ${N(L.level)} · ${GTV.TITLES.titleOf(L.level, I18N.lang)}` + ` · ${badgeName(L.level)}`; text(sub, W / 2, 1010, fit(sub, 760, 34, 700, ui), ink2);
-    text(T('share.cta'), W / 2, 1150, fit(T('share.cta'), 880, 44, 800, head), gdd);
-    text(siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 1218, fit(siteUrl().replace(/^https?:\/\//, ''), 880, 34, 700, ui), gd);
+    const fit = (t, maxW, size, weight, family) => { let s = size; x.font = `${weight} ${s}px ${family}`; while (x.measureText(t).width > maxW && s > 22) { s -= 2; x.font = `${weight} ${s}px ${family}`; } return `${weight} ${s}px ${family}`; };
+    const grd = x.createLinearGradient(0, 0, W * .4, H); grd.addColorStop(0, col('--bg1', '#f0fbf4')); grd.addColorStop(1, col('--bg3', '#c6eed6')); x.fillStyle = grd; x.fillRect(0, 0, W, H);
+    [[110, 150, 70, '#e0574a'], [980, 120, 46, '#6f5fd6'], [70, 700, 40, '#f2800f'], [1010, 640, 58, '#2a8fcb'], [150, 1250, 52, '#d9468f'], [940, 1260, 74, '#2fa36b'], [520, 1300, 30, '#f6b93b']].forEach(([cx, cy, r, k]) => { x.fillStyle = k; x.globalAlpha = .16; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); });
+    x.globalAlpha = 1;
+    text(T('brand.a') + T('brand.b'), W / 2, 96, fit(T('brand.a') + T('brand.b'), 760, 66, 800, head), gdd);
+    x.save(); x.shadowColor = 'rgba(33,60,72,.22)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#fff'; rr(70, 160, W - 140, 1010, 56); x.fill(); x.restore();
+    const hg = x.createLinearGradient(70, 160, W - 70, 160); hg.addColorStop(0, g1); hg.addColorStop(1, tier.color);
+    x.save(); rr(70, 160, W - 140, 1010, 56); x.clip(); x.fillStyle = hg; x.fillRect(70, 160, W - 140, 120); x.restore();
+    text(d.title, W / 2, 220, fit(d.title, 800, 52, 800, head), '#fff');
+    for (let i = 0; i < 3; i++) { x.save(); x.translate(W / 2 + (i - 1) * 150, 380); x.fillStyle = i < d.stars ? '#f6b93b' : '#e3e8ee'; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 30 : 66, a = -Math.PI / 2 + k * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill(); x.restore(); }
+    text(N(d.score), W / 2, 535, `800 180px ${head}`, gdd); text(T('share.card.score'), W / 2, 628, `700 40px ${ui}`, ink2);
+    const tiles = [[N(d.correct) + '/' + N(d.total), T('res.correct'), '#2a8fcb', '#e4f2fb'], [N(d.pct) + '%', T('res.acc'), '#f2800f', '#fdeee3'], [N(d.streak || 0), T('daily.streak'), '#e0574a', '#fdebe9'], [N(d.best || 0), T(d.daily ? 'daily.best' : 'share.card.best'), '#6f5fd6', '#eeecfb']];
+    tiles.forEach(([v, l, k, bg], i) => { const px = 110 + i * 215; x.fillStyle = bg; rr(px, 690, 195, 170, 30); x.fill(); x.fillStyle = k; rr(px, 690, 195, 12, 6); x.fill(); text(v, px + 97, 760, fit(v, 175, 56, 800, head), k); text(l, px + 97, 825, fit(l, 175, 26, 700, ui), ink2); });
+    text(displayName(), W / 2, 930, fit(displayName(), 800, 50, 800, head), gdd);
+    const lt = `${T('lvl')} ${N(L.level)} · ${ttl}`, f = fit(lt, 700, 38, 800, ui); x.font = f; const cw = Math.min(x.measureText(lt).width + 70, 800);
+    x.fillStyle = tier.color; rr(W / 2 - cw / 2, 975, cw, 76, 38); x.fill(); text(lt, W / 2, 1014, f, '#fff');
+    { const bt = badgeName(L.level); text(bt, W / 2, 1105, fit(bt, 760, 30, 700, ui), ink2); }
+    text(T('share.cta'), W / 2, 1245, fit(T('share.cta'), 920, 44, 800, head), gdd);
+    const u = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''); text(u, W / 2, 1305, fit(u, 920, 34, 700, ui), gd);
     return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));
   }
   const SHARE = {
