@@ -32,7 +32,7 @@
   const displayName = () => PR.st.name || T('prof.guest');
   function renderChip() {
     const c = $('#me-chip'); if (!c) return; const L = PR.levelInfo();
-    c.innerHTML = `${avatarHtml('mini')}<span class="mc-lv">${T('lvl.short')} <b>${N(L.level)}</b></span><span class="mc-coins">${ic('coin')}<b>${N(PR.st.coins)}</b></span>`;
+    c.innerHTML = `${avatarHtml('mini')}<span class="mc-lv">${T('lvl.short')} <b>${N(L.level)}</b> · ${GTV.TITLES.titleOf(L.level, I18N.lang)}</span><span class="mc-coins">${ic('coin')}<b>${N(PR.st.coins)}</b></span>`;
     c.setAttribute('aria-label', `${T('nav.profile')}: ${T('lvl')} ${N(L.level)}, ${N(PR.st.coins)} ${T('coins')}`);
   }
   PR.on(renderChip); I18N.on(renderChip);
@@ -146,7 +146,7 @@
         <div class="ph-main"><p class="eyebrow">${ic('user')} ${T('nav.profile')}</p>
           <label class="name-field"><span class="sr">${T('prof.name')}</span><input id="pname" maxlength="24" value="${esc(PR.st.name)}" placeholder="${esc(T('prof.guest'))}" autocomplete="off"></label>
           ${badgeHtml()}
-          <div class="lvl"><div class="lvl-top"><b>${T('lvl')} ${N(L.level)}</b><span>${N(L.into)} / ${N(L.need)} XP</span></div><div class="lvl-bar"><i style="width:${L.pct}%"></i></div></div>
+          <div class="lvl"><div class="lvl-top"><b>${T('lvl')} ${N(L.level)}</b>${GTV.TITLES.chip(L.level)}<span>${N(L.into)} / ${N(L.need)} XP</span></div><div class="lvl-bar"><i style="width:${L.pct}%"></i></div></div>
         </div>
         <div class="ph-side"><span class="pill coin">${ic('coin')} <b>${N(PR.st.coins)}</b></span><a class="btn small primary" href="#/shop">${ic('bag')} ${T('nav.shop')}</a></div>
       </div>
@@ -262,7 +262,7 @@
     stats.forEach(([v, l], i) => { const px = 150 + i * 270; x.fillStyle = col('--mint', '#e6f8ed'); rr(px, 730, 240, 150, 30); x.fill(); text(v, px + 120, 790, `800 58px ${head}`, gdd); text(l, px + 120, 850, fit(l, 210, 28, 700, ui), ink2); });
     // player
     const L = PR.levelInfo(); text(displayName(), W / 2, 948, fit(displayName(), 760, 46, 800, head), gdd);
-    const sub = `${T('lvl')} ${N(L.level)}` + (PR.st.eq.badge !== 'none' ? ` · ${T('badge.' + PR.st.eq.badge)}` : ''); text(sub, W / 2, 1010, fit(sub, 760, 34, 700, ui), ink2);
+    const sub = `${T('lvl')} ${N(L.level)} · ${GTV.TITLES.titleOf(L.level, I18N.lang)}` + (PR.st.eq.badge !== 'none' ? ` · ${T('badge.' + PR.st.eq.badge)}` : ''); text(sub, W / 2, 1010, fit(sub, 760, 34, 700, ui), ink2);
     text(T('share.cta'), W / 2, 1150, fit(T('share.cta'), 880, 44, 800, head), gdd);
     text(siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 1218, fit(siteUrl().replace(/^https?:\/\//, ''), 880, 34, 700, ui), gd);
     return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));

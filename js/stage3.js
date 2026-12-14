@@ -14,7 +14,7 @@
   function notify(res) {
     if (!res) return;
     (res.ach || []).forEach((id, i) => setTimeout(() => toast(`${T('ach.' + id)} · ${T('ach.' + id + '.d')}`), i * 600));
-    if (res.levelUp) { SFX.fanfare(); toast(T('rw.level', { n: res.levelUp })); }
+    if (res.levelUp) { SFX.fanfare(); toast(T('rw.level', { n: res.levelUp }) + ' ' + GTV.TITLES.titleOf(res.levelUp, I18N.lang)); }
   }
   /** the shared frame of the game screens: top bar with a quit button, a label and a counter */
   function gameShell(icon, labelText, kids) {
