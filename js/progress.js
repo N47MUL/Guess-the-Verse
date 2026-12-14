@@ -7,9 +7,9 @@
   /* ---------- tuning (kept in one place so the economy is easy to rebalance) ---------- */
   const CFG = {
     xpCorrect: 10, xpReview: 5, xpDaily: 12, xpSession: 20,          // XP per correct answer / for finishing a quiz of 5+ questions
-    coinPerCorrect: 1,                                                // normal quizzes: 1 coin per correct answer ...
-    coinSession: 5,                                                   // ... + 5 for a finished quiz of 5+ questions at 60%+
-    coinDayCap: 60,                                                   // ... but never more than 60 coins a day from normal quizzes
+    coinPerCorrect: 2, coinStreak: 3,                                                // normal quizzes: 2 coins per correct answer ...
+    coinSession: 10,                                                   // ... + 10 for a finished quiz of 5+ questions at 60%+, + coinStreak per 5-answer streak
+    coinDayCap: 100,                                                   // ... but never more than 100 coins a day from normal quizzes
     dailyPerCorrect: 3, dailyDone: 10, dailyStreakStep: 2, dailyStreakMax: 7,   // Daily Challenge (once a day): max 15 + 10 + 14
     mistakeMax: 200, invMax: 9,
     xpLearn: 2, xpMem: 5, xpMemDay: 100, memBoxDays: [0, 1, 3, 7, 14, 30],   // Stage 3: XP per newly learned verse / per recalled verse; spaced-repetition gaps (days) per box
@@ -22,7 +22,7 @@
     ],
     theme: [{ id: 'mint', price: 0 }, { id: 'ocean', price: 0 }, { id: 'sunset', price: 0 }, { id: 'lavender', price: 0 }, { id: 'gold', price: 0 }, { id: 'mono', price: 0 }],
     avatar: [{ id: 'user', icon: 'user', price: 0 }, { id: 'cap', icon: 'cap', price: 80 }, { id: 'book', icon: 'book', price: 80 }, { id: 'sprout', icon: 'sprout', price: 100 }, { id: 'sparkles', icon: 'sparkles', price: 150 }, { id: 'crown', icon: 'crown', price: 250 }],
-    frame: [{ id: 'none', price: 0 }, { id: 'leaf', price: 100 }, { id: 'gold', price: 150 }, { id: 'rainbow', price: 250 }],
+    frame: [{ id: 'none', price: 0 }, { id: 'leaf', price: 100 }, { id: 'gold', price: 150 }],
     badge: [{ id: 'none', icon: 'award', price: 0 }, { id: 'learner', icon: 'sprout', price: 200 }, { id: 'hunter', icon: 'target', price: 200 }, { id: 'keeper', icon: 'flame', price: 250 }, { id: 'star', icon: 'star', price: 300 }],
   };
   const THEME_COLOR = { mint: '#dcf5e6', ocean: '#dcedf8', sunset: '#fde6d6', lavender: '#ebe5fb', gold: '#fcf1c5', mono: '#f2f2f2' };
@@ -38,7 +38,11 @@
     eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, bought: 0,
   });
   let st;
-  const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats); o.inv = Object.assign(fresh().inv, o.inv); o.eq = Object.assign(fresh().eq, o.eq); return o; };
+  const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats); o.inv = Object.assign(fresh().inv, o.inv); o.eq = Object.assign(fresh().eq, o.eq);
+    /* the rainbow ring was retired: refund anyone who bought it and move them to a ring they own */
+    if (Array.isArray(o.owned) && o.owned.includes('frame:rainbow')) { o.owned = o.owned.filter((k) => k !== 'frame:rainbow'); o.coins = (o.coins || 0) + 250; }
+    if (o.eq.frame === 'rainbow' || !SHOP.frame.some((f) => f.id === o.eq.frame)) o.eq.frame = 'none';
+    return o; };
   function load() {
     try { st = norm(JSON.parse(localStorage.getItem(KEY))); }
     catch (e) { st = fresh(); }
@@ -128,7 +132,8 @@
     } else if (mode === 'kids') {
       rw.stars = right * CFG.kidsStar + (n >= 5 ? CFG.kidsStarDone : 0); st.stars += rw.stars;      // kids earn stars, not coins
     } else if (mode !== 'review') {
-      let c = mode === 'jackpot' ? Math.floor(right / 2) : right * CFG.coinPerCorrect;
+      let c = mode === 'jackpot' ? right : right * CFG.coinPerCorrect;
+      c += Math.floor((sess.bestStreak || 0) / 5) * CFG.coinStreak;
       if (n >= 5 && acc >= 0.6) c += CFG.coinSession;
       if (st.coinDay.date !== d) st.coinDay = { date: d, n: 0 };
       const room = Math.max(0, CFG.coinDayCap - st.coinDay.n);

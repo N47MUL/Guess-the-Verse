@@ -6,9 +6,10 @@
   const { T, N, $, $$, h, esc, ic, ICON, setView, modal, toast, startSession, chipGroup, bindChips, readChips, diffChips, countChips, reciterSelect, bindReciter, resultsView, setBest, best, nameOf } = UI;
 
   /* ---------- avatar, badge, chip ---------- */
+  const ART = window.ART;
   const avatarIcon = () => (PR.find('avatar', PR.st.eq.avatar) || PR.SHOP.avatar[0]).icon;
   const photo = () => { const p = UI.store.get('photo', null); return typeof p === 'string' && p.startsWith('data:image/jpeg;base64,') ? p : null; };
-  const avatarHtml = (cls = '') => { const p = photo(); return `<span class="avatar-ring frame-${PR.st.eq.frame} ${cls}"><span class="av${p ? ' photo' : ''}">${p ? `<img src="${p}" alt="" width="200" height="200">` : ic(avatarIcon())}</span></span>`; };
+  const avatarHtml = (cls = '') => { const p = photo(); return `<span class="avatar-ring frame-${PR.st.eq.frame} ${cls}"><span class="av${p ? ' photo' : ''}">${p ? `<img src="${p}" alt="" width="200" height="200">` : ART.avatar(PR.st.eq.avatar)}</span></span>`; };
   /* own profile photo: validated, centre-cropped to a 200x200 square (shown as a circle) and kept in localStorage only */
   const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], PHOTO_MAX = 8 * 1024 * 1024;
   function savePhoto(file, done) {
@@ -27,7 +28,7 @@
     img.onerror = () => { URL.revokeObjectURL(url); toast(T('prof.ph.type')); };
     img.src = url;
   }
-  const badgeHtml = () => { const b = PR.st.eq.badge; if (b === 'none') return ''; return `<span class="badge-pill">${ic(PR.find('badge', b).icon)} ${T('badge.' + b)}</span>`; };
+  const badgeHtml = () => { const b = PR.st.eq.badge; if (b === 'none') return ''; return `<span class="badge-pill">${ART.badge(b)} ${T('badge.' + b)}</span>`; };
   const displayName = () => PR.st.name || T('prof.guest');
   function renderChip() {
     const c = $('#me-chip'); if (!c) return; const L = PR.levelInfo();
@@ -173,9 +174,9 @@
     let art = '';
     if (type === 'life') art = ic(it.icon);
     else if (type === 'theme') art = `<span class="swatch theme-${it.id}"><i></i><i></i><i></i></span>`;
-    else if (type === 'avatar') art = `<span class="avatar-ring frame-${PR.st.eq.frame}"><span class="av">${ic(it.icon)}</span></span>`;
-    else if (type === 'frame') art = `<span class="avatar-ring frame-${it.id}"><span class="av">${ic(avatarIcon())}</span></span>`;
-    else art = `<span class="badge-pill big">${ic(it.icon)}</span>`;
+    else if (type === 'avatar') art = `<span class="avatar-ring frame-${PR.st.eq.frame}"><span class="av">${ART.avatar(it.id)}</span></span>`;
+    else if (type === 'frame') art = `<span class="avatar-ring frame-${it.id}"><span class="av">${ART.avatar(PR.st.eq.avatar)}</span></span>`;
+    else art = `<span class="badge-pill big">${ART.badge(it.id)}</span>`;
     const name = T(`${type === 'life' ? 'life' : type}.${it.id}`), desc = type === 'life' ? T(`life.${it.id}.d`) : '';
     let act;
     if (type === 'life') act = `<button class="btn small ${can && !full ? 'primary' : ''}" data-buy="${type}:${it.id}" ${can && !full ? '' : 'disabled'}>${full ? T('shop.full') : `${ic('coin')} ${N(it.price)}`}</button>`;
@@ -191,7 +192,7 @@
       <div class="card shop-head"><div><p class="eyebrow">${ic('bag')} ${T('shop.eyebrow')}</p><h1>${T('m.shop.title')}</h1><p class="lead">${T('shop.lead')}</p></div>
         <div class="wallet"><span class="pill coin big">${ic('coin')} <b>${N(PR.st.coins)}</b></span><small>${T('shop.earned', { n: N(PR.st.earned) })}</small></div></div>
       <div class="card earn"><h3>${ic('gift')} ${T('shop.how')}</h3><ul class="earn-list">
-        <li>${ic('check')} <span>${T('shop.how.1', { a: N(PR.CFG.coinPerCorrect), b: N(PR.CFG.coinSession), c: N(PR.CFG.coinDayCap) })}</span></li>
+        <li>${ic('check')} <span>${T('shop.how.1', { a: N(PR.CFG.coinPerCorrect), b: N(PR.CFG.coinSession), c: N(PR.CFG.coinDayCap), d: N(PR.CFG.coinStreak) })}</span></li>
         <li>${ic('calendar')} <span>${T('shop.how.2', { a: N(PR.CFG.dailyPerCorrect), b: N(PR.CFG.dailyDone), c: N(PR.CFG.dailyStreakStep) })}</span></li>
         <li>${ic('award')} <span>${T('shop.how.3')}</span></li></ul>
         <small class="muted">${T('shop.today', { n: N(Math.max(0, PR.st.coinDay.date === PR.today() ? PR.st.coinDay.n : 0)), c: N(PR.CFG.coinDayCap) })}</small></div>

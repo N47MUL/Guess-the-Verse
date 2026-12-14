@@ -24,9 +24,6 @@ html[data-theme]:not([data-theme="mint"]) .nav { background: color-mix(in srgb, 
 .frame-none { background: var(--line); }
 .frame-leaf { background: linear-gradient(135deg, #6fd69a, #23a35d); }
 .frame-gold { background: linear-gradient(135deg, #ffe08a, #d9a017 55%, #fff0b3); box-shadow: 0 0 0 2px rgba(217, 160, 23, .25); }
-.frame-rainbow { background: conic-gradient(#ff7b6b, #f6d57a, #6fd69a, #4fb3e8, #9b8cf0, #ff7b6b); animation: spin 8s linear infinite; }
-.frame-rainbow .av { animation: spin 8s linear infinite reverse; }
-.no-fx .frame-rainbow, .no-fx .frame-rainbow .av { animation: none; }
 .badge-pill { display: inline-flex; align-items: center; gap: .35rem; background: #fdf0d3; color: #8a5a00; border: 2px solid #f1d58a; border-radius: 999px; padding: .1rem .7rem; font-weight: 800; font-size: .85rem; } .badge-pill svg { width: 1.1em; height: 1.1em; }
 .badge-pill.big { padding: .5rem 1rem; font-size: 1.1rem; }
 

@@ -1,0 +1,88 @@
+/* Guess the Verse - polish: compact results, mobile quiz fill, colourful interactive icons */
+
+/* ---------- results: score, stars and stats fit one desktop screen ---------- */
+@media (min-width: 641px) {
+  .results.card { padding: 1rem 1.6rem 1.2rem; }
+  .results .eyebrow { margin: 0; }
+  .results h1 { font-size: clamp(1.5rem, 3.4vh + .6rem, 2.2rem); margin: .1rem 0; }
+  .results .lead { display: none; }
+  .results .stars { margin: .2rem 0 0; } .results .stars span { width: 40px; height: 40px; }
+  .results .bigscore { margin: 0 0 .4rem; } .results .bigscore span { font-size: clamp(2.6rem, 9vh, 4rem); }
+  .results .bigscore small { font-size: .75rem; } .results .bigscore em { margin-top: .2rem; }
+  .results .stat-grid { grid-template-columns: repeat(6, 1fr); gap: .5rem; margin: .4rem 0 .6rem; }
+  .results .stat-grid div { padding: .4rem .3rem; border-radius: 14px; } .results .stat-grid b { font-size: 1.35rem; line-height: 1.2; } .results .stat-grid span { font-size: .75rem; }
+  .results .rewards { margin: .6rem 0; padding: .6rem .9rem; border-radius: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; }
+  .results .rewards h3 { margin: 0; font-size: 1rem; } .results .rewards .rw-row { margin: 0; } .results .rewards > p, .results .rewards > ul { flex-basis: 100%; margin: .2rem 0 0; }
+  .results .row.center { margin-top: .5rem; gap: .6rem; } .results .row .btn.big { padding: .55rem 1.1rem; font-size: .95rem; }
+}
+@media (max-width: 640px) { .results .lead { display: none; } .results .stars { margin: .2rem 0; } .results .bigscore { margin: 0 0 .4rem; } .results .bigscore span { font-size: 3.2rem; } }
+
+/* ---------- mobile quiz: fill the screen, no dead space under the options ---------- */
+@media (max-width: 899px) {
+  .quiz { min-height: 0; }
+  .stage { overflow: hidden; }
+  .qwrap { gap: .6rem; }
+  .qcard { max-height: 50%; }
+  .options { flex: 1 1 0; min-height: 0; gap: .6rem; grid-auto-rows: minmax(64px, 1fr); }
+  .options.grid2 { grid-template-columns: 1fr 1fr; }
+  .opt { min-height: 64px; padding: .5rem .7rem; box-shadow: 0 4px 0 var(--line); justify-content: center; }
+  .opt:active { transform: scale(.97); }
+}
+
+/* ---------- colourful icons (colour is set per icon name, only where the icon sits on a light surface) ---------- */
+:root {
+  --c-check: #23a35d; --c-cross: #e0574a; --c-target: #e0574a; --c-flame: #ee7a2a; --c-clock: #2a8fcb; --c-list: #7c6ae0;
+  --c-coin: #e5a30b; --c-star: #f5b400; --c-sparkles: #e8a317; --c-gift: #e0574a; --c-award: #d08a0c; --c-trophy: #e5a30b;
+  --c-crown: #e5a30b; --c-bolt: #f5b400; --c-bulb: #f0a500; --c-brain: #d2457a; --c-book: #2a8fcb; --c-calendar: #e0574a;
+  --c-palette: #7c6ae0; --c-shield: #23a35d; --c-bag: #e0702a; --c-user: #2a8fcb; --c-sprout: #23a35d; --c-cap: #178f7e;
+  --c-globe: #2a8fcb; --c-headphones: #7c6ae0; --c-speaker: #2a8fcb; --c-layers: #178f7e; --c-puzzle: #d2457a; --c-again: #2a8fcb;
+  --c-share: #2a8fcb; --c-chart: #7c6ae0; --c-info: #2a8fcb; --c-smile: #f0a500; --c-duel: #7c6ae0; --c-juz: #178f7e; --c-half: #7c6ae0; --c-hash: #7c6ae0; --c-shuffle: #e0702a; --c-next: #23a35d;
+}
+.i-check { --ic: var(--c-check); } .i-cross { --ic: var(--c-cross); } .i-target { --ic: var(--c-target); } .i-flame { --ic: var(--c-flame); } .i-clock { --ic: var(--c-clock); } .i-list { --ic: var(--c-list); }
+.i-coin { --ic: var(--c-coin); } .i-star { --ic: var(--c-star); } .i-sparkles { --ic: var(--c-sparkles); } .i-gift { --ic: var(--c-gift); } .i-award { --ic: var(--c-award); } .i-trophy { --ic: var(--c-trophy); }
+.i-crown { --ic: var(--c-crown); } .i-bolt { --ic: var(--c-bolt); } .i-bulb { --ic: var(--c-bulb); } .i-brain { --ic: var(--c-brain); } .i-book { --ic: var(--c-book); } .i-calendar { --ic: var(--c-calendar); }
+.i-palette { --ic: var(--c-palette); } .i-shield { --ic: var(--c-shield); } .i-bag { --ic: var(--c-bag); } .i-user { --ic: var(--c-user); } .i-sprout { --ic: var(--c-sprout); } .i-cap { --ic: var(--c-cap); }
+.i-globe { --ic: var(--c-globe); } .i-headphones { --ic: var(--c-headphones); } .i-speaker { --ic: var(--c-speaker); } .i-layers { --ic: var(--c-layers); } .i-puzzle { --ic: var(--c-puzzle); } .i-again { --ic: var(--c-again); }
+.i-share { --ic: var(--c-share); } .i-chart { --ic: var(--c-chart); } .i-info { --ic: var(--c-info); } .i-smile { --ic: var(--c-smile); } .i-duel { --ic: var(--c-duel); } .i-juz { --ic: var(--c-juz); } .i-half { --ic: var(--c-half); } .i-hash { --ic: var(--c-hash); } .i-shuffle { --ic: var(--c-shuffle); } .i-next { --ic: var(--c-next); }
+.stat-grid .i, .rewards .i, .eyebrow .i, .shop-sec h3 .i, .earn h3 .i, .earn-list .i, .card > h3 .i, .qmeta .i, .ach-grid .i, .stat .i, .pill .i, .review summary .i, .res-lines .i, .daily-plan .i, .mc-foot .i, .dstreak .i {
+  color: var(--ic, currentColor); transition: transform .2s cubic-bezier(.3, 1.8, .5, 1);
+}
+.stat .i-star, .pill .i-coin, .rw .i-coin { fill: color-mix(in srgb, var(--ic) 25%, transparent); }
+.stat-grid .i-star, .rewards .i-star { fill: color-mix(in srgb, var(--ic) 30%, transparent); }
+.btn:not(.primary):not(.danger) .i { color: var(--ic, currentColor); }
+
+/* ---------- interactivity: hover / tap animations ---------- */
+.stat-grid div:hover .i, .rw:hover .i, .earn-list li:hover .i, .shop-sec h3:hover .i, .eyebrow:hover .i, .btn:hover .i, .daily-plan li:hover .i, .ach:hover .i { animation: wiggle .5s; }
+.stat-grid div, .rw, .shop-item, .ach, .mode-card, .badge-pill, .avatar-ring, .stars span { transition: transform .2s cubic-bezier(.3, 1.8, .5, 1), box-shadow .2s; }
+.stat-grid div:hover, .rw:hover { transform: translateY(-3px) scale(1.04); }
+.stat-grid div:active, .rw:active, .shop-item:active, .badge-pill:active, .avatar-ring:active { transform: scale(.94); }
+.shop-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-s); }
+.shop-item:hover .art, .shop-item:hover .avatar-ring { animation: bob 1s ease-in-out infinite; }
+.mode-card:hover .mc-art > svg { animation: bob .9s ease-in-out infinite; }
+.mode-card:active .mc-art > svg { animation: wiggle .4s; }
+.stars span.on:hover { animation: wiggle .5s; }
+.avatar-ring:hover, .badge-pill:hover { transform: scale(1.08) rotate(-3deg); }
+.me-chip:hover .avatar-ring { animation: wiggle .5s; }
+.i-coin:hover { animation: spin .8s; }
+
+/* ---------- colourful shop art ---------- */
+.art { width: 100%; height: 100%; display: block; overflow: visible; }
+.avatar-ring .av .art { width: 78%; height: 78%; }
+.avatar-ring.mini .av .art { width: 84%; height: 84%; }
+.badge-pill .art { width: 1.5em; height: 1.5em; flex: none; } .badge-pill.big .art { width: 2.4rem; height: 2.4rem; }
+.shop-item .si-art .avatar-ring { --sz: 76px; }
+.no-fx .shop-item:hover .art, .no-fx .shop-item:hover .avatar-ring, .no-fx .mode-card:hover .mc-art > svg { animation: none; }
+@media (max-width: 899px) { .options { align-content: stretch; grid-template-rows: none; grid-auto-rows: 1fr; } .optw, .optw > .opt { height: 100%; } .options.grid2 { grid-template-rows: repeat(2, minmax(64px, 1fr)); } .options.stack { grid-auto-rows: minmax(60px, 1fr); max-height: 100%; } }
+
+/* ---------- reacting kid avatars ---------- */
+.kid-wrap { display: inline-block; width: 52px; height: 52px; flex: none; }
+.kid-wrap.lg { width: 64px; height: 64px; }
+.kid-wrap .art { width: 100%; height: 100%; }
+.qcard { position: relative; }
+.qcard .kid-wrap { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; z-index: 2; animation: bob 3s ease-in-out infinite; }
+.qcard .prompt { padding-left: 52px; }
+.kid-wrap.cheer { animation: bump .6s 2, bob 1.2s .8s ease-in-out infinite; }
+.kid-wrap.cheer-sad { animation: shake .5s; }
+.kid-wrap:hover { animation: wiggle .5s; } .kid-wrap:active { transform: scale(.9); }
+.res-kids { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+@media (max-width: 380px) { .res-kids .kid-wrap.lg { width: 48px; height: 48px; } }
