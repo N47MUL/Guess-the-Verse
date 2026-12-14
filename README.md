@@ -2,7 +2,7 @@
 
 An interactive Quran quiz in plain HTML, CSS and JavaScript (no build step, no dependencies).
 
-**Modes:** Guess the Surah (general quiz) · **Choose the Next Verse** (four real verses, each with its own recitation) · Match Mode (4 rounds, rising difficulty, points multipliers, 50:50) · Jackpot (2 or 3 minute timed run) · Surah Practice (any of the 114 Surahs, Easy/Medium/Hard: meanings, verse numbers, complete the verse, next verse, missing word).
+**Modes:** Guess the Surah (general quiz) · **Choose the Next Verse** (four real verses, each with its own recitation) · Match Mode (4 rounds, rising difficulty, points multipliers, 50:50) · Jackpot (2 or 3 minute timed run) · Surah Practice (any of the 114 Surahs, Easy/Medium/Hard: meanings, verse numbers, complete the verse, next verse, missing word). · **Quran Stories** (whose story is this, which Surah tells it, what a Surah teaches; content in `js/stories.js`, easy to extend).
 
 **Languages:** the whole interface and the verse meanings can be switched between Bangla and English with the toggle in the header (remembered across visits). Light green theme, animated feedback (timers, streak banners, confetti) and an About page with the feature list and developer info.
 
