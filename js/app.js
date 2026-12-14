@@ -149,14 +149,14 @@
 
   /* ---------- static chrome (header/footer) translations ---------- */
   /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
-  const NAV_META = { home: ['home', 'var(--green)'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], profile: ['user', 'var(--green)'], shop: ['bag', '#d08a0c'], about: ['info', '#6f5fd6'], play: ['play', 'var(--green)'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
+  const NAV_META = { home: ['home', '#2fa36b'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], review: ['again', '#2a8fcb'], practice: ['star', '#f2800f'], profile: ['user', 'var(--green)'], shop: ['bag', '#d9468f'], about: ['info', '#6f5fd6'], play: ['play', '#2a8fcb'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
   const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
   const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'];
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
   function buildNav() {
     const nav = $('#nav'); if (!nav) return;
     const active = document.body.dataset.view || '';
-    nav.innerHTML = `${navLink('home')}${navLink('daily')}
+    nav.innerHTML = `${navLink('home')}${navLink('daily')}${navLink('practice')}
       <div class="nav-group"><button type="button" class="nav-btn" id="nav-play" aria-expanded="false" aria-haspopup="true" style="--nc:${NAV_META.play[1]}">${ic('play')}<span>${esc(T('nav.play'))}</span>${ic('arrow', 'caret')}</button>
         <div class="nav-panel" id="nav-panel">${NAV_PLAY.map(navLink).join('')}</div></div>
       ${navLink('shop')}${navLink('about')}`;
