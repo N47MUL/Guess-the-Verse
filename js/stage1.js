@@ -28,7 +28,9 @@
     img.onerror = () => { URL.revokeObjectURL(url); toast(T('prof.ph.type')); };
     img.src = url;
   }
-  const badgeHtml = () => { const b = PR.st.eq.badge; if (b === 'none') return ''; return `<span class="badge-pill">${ART.badge(b)} ${T('badge.' + b)}</span>`; };
+  /* badges are free and follow the level tier (see PR.badgeFor and js/titles.js) */
+  const badgeName = (level) => GTV.TITLES.tierOf(level).t[I18N.lang === 'bn' ? 1 : 0];
+  const badgeHtml = () => { const L = PR.levelInfo().level; return `<span class="badge-pill" style="--tc:${GTV.TITLES.tierOf(L).color}">${ART.badge(PR.badgeFor(L))} ${badgeName(L)}</span>`; };
   const displayName = () => PR.st.name || T('prof.guest');
   function renderChip() {
     const c = $('#me-chip'); if (!c) return; const L = PR.levelInfo();
@@ -195,10 +197,8 @@
     const have = type === 'life' ? PR.st.inv[it.id] : 0, full = type === 'life' && have >= PR.CFG.invMax;
     let art = '';
     if (type === 'life') art = ic(it.icon);
-    else if (type === 'theme') art = `<span class="swatch theme-${it.id}"><i></i><i></i><i></i></span>`;
     else if (type === 'avatar') art = `<span class="avatar-ring frame-${PR.st.eq.frame}"><span class="av">${ART.avatar(it.id)}</span></span>`;
-    else if (type === 'frame') art = `<span class="avatar-ring frame-${it.id}"><span class="av">${ART.avatar(PR.st.eq.avatar)}</span></span>`;
-    else art = `<span class="badge-pill big">${ART.badge(it.id)}</span>`;
+    else art = `<span class="avatar-ring frame-${it.id}"><span class="av">${ART.avatar(PR.st.eq.avatar)}</span></span>`;
     const name = T(`${type === 'life' ? 'life' : type}.${it.id}`), desc = type === 'life' ? T(`life.${it.id}.d`) : '';
     let act;
     if (type === 'life') act = `<button class="btn small ${can && !full ? 'primary' : ''}" data-buy="${type}:${it.id}" ${can && !full ? '' : 'disabled'}>${full ? T('shop.full') : `${ic('coin')} ${N(it.price)}`}</button>`;
@@ -207,6 +207,9 @@
     else act = `<button class="btn small ${can ? 'primary' : ''}" data-buy="${type}:${it.id}" ${can ? '' : 'disabled'}>${ic('coin')} ${N(it.price)}</button>`;
     return `<div class="shop-item ${eq ? 'is-eq' : ''}${owned ? ' is-owned' : ''}"><div class="si-art">${art}</div><div class="si-info"><b>${name}</b>${desc ? `<span class="t">${desc}</span>` : ''}${type === 'life' ? `<small class="own">${T('shop.have', { n: N(have) })}</small>` : ''}</div>${act}</div>`;
   }
+  const lifeHelp = () => `<div class="card life-help"><h3>${ic('bulb')} ${T('lh.title')}</h3><ul class="earn-list">
+    <li>${ic('gift')} <span>${T('lh.free', { n: N(PR.FREE_LIFE) })}</span></li><li>${ic('half')} <span>${T('lh.use')}</span></li>
+    <li>${ic('coin')} <span>${T('lh.buy', { n: N(PR.CFG.invMax) })}</span></li><li>${ic('check')} <span>${T('lh.earn')}</span></li></ul></div>`;
   function viewShop(keepScroll) {
     const y = keepScroll ? window.scrollY : 0;
     const sec = (type, icon) => `<section class="card shop-sec"><h3>${ic(icon)} ${T('shop.' + type)}</h3>${type === 'life' ? `<p class="muted small">${T('shop.life.s', { n: N(PR.CFG.invMax) })}</p>` : ''}<div class="shop-grid">${PR.SHOP[type].map((it) => itemCard(type, it)).join('')}</div></section>`;
@@ -217,7 +220,7 @@
         <li>${ic('check')} <span>${T('shop.how.1', { a: N(PR.CFG.coinPerCorrect), b: N(PR.CFG.coinSession), c: N(PR.CFG.coinStreak) })}</span></li>
         <li>${ic('calendar')} <span>${T('shop.how.2', { a: N(PR.CFG.dailyPerCorrect), b: N(PR.CFG.dailyDone), c: N(PR.CFG.dailyStreakStep) })}</span></li>
         <li>${ic('award')} <span>${T('shop.how.3')}</span></li></ul></div>
-      ${sec('life', 'half')}${sec('theme', 'palette')}${sec('avatar', 'user')}${sec('frame', 'shield')}${sec('badge', 'award')}
+      ${lifeHelp()}${sec('life', 'half')}${sec('avatar', 'user')}${sec('frame', 'shield')}
       <div class="row center">${back()}<a class="btn" href="#/profile">${ic('chart')} ${T('nav.profile')}</a></div></div>`);
     setView(v, 'shop'); if (keepScroll) window.scrollTo(0, y);
     v.addEventListener('click', (e) => {
@@ -275,7 +278,7 @@
     stats.forEach(([v, l], i) => { const px = 150 + i * 270; x.fillStyle = col('--mint', '#e6f8ed'); rr(px, 730, 240, 150, 30); x.fill(); text(v, px + 120, 790, `800 58px ${head}`, gdd); text(l, px + 120, 850, fit(l, 210, 28, 700, ui), ink2); });
     // player
     const L = PR.levelInfo(); text(displayName(), W / 2, 948, fit(displayName(), 760, 46, 800, head), gdd);
-    const sub = `${T('lvl')} ${N(L.level)} · ${GTV.TITLES.titleOf(L.level, I18N.lang)}` + (PR.st.eq.badge !== 'none' ? ` · ${T('badge.' + PR.st.eq.badge)}` : ''); text(sub, W / 2, 1010, fit(sub, 760, 34, 700, ui), ink2);
+    const sub = `${T('lvl')} ${N(L.level)} · ${GTV.TITLES.titleOf(L.level, I18N.lang)}` + ` · ${badgeName(L.level)}`; text(sub, W / 2, 1010, fit(sub, 760, 34, 700, ui), ink2);
     text(T('share.cta'), W / 2, 1150, fit(T('share.cta'), 880, 44, 800, head), gdd);
     text(siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 1218, fit(siteUrl().replace(/^https?:\/\//, ''), 880, 34, 700, ui), gd);
     return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));

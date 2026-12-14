@@ -514,11 +514,10 @@
     return () => { off(); AUDIO.el.removeEventListener('timeupdate', onTime); };
   }
   /* lifelines bought in the Points Shop: shown only for the ones the player owns */
-  const INV_ORDER = ['fifty', 'hint', 'time', 'skip'];
+  const INV_ORDER = ['fifty', 'hint', 'time', 'skip', 'time30', 'double', 'shield'];
   function invBarHtml() {
-    const items = INV_ORDER.filter((id) => PR.st.inv[id] > 0);
-    if (!items.length) return '';
-    return `<div class="inv-bar" data-inv aria-label="${esc(T('inv.title'))}">${items.map((id) => { const it = PR.find('life', id); return `<button type="button" class="btn small ghost inv" data-use="${id}" title="${esc(T('life.' + id + '.d'))}">${ic(it.icon)} <span>${T('life.' + id)}</span><small>×${N(PR.st.inv[id])}</small></button>`; }).join('')}</div>`;
+    return `<b class="lp-title">${ic('half')} ${T('lp.title')}</b>${INV_ORDER.map((id) => { const it = PR.find('life', id), n = PR.st.inv[id], buy = n <= 0;
+      return `<button type="button" class="btn small ghost inv lp-${id}${buy ? ' is-buy' : ''}" ${buy ? `data-buy="${id}"` : `data-use="${id}"`} ${buy && PR.st.coins < it.price ? 'disabled' : ''} title="${esc(buy ? T('lp.buy', { n: N(it.price) }) : T('life.' + id + '.d'))}">${ic(it.icon)} <span>${T('life.' + id)}</span>${buy ? `<small class="lp-price">${ic('coin')}${N(it.price)}</small>` : `<small>×${N(n)}</small>`}</button>`; }).join('')}`;
   }
   const audioBarHtml = () => `<div class="audiobar" data-audio><button class="play" data-play aria-label="${esc(T('play.aria'))}">${ICON.play}</button>
     <div class="ab-mid"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="ab-prog"><i data-aprog></i></div></div>
@@ -540,6 +539,7 @@
         <div class="qstats"><span class="stat star" data-star>${ICON.star}<b data-score>${N(0)}</b></span><span class="stat streak" data-streak hidden>${ICON.flame}<b>0</b></span></div>
       </div>
       <div class="progress" aria-hidden="true"><i data-prog></i></div>
+      <div class="life-panel" data-inv role="group" aria-label="${esc(T('lp.title'))}"></div>
       <div class="stage" data-stage></div>
     </section>`);
     setView(shell, 'play'); if (sess.kids) document.body.classList.add('kids');
@@ -577,11 +577,23 @@
       $('[data-count]', shell).textContent = roundName(r);
     }
 
+    /* the Lifelines panel: shows every lifeline with the player's count; at 0 the same button buys one with coins */
+    function renderPanel() { $('[data-inv]', shell).innerHTML = invBarHtml(); }
+    $('[data-inv]', shell).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-use],[data-buy]'); if (!b || b.disabled || !current || current.answered) return;
+      if (b.dataset.buy) {
+        const r = PR.buy('life', b.dataset.buy);
+        if (!r.ok) { toast(T('shop.err.' + r.reason)); return; }
+        SFX.correct(); toast(T('shop.bought', { name: T('life.' + b.dataset.buy) })); renderPanel();
+      } else if (current.useLife) current.useLife(b.dataset.use);
+    });
+
     function showQuestion() {
       if (!alive) return;
       const r = sess.rounds[sess.ri], q = r.questions[sess.qi];
       if (r.lifeLeft == null) r.lifeLeft = r.lifelines;
       current = { q, answered: false };
+      renderPanel();
       const K = KINDS[q.kind], full = q.verse;
       const arHtml = q.show.ar === true ? arWords(full.ar) : q.show.ar === 'partial' ? arWords(q.partial) : '';
       const bnHtml = q.show.bn === true ? mean(full) : '';
@@ -594,7 +606,6 @@
             <div class="bangla${mcls()}" lang="${I18N.lang}" data-bn>${bnHtml}</div>
           </div>
           <div class="cfoot">${audioBarHtml()}${r.lifelines ? `<button class="btn small ghost lifeline" data-5050 ${r.lifeLeft > 0 ? '' : 'disabled'}>${ICON.half} ${T('life')} <small>${T('life.left', { n: r.lifeLeft })}</small></button>` : ''}</div>
-          ${invBarHtml()}
           <div class="timer" data-timer><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" cx="32" cy="32" r="27" data-ring/></svg><b data-secs>${N(Math.ceil(q.time))}</b></div>
         </div>
         ${K && K.options ? K.options(q) : `<div class="options ${q.options[0].title ? 'grid2' : 'stack'}" data-options>${q.options.map((o, i) => optionHtml(o, i, q)).join('')}</div>`}
@@ -627,8 +638,7 @@
       $('[data-options]', node).addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b && !b.disabled && !current.answered) answer(+b.dataset.i); });
       const useInv = (id) => {
         if (current.answered || !PR.useItem(id)) return false;
-        SFX.click(); const b = $(`[data-use="${id}"]`, node); const left = PR.st.inv[id];
-        if (b) { $('small', b).textContent = `×${N(left)}`; if (!left) b.disabled = true; }
+        SFX.click(); renderPanel();
         return true;
       };
       const cut = (n, mult) => {
@@ -636,15 +646,18 @@
         E.shuffle(open).slice(0, n).forEach((i) => { const b = $$('.opt', node)[i]; b.disabled = true; b.closest('.optw').classList.add('gone'); });
         current.helped = Math.min(current.helped || 1, mult);
       };
-      $$('[data-use]', node).forEach((b) => {
-        b.onclick = () => {
-          const id = b.dataset.use; if (!useInv(id)) return;
+      current.useLife = (id) => {
+        {
+          if (!useInv(id)) return;
           if (K && K.help && (id === 'fifty' || id === 'hint')) { K.help(node, q, id === 'fifty' ? 2 : 1); current.helped = Math.min(current.helped || 1, id === 'fifty' ? 0.5 : 0.75); }
           else if (id === 'fifty') cut(2, 0.5); else if (id === 'hint') cut(1, 0.75);
           else if (id === 'time') { current.bonus += 10; timerEl.classList.add('boosted'); setTimeout(() => timerEl.classList.remove('boosted'), 900); }
+          else if (id === 'time30') { current.bonus += 30; timerEl.classList.add('boosted'); setTimeout(() => timerEl.classList.remove('boosted'), 900); }
+          else if (id === 'double') { current.double = true; $('.qcard', node).classList.add('is-double'); }
+          else if (id === 'shield') { current.shield = true; $('.qcard', node).classList.add('is-shield'); }
           else if (id === 'skip') answer(-2);
-        };
-      });
+        }
+      };
       const lb = $('[data-5050]', node);
       if (lb) lb.onclick = () => {
         if (r.lifeLeft <= 0 || current.answered) return;
@@ -670,9 +683,9 @@
       const r = sess.rounds[sess.ri], q = current.q, node = $('.qwrap', stage);
       const skipped = idx === -2, timedOut = idx === -1, ok = idx === q.answer, left = current.timeLeft();
       let pts = 0;
-      if (ok) { sess.streak++; sess.bestStreak = Math.max(sess.bestStreak, sess.streak); pts = E.score(q, left, sess.streak, r.mult, current.helped); sess.score += pts; sess.correct++; SFX.correct(); }
+      if (ok) { sess.streak++; sess.bestStreak = Math.max(sess.bestStreak, sess.streak); pts = E.score(q, left, sess.streak, r.mult, current.helped) * (current.double ? 2 : 1); sess.score += pts; sess.correct++; SFX.correct(); }
       else if (skipped) { sess.skipped = (sess.skipped || 0) + 1; SFX.click(); }
-      else { sess.streak = 0; sess.wrong++; SFX.wrong(); }
+      else { if (!current.shield) sess.streak = 0; sess.wrong++; SFX.wrong(); }
       r.pts = (r.pts || 0) + pts; r.right = (r.right || 0) + (ok ? 1 : 0);
       sess.log.push({ q, chosen: idx, ok, pts, timedOut, skipped, sec: Math.max(0, q.time + current.bonus - left), round: sess.ri });
       $$('.opt', node).forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); else if (i === idx) b.classList.add('wrong'); else b.classList.add('dim'); });
@@ -680,7 +693,7 @@
       const goodBtn = $$('.opt', node)[q.answer]; if (goodBtn && !reduced()) setTimeout(() => goodBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
       if (!skipped) $('.qcard', node).classList.add(ok ? 'is-ok' : 'is-bad');
       $('[data-timer]', node).dataset.state = ok ? 'ok' : 'low';
-      $$('.inv,[data-5050]', node).forEach((b) => { b.disabled = true; });
+      $$('.inv,[data-5050]', shell).forEach((b) => { b.disabled = true; });
       reveal(node, q);
       updateStats(true);
       if (ok) { const el = $$('.opt', node)[idx]; burstAt(el); scorePop(el, `+${N(pts)}`); streakBanner(sess.streak); }
