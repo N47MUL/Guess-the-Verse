@@ -694,7 +694,12 @@
       fb.innerHTML = `<div class="fb-head"><span class="fb-ico">${ok ? ICON.check : skipped ? ic('skip') : ICON.cross}</span><div><b>${ok ? T('fb.ok') : skipped ? T('fb.skip') : timedOut ? T('fb.time') : T('fb.bad')}</b>${ok ? `<span class="pts">${T('fb.pts', { n: pts })}${q.time && left / q.time > 0.6 ? ' · ' + T('fb.quick') : ''}</span>` : ''}</div></div>
         <p class="fb-ans">${explain}</p>
         <button class="btn primary big" data-next>${isLast ? T('results') : T('next')} ${ICON.arrow}</button>`;
-      { const k = $('[data-kid]', node); if (k && !skipped) { k.innerHTML = window.ART.kid(k.dataset.who, ok ? 'happy' : 'sad'); k.classList.add(ok ? 'cheer' : 'cheer-sad'); } }
+      { const k = $('[data-kid]', node); if (k && !skipped) {
+        k.innerHTML = window.ART.kid(k.dataset.who, ok ? 'happy' : 'sad'); k.classList.add(ok ? 'cheer' : 'cheer-sad');
+        /* the kid pops up like a flashcard above the feedback bar, then tucks away */
+        const fc = h(`<div class="flashcard ${ok ? 'ok' : 'bad'}" aria-hidden="true">${window.ART.kid(k.dataset.who, ok ? 'happy' : 'sad')}</div>`);
+        fb.appendChild(fc); setTimeout(() => fc.classList.add('out'), 2200);
+      } }
       $('[data-next]', node).onclick = next;
       setTimeout(() => { const nb = $('[data-next]', node); if (nb && alive) nb.focus({ preventScroll: true }); }, 50);
       fb.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
@@ -823,8 +828,9 @@
     lastResults = () => resultsView({ title, sess, extra, again, accKey });
     const total = sess.log.filter((l) => !l.skipped).length, pct = total ? Math.round((sess.correct / total) * 100) : 0, vn = verdictN(pct), st = starsFor(pct);
     const avg = total ? (sess.log.filter((l) => !l.skipped).reduce((t, l) => t + (l.sec || 0), 0) / total).toFixed(1) : '0';
-    const stat = (i, n, icon, val, lab) => `<div style="--i:${i}"><b>${val}</b><span>${ic(icon)} ${lab}</span></div>`;
-    const v = h(`<div class="results card anim-pop">
+    const STAT_COL = ['#22a861', '#e0504a', '#2a8fcb', '#ee7a2a', '#8a63d2', '#d9468f'];
+    const stat = (i, n, icon, val, lab) => `<div style="--i:${i};--sc:${STAT_COL[i % 6]}"><b>${val}</b><span>${ic(icon)} ${lab}</span></div>`;
+    const v = h(`<div class="results card anim-pop ${pct >= 50 ? 'res-win' : 'res-try'}">
       <p class="eyebrow">${ic('award')} ${esc(typeof title === 'function' ? title() : title)}</p><h1>${T('v.' + vn)}</h1><p class="lead">${T(`v.${vn}s`)}</p>
       <div class="res-kids"><span class="kid-wrap lg cheer">${window.ART.kid('boy', pct >= 50 ? 'happy' : 'sad')}</span><div class="stars">${[0, 1, 2].map((i) => `<span class="${i < st ? 'on' : ''}" style="--d:${i * 0.25}s">${ICON.star}</span>`).join('')}</div><span class="kid-wrap lg cheer">${window.ART.kid('girl', pct >= 50 ? 'happy' : 'sad')}</span></div>
       <div class="bigscore"><span data-bigscore>${N(sess.score)}</span><small>${T('res.points')}</small>${extra && extra.newBest ? `<em class="newbest">${T('res.newbest')}</em>` : best[accKey] ? `<em>${T('res.best', { n: N(best[accKey]) })}</em>` : ''}</div>

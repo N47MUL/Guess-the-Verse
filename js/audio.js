@@ -59,10 +59,36 @@
       o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
     } catch (e) { /* audio blocked */ }
   }
+  /* a note that slides from one pitch to another, softened by a low-pass filter (used for the sad "wah-wah") */
+  function glide(f0, f1, t0, dur, vol = 0.1) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      const t = ctx.currentTime + t0;
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(350, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(lp); lp.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* audio blocked */ }
+  }
+  /* a short burst of noise, like a clap */
+  function clap(t0, vol = 0.1) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const len = Math.floor(ctx.sampleRate * 0.09), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 1500; g.gain.value = vol;
+      src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(ctx.currentTime + t0);
+    } catch (e) { /* audio blocked */ }
+  }
   const SFX = {
     enabled: true,
-    correct() { if (!this.enabled) return; tone(660, 0, 0.14, 'triangle'); tone(880, 0.1, 0.2, 'triangle'); tone(1320, 0.2, 0.28, 'triangle', 0.09); },
-    wrong() { if (!this.enabled) return; tone(220, 0, 0.22, 'sawtooth', 0.07); tone(165, 0.16, 0.3, 'sawtooth', 0.07); },
+    /* happy cheer: a bouncy rising run, a sparkle on top and a little applause */
+    correct() { if (!this.enabled) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.07, 0.18, 'triangle', 0.11)); tone(1568, 0.3, 0.35, 'sine', 0.08); tone(2093, 0.38, 0.3, 'sine', 0.05); clap(0.3, 0.07); clap(0.4, 0.06); clap(0.5, 0.05); },
+    /* sad, disappointed "wah wah wahhh" slide down */
+    wrong() { if (!this.enabled) return; glide(392, 330, 0, 0.28); glide(370, 311, 0.3, 0.28); glide(330, 247, 0.6, 0.3); glide(247, 165, 0.9, 0.7, 0.09); },
     tick() { if (!this.enabled) return; tone(900, 0, 0.05, 'square', 0.04); },
     fanfare() { if (!this.enabled) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.13, 0.3, 'triangle', 0.1)); },
     click() { if (!this.enabled) return; tone(500, 0, 0.05, 'sine', 0.05); },
