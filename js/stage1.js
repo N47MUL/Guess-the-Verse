@@ -200,10 +200,9 @@
       <div class="card shop-head"><div><p class="eyebrow">${ic('bag')} ${T('shop.eyebrow')}</p><h1>${T('m.shop.title')}</h1><p class="lead">${T('shop.lead')}</p></div>
         <div class="wallet"><span class="pill coin big">${ic('coin')} <b>${N(PR.st.coins)}</b></span><small>${T('shop.earned', { n: N(PR.st.earned) })}</small></div></div>
       <div class="card earn"><h3>${ic('gift')} ${T('shop.how')}</h3><ul class="earn-list">
-        <li>${ic('check')} <span>${T('shop.how.1', { a: N(PR.CFG.coinPerCorrect), b: N(PR.CFG.coinSession), c: N(PR.CFG.coinDayCap), d: N(PR.CFG.coinStreak) })}</span></li>
+        <li>${ic('check')} <span>${T('shop.how.1', { a: N(PR.CFG.coinPerCorrect), b: N(PR.CFG.coinSession), c: N(PR.CFG.coinStreak) })}</span></li>
         <li>${ic('calendar')} <span>${T('shop.how.2', { a: N(PR.CFG.dailyPerCorrect), b: N(PR.CFG.dailyDone), c: N(PR.CFG.dailyStreakStep) })}</span></li>
-        <li>${ic('award')} <span>${T('shop.how.3')}</span></li></ul>
-        <small class="muted">${T('shop.today', { n: N(Math.max(0, PR.st.coinDay.date === PR.today() ? PR.st.coinDay.n : 0)), c: N(PR.CFG.coinDayCap) })}</small></div>
+        <li>${ic('award')} <span>${T('shop.how.3')}</span></li></ul></div>
       ${sec('life', 'half')}${sec('theme', 'palette')}${sec('avatar', 'user')}${sec('frame', 'shield')}${sec('badge', 'award')}
       <div class="row center">${back()}<a class="btn" href="#/profile">${ic('chart')} ${T('nav.profile')}</a></div></div>`);
     setView(v, 'shop'); if (keepScroll) window.scrollTo(0, y);

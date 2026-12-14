@@ -9,7 +9,6 @@
     xpCorrect: 10, xpReview: 5, xpDaily: 12, xpSession: 20,          // XP per correct answer / for finishing a quiz of 5+ questions
     coinPerCorrect: 2, coinStreak: 3,                                                // normal quizzes: 2 coins per correct answer ...
     coinSession: 10,                                                   // ... + 10 for a finished quiz of 5+ questions at 60%+, + coinStreak per 5-answer streak
-    coinDayCap: 100,                                                   // ... but never more than 100 coins a day from normal quizzes
     dailyPerCorrect: 3, dailyDone: 10, dailyStreakStep: 2, dailyStreakMax: 7,   // Daily Challenge (once a day): max 15 + 10 + 14
     mistakeMax: 200, invMax: 9,
     xpLearn: 2, xpMem: 5, xpMemDay: 100, memBoxDays: [0, 1, 3, 7, 14, 30],   // Stage 3: XP per newly learned verse / per recalled verse; spaced-repetition gaps (days) per box
@@ -30,7 +29,6 @@
   /* ---------- state ---------- */
   const fresh = () => ({
     v: 1, name: '', xp: 0, coins: 0, earned: 0,
-    coinDay: { date: '', n: 0 },
     dstreak: { count: 0, best: 0, last: '' }, daily: {},          // daily: { 'YYYY-MM-DD': {score, correct, total, coins, xp} }
     stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0, duels: 0, memOk: 0 },
     ach: {}, mistakes: [], learn: {}, mem: {}, stars: 0,
@@ -106,7 +104,7 @@
     const played = sess.log.filter((l) => !l.skipped);
     const n = played.length, right = played.filter((l) => l.ok).length, acc = n ? right / n : 0;
     const mode = sess.mode, S = st.stats, before = levelInfo().level, d = today();
-    const rw = { xp: 0, coins: 0, capped: false, levelUp: null, ach: [], mode };
+    const rw = { xp: 0, coins: 0, levelUp: null, ach: [], mode };
     S.sessions++; if (!S.modes.includes(mode)) S.modes.push(mode);
     S.answered += n; S.correct += right; S.bestStreak = Math.max(S.bestStreak, sess.bestStreak || 0);
     played.forEach((l) => {
@@ -135,9 +133,7 @@
       let c = mode === 'jackpot' ? right : right * CFG.coinPerCorrect;
       c += Math.floor((sess.bestStreak || 0) / 5) * CFG.coinStreak;
       if (n >= 5 && acc >= 0.6) c += CFG.coinSession;
-      if (st.coinDay.date !== d) st.coinDay = { date: d, n: 0 };
-      const room = Math.max(0, CFG.coinDayCap - st.coinDay.n);
-      rw.capped = c > room; rw.coins = Math.min(c, room); st.coinDay.n += rw.coins;
+      rw.coins = c;
     }
     st.xp += rw.xp; st.coins += rw.coins; st.earned += rw.coins;
     const achIds = []; unlock({ st, sess, played: n }, achIds);
@@ -224,7 +220,6 @@
     const hasRemote = !!(remoteRaw && Object.keys(remoteRaw).length);
     o.name = R.name || L.name;
     o.xp = add(L.xp, R.xp); o.coins = add(L.coins, R.coins); o.earned = add(L.earned, R.earned); o.stars = add(L.stars, R.stars); o.bought = mx(L.bought, R.bought);
-    o.coinDay = L.coinDay.date === R.coinDay.date ? { date: L.coinDay.date, n: mx(L.coinDay.n, R.coinDay.n) } : (L.coinDay.date > R.coinDay.date ? L.coinDay : R.coinDay);
     o.dstreak = Object.assign({}, later(L.dstreak.last, R.dstreak.last) === L.dstreak.last ? L.dstreak : R.dstreak, { best: mx(L.dstreak.best, R.dstreak.best) });
     o.dstreak.count = o.dstreak.count || 0;
     o.daily = Object.assign({}, L.daily, R.daily);
