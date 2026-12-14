@@ -70,7 +70,7 @@
 .avatar-ring .av .art { width: 78%; height: 78%; }
 .avatar-ring.mini .av .art { width: 84%; height: 84%; }
 .badge-pill .art { width: 1.5em; height: 1.5em; flex: none; } .badge-pill.big .art { width: 2.4rem; height: 2.4rem; }
-.shop-item .si-art .avatar-ring { --sz: 76px; }
+.shop-item .si-art .avatar-ring { --sz: 56px; }
 .no-fx .shop-item:hover .art, .no-fx .shop-item:hover .avatar-ring, .no-fx .mode-card:hover .mc-art > svg { animation: none; }
 @media (max-width: 899px) { .options { align-content: stretch; grid-template-rows: none; grid-auto-rows: 1fr; } .optw, .optw > .opt { height: 100%; } .options.grid2 { grid-template-rows: repeat(2, minmax(64px, 1fr)); } .options.stack { grid-auto-rows: minmax(60px, 1fr); max-height: 100%; } }
 

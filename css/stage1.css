@@ -239,3 +239,30 @@ html[data-mode="dark"] .nav a svg:not(.caret), html[data-mode="dark"] .nav-btn s
   .name-field input { text-align: center; width: 100%; }
   .ph-side { grid-column: auto; width: 100%; }
 }
+
+/* ---------- avatars fit their round frame; badges follow the tier colour ---------- */
+.avatar-ring .av { overflow: hidden; background: linear-gradient(160deg, var(--mint), var(--mint-2)); }
+.avatar-ring .av .art, .avatar-ring.mini .av .art { width: 100%; height: 100%; display: block; }
+.si-art { overflow: hidden; }
+.shop-item .si-art .avatar-ring { --sz: 56px; padding: 3px; }
+.badge-pill { background: color-mix(in srgb, var(--tc, #d9a017) 14%, var(--card)); border-color: color-mix(in srgb, var(--tc, #d9a017) 45%, var(--card)); color: color-mix(in srgb, var(--tc, #8a5a00) 70%, var(--ink)); }
+
+/* ---------- lifelines panel in a quiz: a compact row above the question; a side panel on wide screens ---------- */
+.life-panel { flex: none; display: flex; align-items: center; gap: .35rem; overflow-x: auto; padding: .15rem 0 .4rem; scrollbar-width: none; }
+.life-panel::-webkit-scrollbar { display: none; }
+.life-panel .lp-title { display: none; align-items: center; gap: .35rem; font-size: .85rem; }
+.life-panel .inv { flex: none; padding: .1rem .55rem; font-size: .78rem; min-height: 34px; gap: .3rem; white-space: nowrap; border-width: 2px; }
+.life-panel .inv svg { width: 1.1em; height: 1.1em; } .life-panel .inv small { font-weight: 800; opacity: .85; display: inline-flex; align-items: center; gap: .15rem; }
+.life-panel .inv.is-buy { border-style: dashed; } .life-panel .inv.is-buy small { color: #8a5a00; }
+.life-panel .lp-fifty { --lc: #2a8fcb; } .life-panel .lp-hint { --lc: #e08a1a; } .life-panel .lp-time { --lc: #22a861; } .life-panel .lp-skip { --lc: #8a63d2; }
+.life-panel .lp-time30 { --lc: #1f9a8a; } .life-panel .lp-double { --lc: #d9468f; } .life-panel .lp-shield { --lc: #e0574a; }
+.life-panel .inv svg { color: var(--lc); }
+.qcard.is-double { box-shadow: 0 0 0 3px #d9468f55; } .qcard.is-shield { box-shadow: 0 0 0 3px #e0574a55; }
+@media (max-width: 640px) { .life-panel .inv span { display: none; } .life-panel .inv { padding: .1rem .5rem; min-height: 36px; } .life-panel .inv.is-buy span { display: none; } }
+@media (min-width: 1480px) {
+  .life-panel { position: fixed; right: max(10px, calc((100vw - 1180px) / 2 - 168px)); top: 50%; transform: translateY(-50%); width: 150px; flex-direction: column; align-items: stretch; overflow: visible; padding: .6rem; background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-s); z-index: 20; }
+  .life-panel .lp-title { display: flex; } .life-panel .inv { justify-content: space-between; } .life-panel .inv small { margin-left: auto; }
+}
+.life-help .earn-list { margin: 0; }
+.si-art:has(.avatar-ring) { background: transparent; overflow: visible; }
+.shop-item .si-art .avatar-ring { --sz: 64px; }

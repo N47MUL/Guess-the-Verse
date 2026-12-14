@@ -18,12 +18,16 @@
     life: [
       { id: 'fifty', icon: 'half', price: 30 }, { id: 'hint', icon: 'bulb', price: 20 },
       { id: 'time', icon: 'clock', price: 25 }, { id: 'skip', icon: 'skip', price: 40 },
+      { id: 'time30', icon: 'clock', price: 40 }, { id: 'double', icon: 'sparkles', price: 50 }, { id: 'shield', icon: 'shield', price: 35 },
     ],
-    theme: [{ id: 'mint', price: 0 }, { id: 'ocean', price: 0 }, { id: 'sunset', price: 0 }, { id: 'lavender', price: 0 }, { id: 'gold', price: 0 }, { id: 'mono', price: 0 }],
     avatar: [{ id: 'user', icon: 'user', price: 0 }, { id: 'cap', icon: 'cap', price: 80 }, { id: 'book', icon: 'book', price: 80 }, { id: 'sprout', icon: 'sprout', price: 100 }, { id: 'sparkles', icon: 'sparkles', price: 150 }, { id: 'crown', icon: 'crown', price: 250 }],
     frame: [{ id: 'none', price: 0 }, { id: 'leaf', price: 100 }, { id: 'gold', price: 150 }],
-    badge: [{ id: 'none', icon: 'award', price: 0 }, { id: 'learner', icon: 'sprout', price: 200 }, { id: 'hunter', icon: 'target', price: 200 }, { id: 'keeper', icon: 'flame', price: 250 }, { id: 'star', icon: 'star', price: 300 }],
   };
+  /* badges are no longer sold: one per level tier (js/titles.js), unlocked at levels 1, 6, 11, 16, 21, 26. Old shop badges are refunded in norm(). */
+  const TIER_BADGE = ['learner', 'hunter', 'keeper', 'star', 'devoted', 'steadfast'];
+  const OLD_BADGE_PRICE = { learner: 200, hunter: 200, keeper: 250, star: 300 };
+  const badgeFor = (level) => TIER_BADGE[Math.min(TIER_BADGE.length - 1, Math.floor((Math.max(1, level | 0) - 1) / 5))];
+  const FREE_LIFE = 5;   // every player gets this many of each lifeline, once
   const THEME_COLOR = { mint: '#dcf5e6', ocean: '#dcedf8', sunset: '#fde6d6', lavender: '#ebe5fb', gold: '#fcf1c5', mono: '#f2f2f2' };
 
   /* ---------- state ---------- */
@@ -32,14 +36,23 @@
     dstreak: { count: 0, best: 0, last: '' }, daily: {},          // daily: { 'YYYY-MM-DD': {score, correct, total, coins, xp} }
     stats: { answered: 0, correct: 0, sessions: 0, bySurah: {}, types: {}, modes: [], bestStreak: 0, fixed: 0, duels: 0, memOk: 0 },
     ach: {}, mistakes: [], learn: {}, mem: {}, stars: 0,
-    inv: { fifty: 0, hint: 0, time: 0, skip: 0 }, owned: ['theme:mint', 'avatar:user', 'frame:none', 'badge:none'],
-    eq: { theme: 'ocean', avatar: 'user', frame: 'none', badge: 'none' }, eqAt: 0, bought: 0,
+    inv: { fifty: FREE_LIFE, hint: FREE_LIFE, time: FREE_LIFE, skip: FREE_LIFE, time30: FREE_LIFE, double: FREE_LIFE, shield: FREE_LIFE }, free5: 1, owned: ['avatar:user', 'frame:none'],
+    eq: { theme: 'ocean', avatar: 'user', frame: 'none' }, eqAt: 0, bought: 0,
   });
   let st;
-  const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats); o.inv = Object.assign(fresh().inv, o.inv); o.eq = Object.assign(fresh().eq, o.eq);
+  const norm = (raw) => { const o = Object.assign(fresh(), raw || {}); o.stats = Object.assign(fresh().stats, o.stats);
+    /* the one-time free lifelines: stock someone already owns is kept and the free ones are added on top */
+    const had = (raw && raw.inv) || {}; o.inv = {}; Object.keys(fresh().inv).forEach((k) => { o.inv[k] = (+had[k] || 0) + (raw && !raw.free5 ? FREE_LIFE : raw ? 0 : FREE_LIFE); }); o.free5 = 1; o.eq = Object.assign(fresh().eq, o.eq);
     /* the rainbow ring was retired: refund anyone who bought it and move them to a ring they own */
     if (Array.isArray(o.owned) && o.owned.includes('frame:rainbow')) { o.owned = o.owned.filter((k) => k !== 'frame:rainbow'); o.coins = (o.coins || 0) + 250; }
     if (o.eq.frame === 'rainbow' || !SHOP.frame.some((f) => f.id === o.eq.frame)) o.eq.frame = 'none';
+    /* badges left the shop and themes are free: refund old badge purchases once (the owned entry is dropped, so it never repeats) */
+    if (Array.isArray(o.owned)) {
+      const gone = o.owned.filter((k) => /^(badge|theme):/.test(k));
+      gone.forEach((k) => { if (k.startsWith('badge:')) o.coins = (o.coins || 0) + (OLD_BADGE_PRICE[k.slice(6)] || 0); });
+      if (gone.length) o.owned = o.owned.filter((k) => !gone.includes(k));
+    }
+    delete o.eq.badge;
     return o; };
   function load() {
     try { st = norm(JSON.parse(localStorage.getItem(KEY))); }
@@ -219,7 +232,7 @@
     const L = norm(localRaw), R = norm(remoteRaw), o = fresh(), add = mode === 'first' ? sm : mx;
     const hasRemote = !!(remoteRaw && Object.keys(remoteRaw).length);
     o.name = R.name || L.name;
-    o.xp = add(L.xp, R.xp); o.coins = add(L.coins, R.coins); o.earned = add(L.earned, R.earned); o.stars = add(L.stars, R.stars); o.bought = mx(L.bought, R.bought);
+    o.xp = add(L.xp, R.xp); o.coins = add(L.coins, R.coins); o.earned = add(L.earned, R.earned); o.stars = add(L.stars, R.stars); o.bought = mx(L.bought, R.bought); o.free5 = 1;
     o.dstreak = Object.assign({}, later(L.dstreak.last, R.dstreak.last) === L.dstreak.last ? L.dstreak : R.dstreak, { best: mx(L.dstreak.best, R.dstreak.best) });
     o.dstreak.count = o.dstreak.count || 0;
     o.daily = Object.assign({}, L.daily, R.daily);
@@ -240,7 +253,7 @@
       const x = L.mem[k], y = R.mem[k]; o.mem[k] = !x ? y : !y ? x : (x.b !== y.b ? (x.b > y.b ? x : y) : (x.due >= y.due ? x : y));
     });
     const dayL = L.memDay, dayR = R.memDay; const md = !dayL ? dayR : !dayR ? dayL : (dayL.date === dayR.date ? (dayL.xp >= dayR.xp ? dayL : dayR) : (dayL.date > dayR.date ? dayL : dayR)); if (md) o.memDay = md;
-    Object.keys(o.inv).forEach((k) => { o.inv[k] = Math.min(CFG.invMax, mode === 'first' ? sm(L.inv[k], R.inv[k]) : mx(L.inv[k], R.inv[k])); });
+    Object.keys(o.inv).forEach((k) => { o.inv[k] = Math.min(99, mode === 'first' ? sm(L.inv[k], R.inv[k]) : mx(L.inv[k], R.inv[k])); });
     o.owned = Array.from(new Set([].concat(L.owned, R.owned)));
     /* the most recent equip wins (a sync must not undo what was just put on); a tie goes to the account copy */
     const useLocal = !hasRemote || (+L.eqAt || 0) > (+R.eqAt || 0); o.eq = Object.assign({}, useLocal ? L.eq : R.eq); o.eqAt = mx(L.eqAt, R.eqAt);
@@ -256,7 +269,7 @@
   }
 
   G.PROG = {
-    CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, applyTheme, themeColor,
+    CFG, SHOP, ACH, get st() { return st; }, levelInfo, need, record, dailyStatus, today, buy, equip, owns, find, useItem, badgeFor, TIER_BADGE, FREE_LIFE, applyTheme, themeColor,
     weakSurahs, setName, award, isKnown, learnMark, memGrade, memDue, memHeld, duelDone, reset, mergeData, exportData, importData, isBlank, summary, on(f) { listeners.add(f); return () => listeners.delete(f); }, save,
     mistakes: () => st.mistakes, accuracy: () => (st.stats.answered ? st.stats.correct / st.stats.answered : 0),
   };
