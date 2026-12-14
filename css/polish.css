@@ -75,29 +75,10 @@
 @media (max-width: 899px) { .options { align-content: stretch; grid-template-rows: none; grid-auto-rows: 1fr; } .optw, .optw > .opt { height: 100%; } .options.grid2 { grid-template-rows: repeat(2, minmax(64px, 1fr)); } .options.stack { grid-auto-rows: minmax(60px, 1fr); max-height: 100%; } }
 
 /* ---------- reacting kid avatars ---------- */
-.kid-wrap { display: inline-block; width: 52px; height: 52px; flex: none; }
-.kid-wrap.lg { width: 64px; height: 64px; }
-.kid-wrap .art { width: 100%; height: 100%; }
 .qcard { position: relative; }
-.qcard .kid-wrap { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; z-index: 2; animation: bob 3s ease-in-out infinite; }
-.qcard .prompt { padding-left: 52px; }
-.kid-wrap.cheer { animation: bump .6s 2, bob 1.2s .8s ease-in-out infinite; }
-.kid-wrap.cheer-sad { animation: shake .5s; }
-.kid-wrap:hover { animation: wiggle .5s; } .kid-wrap:active { transform: scale(.9); }
 .res-kids { display: flex; justify-content: center; align-items: center; gap: 1rem; }
-@media (max-width: 380px) { .res-kids .kid-wrap.lg { width: 48px; height: 48px; } }
 
 /* ---------- chibi kids: bigger, softer, flashcard pop-up ---------- */
-.kid-wrap .art { filter: drop-shadow(0 3px 4px rgba(20, 70, 44, .18)); }
-.qcard .kid-wrap { width: 52px; height: 52px; }
-.qcard .prompt { padding-left: 58px; }
-.kid-wrap.lg { width: 84px; height: 84px; }
-@media (max-width: 380px) { .res-kids .kid-wrap.lg { width: 60px; height: 60px; } }
-.flashcard { position: absolute; right: .8rem; bottom: calc(100% + 10px); width: 96px; height: 112px; padding: 4px; border-radius: 18px; background: #fff; border: 3px solid var(--ok); box-shadow: 0 10px 24px rgba(20, 70, 44, .3); z-index: 80; pointer-events: none; transform-origin: 50% 100%; animation: flash-in .6s cubic-bezier(.3, 1.5, .5, 1) both; }
-.flashcard.bad { border-color: var(--bad); animation: flash-in .6s cubic-bezier(.3, 1.5, .5, 1) both, shake .5s .6s; }
-.flashcard.ok { background: linear-gradient(#fff, var(--ok-bg)); } .flashcard.bad { background: linear-gradient(#fff, var(--bad-bg)); }
-.flashcard svg { width: 100%; height: 100%; display: block; }
-.flashcard.out { animation: flash-out .35s ease-in both; }
 @keyframes flash-in { from { opacity: 0; transform: translateY(30px) rotateY(90deg) scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes flash-out { to { opacity: 0; transform: translateY(24px) scale(.7); } }
 @media (min-width: 900px) { .feedback { position: relative; } }
@@ -137,3 +118,19 @@
 .icon-btn:active { transform: scale(.9); }
 html[data-theme="mono"] #btn-theme, html[data-theme="mono"] #btn-settings, html[data-theme="mono"] #nav-toggle { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .nav a svg, .nav-btn svg, .icon-btn { animation: none !important; transition: none !important; } }
+
+/* ---------- results: keep the colourful scoreboard on one screen (no avatars) ---------- */
+@media (min-width: 641px) {
+  .results.card { padding: .7rem 1.6rem .8rem; }
+  .results.card::before, .results.card::after { height: 175px; }
+  .results .res-kids .stars span { width: 38px; height: 38px; }
+  .results .bigscore { margin: .2rem auto .6rem; padding: .25rem 1.4rem .4rem; }
+  .results .stat-grid { margin: .2rem 0 .4rem; }
+  .results .rewards { margin: .4rem 0; padding: .45rem .8rem; }
+  .results .row.center { margin-top: .3rem; }
+}
+@media (min-width: 641px) and (max-height: 800px) {
+  .results.card::before, .results.card::after { height: 165px; }
+  .results .bigscore span { font-size: clamp(2.4rem, 7vh, 3.4rem); }
+}
+@media (max-width: 640px) { .results .res-kids .stars span { width: 40px; height: 40px; } .results.card::before, .results.card::after { height: 150px; } }
