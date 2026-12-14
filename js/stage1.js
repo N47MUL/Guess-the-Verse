@@ -125,6 +125,15 @@
   }
   UI.MODES.review = { finish(sess) { const nb = setBest('review', sess.score); resultsView({ title: () => T('m.review.title'), sess, accKey: 'review', extra: { newBest: nb, html: () => `<p class="muted center small">${T('r.left', { n: N(PR.mistakes().length) })}</p>` }, again: PR.mistakes().length ? viewReview : null }); } };
 
+  /* ================= PRACTICE (weak Surahs + mistakes; shared by the Practice page and the Profile) ================= */
+  const practiceCard = (weak) => `<div class="card"><h3>${ic('target')} ${T('prof.weak')}</h3>${weak.length ? `<ul class="weak-list">${weak.map((w) => `<li><span class="sn"><i>${N(w.s)}</i></span><div><b>${esc(I18N.sName(w.s))}</b><div class="wbar"><i style="width:${Math.round(w.acc * 100)}%"></i></div></div><span class="wacc">${N(Math.round(w.acc * 100))}%<small>${N(w.right)}/${N(w.total)}</small></span><button class="btn small" data-practice="${w.s}">${ic('book')} ${T('prof.practise')}</button></li>`).join('')}</ul>` : `<p class="muted">${T('prof.weak.none')}</p>`}
+        <div class="row">${PR.mistakes().length ? `<a class="btn primary" href="#/review">${ic('again')} ${T('review.go', { n: N(PR.mistakes().length) })}</a>` : ''}</div></div>`;
+  const bindPractice = (v) => $$('[data-practice]', v).forEach((b) => { b.onclick = () => UI.openSurahSetup(+b.dataset.practice); });
+  function viewPractice() {
+    const v = h(`<div class="profile">${pageHead('star', 'nav.practice', 'nav.practice', 'prac.lead')}${practiceCard(PR.weakSurahs(10))}</div>`);
+    setView(v, 'practice'); bindPractice(v);
+  }
+
   /* ================= PROFILE ================= */
   function viewProfile() {
     const S = PR.st.stats, L = PR.levelInfo(), weak = PR.weakSurahs(5), ach = PR.ACH, got = ach.filter((a) => PR.st.ach[a.id]).length;
@@ -147,8 +156,7 @@
         ${statTile('crown', N(Math.max(ds.best, 0)), T('daily.best'), 3)}${statTile('bolt', N(S.bestStreak), T('res.streak'), 4)}${statTile('sparkles', N(PR.st.xp), 'XP', 5)}</div></div>
       <div class="card"><h3>${ic('award')} ${T('prof.ach')} <small class="muted">${N(got)}/${N(ach.length)}</small></h3>
         <div class="ach-grid">${ach.map((a) => { const on = PR.st.ach[a.id]; return `<div class="ach ${on ? 'on' : 'off'}" style="--acc:${UI.achColor(a.id)}"><span class="fi">${ic(on ? a.icon : 'lock')}</span><div><b>${T('ach.' + a.id)}</b><span class="t">${T('ach.' + a.id + '.d')}</span>${on ? '' : `<em>+${N(a.coins)} ${ic('coin')}</em>`}</div></div>`; }).join('')}</div></div>
-      <div class="card"><h3>${ic('target')} ${T('prof.weak')}</h3>${weak.length ? `<ul class="weak-list">${weak.map((w) => `<li><span class="sn"><i>${N(w.s)}</i></span><div><b>${esc(I18N.sName(w.s))}</b><div class="wbar"><i style="width:${Math.round(w.acc * 100)}%"></i></div></div><span class="wacc">${N(Math.round(w.acc * 100))}%<small>${N(w.right)}/${N(w.total)}</small></span><button class="btn small" data-practice="${w.s}">${ic('book')} ${T('prof.practise')}</button></li>`).join('')}</ul>` : `<p class="muted">${T('prof.weak.none')}</p>`}
-        <div class="row">${PR.mistakes().length ? `<a class="btn primary" href="#/review">${ic('again')} ${T('review.go', { n: N(PR.mistakes().length) })}</a>` : ''}</div></div>
+      ${practiceCard(weak)}
       <div class="card s3-prog"><h3>${ic('layers')} ${T('prof.s3')}</h3><div class="stat-grid six">
         ${statTile('layers', N(Object.keys(PR.st.learn).length), T('prof.learned'), 0)}${statTile('brain', N(PR.memHeld()), T('prof.held'), 1)}${statTile('again', N(PR.memDue().length), T('prof.due'), 2)}${statTile('star', N(PR.st.stars), T('prof.stars'), 3)}${statTile('duel', N(S.duels), T('prof.duels'), 4)}</div>
         <div class="row"><a class="btn small primary" href="#/learn">${ic('layers')} ${T('prof.s3.go')}</a>${PR.memDue().length ? `<a class="btn small" href="#/memo">${ic('brain')} ${T('memo.review', { n: N(PR.memDue().length) })}</a>` : ''}</div></div>
@@ -160,7 +168,7 @@
     $('#ph-cam', v).onchange = (e) => savePhoto(e.target.files[0], phDone);
     const rm = $('#ph-rm', v); if (rm) rm.onclick = () => { try { localStorage.removeItem('gtv.photo'); } catch (e) { /* ignore */ } renderChip(); viewProfile(); };
     const nm = $('#pname', v); nm.onchange = () => { PR.setName(nm.value); toast(T('prof.saved')); };
-    $$('[data-practice]', v).forEach((b) => { b.onclick = () => UI.openSurahSetup(+b.dataset.practice); });
+    bindPractice(v);
     $('#reset', v).onclick = () => {
       const m = modal(`<h2>${ic('shield')} ${T('prof.reset.t')}</h2><p class="muted">${T('prof.reset.s')}</p><div class="row end"><button class="btn ghost" data-close>${T('common.cancel')}</button><button class="btn danger" id="yes">${T('prof.reset')}</button></div>`);
       $('#yes', m.el).onclick = () => { if (G.ACCOUNT) G.ACCOUNT.markReset(); PR.reset(); m.close(); viewProfile(); };
@@ -284,7 +292,7 @@
   G.SHARE = SHARE;
 
   /* ---------- register routes ---------- */
-  Object.assign(UI.routes, { '#/daily': viewDaily, '#/complete': viewComplete, '#/review': viewReview, '#/profile': viewProfile, '#/shop': () => viewShop(false) });
+  Object.assign(UI.routes, { '#/daily': viewDaily, '#/complete': viewComplete, '#/review': viewReview, '#/practice': viewPractice, '#/profile': viewProfile, '#/shop': () => viewShop(false) });
   renderChip();
   G.APP.route();
 })((window.GTV = window.GTV || {}));

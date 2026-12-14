@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const en = {
-    'nav.daily': 'Daily', 'nav.complete': 'Complete', 'nav.shop': 'Shop', 'nav.profile': 'Profile',
+    'nav.daily': 'Daily', 'nav.complete': 'Complete', 'nav.shop': 'Shop', 'nav.profile': 'Profile', 'nav.practice': 'Practice', 'prac.lead': 'Your weakest Surahs and saved mistakes, all in one place. Start practising right away.',
     'home.train': 'Train & grow', 'lvl': 'Level', 'lvl.short': 'Lv', 'coins': 'coins',
     /* home cards */
     'm.complete.tag': 'New', 'm.complete.title': 'Complete the Verse', 'm.complete.sub': 'Pick the missing word or the second half of a verse. Recitation helps.',
@@ -70,7 +70,7 @@
     'share.streak': '{n}-day streak!', 'share.cta': 'Can you beat me? Play Guess the Verse',
   };
   const bn = {
-    'nav.daily': 'প্রতিদিন', 'nav.complete': 'সম্পূর্ণ করুন', 'nav.shop': 'শপ', 'nav.profile': 'প্রোফাইল',
+    'nav.daily': 'প্রতিদিন', 'nav.complete': 'সম্পূর্ণ করুন', 'nav.shop': 'শপ', 'nav.profile': 'প্রোফাইল', 'nav.practice': 'অনুশীলন', 'prac.lead': 'আপনার দুর্বল সূরা ও সংরক্ষিত ভুলগুলো এক জায়গায়। এখনই অনুশীলন শুরু করুন।',
     'home.train': 'অনুশীলন ও অগ্রগতি', 'lvl': 'লেভেল', 'lvl.short': 'লেভেল', 'coins': 'কয়েন',
     'm.complete.tag': 'নতুন', 'm.complete.title': 'আয়াত সম্পূর্ণ করুন', 'm.complete.sub': 'আয়াতের বাদ পড়া শব্দ বা দ্বিতীয় অংশ বেছে নিন। তিলাওয়াত শুনে সুবিধা পাবেন।',
     'm.review.tag': 'অনুশীলন', 'm.review.title': 'ভুল পর্যালোচনা', 'm.review.sub': 'যে প্রশ্নগুলোর উত্তর ভুল হয়েছিল সেগুলো আবার খেলুন।',
