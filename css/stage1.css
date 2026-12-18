@@ -266,3 +266,8 @@ html[data-mode="dark"] .nav a svg:not(.caret), html[data-mode="dark"] .nav-btn s
 .life-help .earn-list { margin: 0; }
 .si-art:has(.avatar-ring) { background: transparent; overflow: visible; }
 .shop-item .si-art .avatar-ring { --sz: 64px; }
+
+/* navigator: section headings inside the Play panel (adventures, more quiz types) */
+.nav-sec { grid-column: 1 / -1; margin: .4rem .3rem .1rem; padding-top: .4rem; border-top: 2px dashed var(--line); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #667); display: flex; align-items: center; gap: .35rem; }
+.nav-sec svg { width: 16px; height: 16px; }
+.nav-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
