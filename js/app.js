@@ -255,6 +255,15 @@
       <div class="dh-side">${streak}<div class="dh-act">${act}</div></div></section>`;
   }
   const orbit = [['6%', '14%', 34, 'var(--green-2)', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
+  /* Adventure modes and extra quiz types (js/adventure.js, js/quiztypes.js) */
+  const ADV_MODES = [['detective', 'chart'], ['escape', 'lock'], ['boss', 'crown'], ['treasure', 'globe'], ['garden', 'sparkles'], ['chain', 'layers'], ['cloud', 'sparkles']];
+  const ADV_QUIZ = [['tf', 'target'], ['speaker', 'smile'], ['meaning', 'brain'], ['puzzle', 'puzzle'], ['timeline', 'layers'], ['speed', 'bolt'], ['story', 'calendar']];
+  function advHome() {
+    if (!G.ADVART) return '';
+    const card = ([k, icon]) => modeCard({ href: '#/' + k, cls: 'm-adv m-adv-' + k, icon, k: 'adv.' + k, bestKey: 'adv_' + k });
+    return `<section class="modes adv-home"><h2 class="sec-title">${ic('sparkles')} ${T('adv.home.adventures')}</h2><div class="mode-grid mini">${ADV_MODES.map(card).join('')}</div></section>
+      <section class="modes adv-home"><h2 class="sec-title">${ic('puzzle')} ${T('adv.home.quizzes')}</h2><div class="mode-grid mini">${ADV_QUIZ.map(card).join('')}</div></section>`;
+  }
   function viewHome() {
     const v = h(`<div class="home">
       <section class="hero">
@@ -300,6 +309,7 @@
           ${modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })}
         </div>
       </section>
+      ${advHome()}
       <section class="how">
         <h2 class="sec-title">${ic('bulb')} ${T('how.title')}</h2>
         <ol class="steps">
