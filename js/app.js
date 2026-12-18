@@ -263,55 +263,60 @@
       <div class="dh-side">${streak}<div class="dh-act">${act}</div></div></section>`;
   }
   const orbit = [['6%', '14%', 34, 'var(--green-2)', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
-  /* Adventure modes and extra quiz types (js/adventure.js, js/quiztypes.js) */
-  const ADV_MODES = [['detective', 'chart'], ['escape', 'lock'], ['boss', 'crown'], ['treasure', 'globe'], ['garden', 'sparkles'], ['chain', 'layers'], ['cloud', 'sparkles']];
-  const ADV_QUIZ = [['tf', 'target'], ['meaning', 'brain'], ['puzzle', 'puzzle'], ['speed', 'bolt']];
-  /* collapsible home groups; open/closed state is remembered on this device */
-  let homeOpen = {}; try { homeOpen = JSON.parse(localStorage.getItem('gtv.homeopen') || '{}') || {}; } catch (e) { homeOpen = {}; }
-  function group(id, icon, titleKey, cards, openDefault, cls) {
-    const open = id in homeOpen ? homeOpen[id] : openDefault;
-    return `<details class="home-group" data-gid="${id}"${open ? ' open' : ''}><summary class="sec-title"><span class="hg-ic">${ic(icon)}</span><span class="hg-t">${T(titleKey)}</span><span class="hg-n">${N(cards.length)}</span><span class="hg-chev">${ic('next')}</span></summary>
-      <div class="mode-grid ${cls || 'mini'}">${cards.join('')}</div></details>`;
+  /* Home: app-style dashboard (greeting, level, streak, daily goal, Continue) + category tabs over compact mode tiles */
+  const HOME_TILES = [ // [key, icon, category, isAdventureKey]
+    ['general', 'target', 'quiz'], ['next', 'next', 'quiz'], ['match', 'trophy', 'quiz'], ['jackpot', 'bolt', 'quiz'], ['surah', 'book', 'quiz'],
+    ['order', 'shuffle', 'quiz'], ['vnum', 'hash', 'quiz'], ['makki', 'globe', 'quiz'], ['facts', 'bulb', 'quiz'], ['fillaudio', 'headphones', 'quiz'], ['listen', 'speaker', 'quiz'], ['complete', 'puzzle', 'quiz'], ['duel', 'duel', 'quiz'],
+    ['tf', 'target', 'fun', 1], ['meaning', 'brain', 'fun', 1], ['puzzle', 'puzzle', 'fun', 1], ['speed', 'bolt', 'fun', 1],
+    ['detective', 'chart', 'fun', 1], ['escape', 'lock', 'fun', 1], ['boss', 'crown', 'fun', 1], ['treasure', 'globe', 'fun', 1], ['garden', 'sparkles', 'fun', 1], ['chain', 'layers', 'fun', 1], ['cloud', 'sparkles', 'fun', 1],
+    ['learn', 'layers', 'learn'], ['juz', 'juz', 'learn'], ['memo', 'brain', 'learn'], ['stories', 'book', 'learn'], ['kids', 'smile', 'learn'], ['review', 'again', 'learn'],
+    ['profile', 'chart', 'me'], ['shop', 'bag', 'me']];
+  const HOME_TABS = [['all', 'layers', 'dash.all'], ['quiz', 'target', 'nav.play'], ['fun', 'sparkles', 'nav.fun'], ['learn', 'cap', 'home.s3'], ['me', 'user', 'dash.me']];
+  const tileKey = (k, adv) => (adv ? 'adv.' + k : k);
+  const lastRoute = () => { try { return localStorage.getItem('gtv.last') || ''; } catch (e) { return ''; } };
+  function homeTile([k, icon, cat, adv]) {
+    const base = { href: '#/' + k, cls: 'm-' + (adv ? 'adv m-adv-' : '') + k, icon, k: tileKey(k, adv), bestKey: adv ? 'adv_' + k : k };
+    if (k === 'learn') base.foot = T('learn.known', { n: Object.keys(PR.st.learn).length });
+    if (k === 'memo') base.foot = PR.memDue().length ? T('memo.due', { n: PR.memDue().length }) : null;
+    if (k === 'review') base.foot = PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none');
+    if (k === 'profile') base.foot = `${T('lvl')} <b>${N(PR.levelInfo().level)}</b> · ${GTV.TITLES.titleOf(PR.levelInfo().level, I18N.lang)}`;
+    if (k === 'shop') base.foot = `${ic('coin')} <b>${N(PR.st.coins)}</b>`;
+    if (k === 'duel') delete base.bestKey;
+    if (adv && !G.ADVART) return '';
+    return `<div class="ht" data-cat="${cat}">${modeCard(base)}</div>`;
   }
-  function advCards(list) { return G.ADVART ? list.map(([k, icon]) => modeCard({ href: '#/' + k, cls: 'm-adv m-adv-' + k, icon, k: 'adv.' + k, bestKey: 'adv_' + k })) : []; }
+  function dashboard() {
+    const d = PR.dailyStatus(), li = PR.levelInfo(), hr = new Date().getHours(), nm = (PR.st.name || '').trim();
+    const gk = hr < 5 ? 'night' : hr < 12 ? 'morning' : hr < 17 ? 'noon' : hr < 20 ? 'evening' : 'night';
+    const hi = `${T('dash.' + gk)}${nm ? ', ' + esc(nm) : ''}`;
+    const last = lastRoute().replace('#/', ''), lt = HOME_TILES.find((t) => t[0] === last && t[2] !== 'me');
+    const R = 34, C = 2 * Math.PI * R;
+    let cont;
+    if (lt) cont = { href: '#/' + lt[0], sub: T('dash.cont'), title: T(`m.${tileKey(lt[0], lt[3])}.title`) };
+    else if (!d.done) cont = { href: '#/daily', sub: T('dash.cont.new'), title: T('daily.title') };
+    else cont = { href: '#/general', sub: T('dash.cont.new'), title: T('m.general.title') };
+    return `<section class="dash">
+      <div class="dash-orbit" aria-hidden="true">${orbit.slice(0, 3).map(([x, y, s, c, dd, r], i) => `<i style="--x:${x};--y:${y};--s:${s}px;--c:${c};--d:${dd}s;--rot:${r}s;--dl:${-i}s">${STAR8}</i>`).join('')}</div>
+      <div class="dash-top"><div><p class="dash-hi">${hi} <span class="wave" aria-hidden="true">👋</span></p><p class="dash-sub">${T('home.eyebrow')}</p></div>
+        <a class="dash-lvl" href="#/profile" title="${esc(T('m.profile.title'))}"><b>${N(li.level)}</b><small>${T('lvl.short')}</small></a></div>
+      <div class="dash-xp" role="img" aria-label="${esc(T('lvl'))} ${li.level}: ${li.pct}%"><span style="--w:${li.pct}%"></span><small>${N(li.into)} / ${N(li.need)} XP</small></div>
+      <div class="dash-stats">
+        <a class="dgoal${d.done ? ' done' : ''}" href="#/daily"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="rt"/><circle cx="40" cy="40" r="${R}" class="rf" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${d.done ? 0 : C.toFixed(1)}"/></svg><span class="gi">${ic(d.done ? 'check' : 'calendar')}</span>
+          <span class="gt"><b>${T('daily.title')}</b><small>${d.done ? T('daily.done', { c: N(d.result.correct), t: N(d.result.total) }) : T('dash.goal0')}</small></span></a>
+        <div class="dstreak2${d.streak ? '' : ' none'}">${ICON.flame}<b>${N(d.streak)}</b><small>${T('daily.streak')}</small></div>
+        <a class="dcoin" href="#/shop">${ic('coin')}<b>${N(PR.st.coins)}</b><small>${T('coins')}</small></a>
+      </div>
+      <a class="btn primary big dash-cont" href="${cont.href}">${ICON.play}<span class="dc-t"><small>${cont.sub}</small><b>${cont.title}</b></span>${ICON.arrow}</a>
+    </section>`;
+  }
   function viewHome() {
+    let tab = 'quiz'; try { tab = sessionStorage.getItem('gtv.hometab') || 'quiz'; } catch (e) { /* ignore */ }
+    if (!HOME_TABS.some((t) => t[0] === tab)) tab = 'quiz';
     const v = h(`<div class="home">
-      <section class="hero">
-        <div class="hero-orbit" aria-hidden="true">${orbit.map(([x, y, s, c, d, r], i) => `<i style="--x:${x};--y:${y};--s:${s}px;--c:${c};--d:${d}s;--rot:${r}s;--dl:${-i}s">${STAR8}</i>`).join('')}</div>
-        <p class="eyebrow">${ic('sparkles')} ${T('home.eyebrow')}</p>
-        <h1><span class="w1">${T('brand.a')}</span><span class="w2">${T('brand.b')}</span></h1>
-        <div class="row"><a class="btn primary big" href="#/general">${ICON.play} ${T('home.start')}</a></div>
-        <ul class="chips"><li>${ic('layers')} ${T('chip.verses', { n: N('6,236') })}</li><li>${ic('globe')} ${T('chip.langs')}</li><li>${ic('headphones')} ${T('chip.reciters', { n: 5 })}</li><li>${ic('wifi')} ${T('chip.offline')}</li></ul>
-      </section>
+      ${dashboard()}
       <section class="modes">
-        ${dailyBanner()}
-        ${group('quiz', 'target', 'home.choose', [
-          modeCard({ href: '#/general', cls: 'm-general', icon: 'target', k: 'general', bestKey: 'general' }),
-          modeCard({ href: '#/next', cls: 'm-next', icon: 'next', k: 'next', bestKey: 'next' }),
-          modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' }),
-          modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' }),
-          modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })], true, '')}
-        ${group('more', 'puzzle', 'home.more', [
-          modeCard({ href: '#/order', cls: 'm-order', icon: 'shuffle', k: 'order', bestKey: 'order' }),
-          modeCard({ href: '#/vnum', cls: 'm-vnum', icon: 'hash', k: 'vnum', bestKey: 'vnum' }),
-          modeCard({ href: '#/makki', cls: 'm-makki', icon: 'globe', k: 'makki', bestKey: 'makki' }),
-          modeCard({ href: '#/facts', cls: 'm-facts', icon: 'bulb', k: 'facts', bestKey: 'facts' }),
-          modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' }),
-          modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' }),
-          modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' }),
-          modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' })], false)}
-        ${advCards(ADV_QUIZ).length ? group('brain', 'puzzle', 'adv.home.quizzes', advCards(ADV_QUIZ), false) : ''}
-        ${advCards(ADV_MODES).length ? group('adv', 'sparkles', 'adv.home.adventures', advCards(ADV_MODES), false) : ''}
-        ${group('learn', 'layers', 'home.s3', [
-          modeCard({ href: '#/learn', cls: 'm-learn', icon: 'layers', k: 'learn', foot: T('learn.known', { n: Object.keys(PR.st.learn).length }) }),
-          modeCard({ href: '#/juz', cls: 'm-juz', icon: 'juz', k: 'juz', bestKey: 'juz' }),
-          modeCard({ href: '#/memo', cls: 'm-memo', icon: 'brain', k: 'memo', foot: PR.memDue().length ? T('memo.due', { n: PR.memDue().length }) : null }),
-          modeCard({ href: '#/stories', cls: 'm-stories', icon: 'book', k: 'stories', bestKey: 'stories' }),
-          modeCard({ href: '#/kids', cls: 'm-kids', icon: 'smile', k: 'kids', bestKey: 'kids' }),
-          modeCard({ href: '#/review', cls: 'm-review', icon: 'again', k: 'review', foot: PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none') })], false)}
-        ${group('me', 'cap', 'home.train', [
-          modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b> · ${GTV.TITLES.titleOf(PR.levelInfo().level, I18N.lang)}` }),
-          modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })], true)}
+        <div class="home-tabs" role="tablist">${HOME_TABS.map(([id, icon, key]) => `<button type="button" role="tab" class="htab" data-tab="${id}" aria-selected="${id === tab}">${ic(icon)}<span>${T(key)}</span></button>`).join('')}</div>
+        <div class="mode-grid mini home-tiles" data-tab="${tab}">${HOME_TILES.map(homeTile).join('')}</div>
       </section>
       <section class="how">
         <h2 class="sec-title">${ic('bulb')} ${T('how.title')}</h2>
@@ -322,7 +327,8 @@
         </ol>
       </section>
     </div>`);
-    v.addEventListener('toggle', (e) => { const d = e.target.closest && e.target.closest('.home-group'); if (!d) return; homeOpen[d.dataset.gid] = d.open; try { localStorage.setItem('gtv.homeopen', JSON.stringify(homeOpen)); } catch (er) {} }, true);
+    const grid = $('.home-tiles', v);
+    v.addEventListener('click', (e) => { const b = e.target.closest('.htab'); if (!b) return; tab = b.dataset.tab; grid.dataset.tab = tab; $$('.htab', v).forEach((x) => x.setAttribute('aria-selected', x === b)); try { sessionStorage.setItem('gtv.hometab', tab); } catch (er) { /* ignore */ } SFX.click(); });
     setView(v, 'home');
   }
 
@@ -911,6 +917,7 @@
       return;
     }
     G.quitOK = false;
+    if (HOME_TILES.some((t) => '#/' + t[0] === hsh && t[2] !== 'me')) { try { localStorage.setItem('gtv.last', hsh); } catch (e) { /* private mode */ } }
     (routes[hsh] || viewHome)();
   }
   /* Option layout: short options sit in a compact 2x2 grid, long ones take a full row (see .options.fit in style.css) */
