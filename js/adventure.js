@@ -33,7 +33,7 @@
       if (th) clues.push({ ic: '💡', t: T('adv.det.c.theme', { t: esc(L(th)) }) });
       else if (tale) clues.push({ ic: '🧑‍🦱', t: T('adv.det.c.prophet', { who: esc(L(FIG[tale.w])) }) });
       else clues.push({ ic: '🔤', t: T('adv.det.c.word2', { a: esc(w[2].w), b: esc((w[3] || w[2]).w) }) });
-      clues.push({ ic: '📖', t: T('adv.det.c.start'), ar: E.verse(n, 1).ar.split(/\s+/).slice(0, 6).join(' ') + ' …', trh: trv(E.verse(n, 1), 6) });
+      clues.push({ ic: '📖', t: T('adv.det.c.start'), ar: E.verse(n, 1).ar.split(/\s+/).slice(0, 6).join(' ') + ' …', trh: trv(E.verse(n, 1), 6), sa: [n, 1] });
       const opts = shuffle([n, ...shuffle(D.FAMOUS_SURAHS.filter((x) => x !== n)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3)]);
       return { n, clues, opts };
     }
@@ -55,7 +55,7 @@
       const cur = () => 120 - 20 * shown;
       const reveal = () => {
         if (shown >= c.clues.length || over) return; const cl = c.clues[shown++];
-        const n = h(`<div class="adv-note"><span class="e">${cl.ic}</span><div><small>${T('adv.det.clue', { n: N(shown) })}</small><p>${cl.t}</p>${cl.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cl.ar)}</div>${cl.trh || ''}` : ''}</div></div>`);
+        const n = h(`<div class="adv-note"><span class="e">${cl.ic}</span><div><small>${T('adv.det.clue', { n: N(shown) })}</small><p>${cl.t}</p>${cl.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cl.ar)}</div>${cl.trh || ''}${cl.sa ? ADV.sayRow(cl.sa[0], cl.sa[1]) : ''}` : ''}</div></div>`);
         notes.append(n); SFX.click(); pts.textContent = N(cur()); if (shown >= c.clues.length) more.hidden = true; n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       };
       reveal(); more.onclick = reveal;

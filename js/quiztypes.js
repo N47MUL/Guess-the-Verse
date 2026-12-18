@@ -25,7 +25,7 @@
     verse() {
       let v, g = 0; do { v = E.pickFromPool(E.POOL_BY.easy); } while ((v.w > 16 || v.w < 3) && ++g < 30);
       const t = Math.random() < 0.5, other = pick(D.FAMOUS_SURAHS.filter((x) => x !== v.s)), say = t ? v.s : other;
-      return { ar: v.ar, tr: trv(v), text: T('adv.tf.verse', { name: esc(sn(say)) }), ok: t, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }) };
+      return { ar: v.ar, sa: [v.s, v.a], tr: trv(v), text: T('adv.tf.verse', { name: esc(sn(say)) }), ok: t, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }) };
     },
     next() { const n = pick([1, 2, 3, 12, 18, 19, 36, 55, 56, 67, 78, 93, 94, 96, 97, 108, 109, 110, 111, 112, 113]), t = Math.random() < 0.5, say = t ? n + 1 : pick(for_(114).filter((x) => x !== n + 1 && x !== n)); return { text: T('adv.tf.next', { a: esc(sn(n)), b: esc(sn(say)) }), ok: t, ex: T('adv.fb.next', { a: esc(sn(n)), b: esc(sn(n + 1)) }) }; },
     word() { const w = pick(D.WORDS), i = ADV.lang() === 'bn' ? 2 : 1, t = Math.random() < 0.5, say = t ? w[i] : pick(D.WORDS.filter((x) => x !== w))[i]; return { ar: w[0], tr: wtrHtml(w[0]), text: T('adv.tf.word', { m: esc(say) }), ok: t, ex: T('adv.fb.word', { ar: w[0] + (wtr(w[0]) ? ' (' + wtr(w[0]) + ')' : ''), m: esc(w[i]) }) }; },
@@ -36,7 +36,7 @@
   };
   function for_(n) { return Array.from({ length: n }, (_, i) => i + 1); }
   const claim = () => claimGens[pick(['type', 'count', 'verse', 'next', 'word', 'story', 'verse', 'word'])]();
-  const claimQ = () => { const c = claim(); return { p: c.text, ar: c.ar, tr: c.tr, opts: [T('adv.true'), T('adv.false')], a: c.ok ? 0 : 1, ex: c.ex, tf: true }; };
+  const claimQ = () => { const c = claim(); return { p: c.text, ar: c.ar, sa: c.sa, tr: c.tr, opts: [T('adv.true'), T('adv.false')], a: c.ok ? 0 : 1, ex: c.ex, tf: true }; };
 
   function viewTF() { setup('tf', 'target', countOpts([8, 12, 20], 12), (v) => playTF(+readChips(v, 'count')), { noteKey: 'adv.tf.note' }); }
   function playTF(count) {
@@ -49,7 +49,7 @@
     const show = () => {
       if (!f.alive()) return; if (i >= count) { clearInterval(tm); finish(f, { id: 'adv_tf', icon: 'target', title: T('adv.tf.done'), score, stars: right >= count * 0.9 ? 3 : right >= count * 0.7 ? 2 : right >= count * 0.4 ? 1 : 0, win: right >= count * 0.4, lines: [T('adv.det.solved', { a: N(right), b: N(count) }), T('adv.sr.beststreak', { n: N(best) })], xp: right * 5 + 8, coins: right + Math.floor(best / 3), again: () => playTF(count) }); return; }
       cur = claim(); busy = false; ex.hidden = true; f.count(T('adv.q.of', { a: N(i + 1), t: N(count) }), (i / count) * 100);
-      card.className = 'adv-tfcard in'; card.style.transform = ''; card.innerHTML = `${cur.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cur.ar)}</div>${cur.tr || ''}` : ''}<p>${cur.text}</p><span class="stamp"></span>`;
+      card.className = 'adv-tfcard in'; card.style.transform = ''; card.innerHTML = `${cur.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cur.ar)}</div>${cur.tr || ''}${cur.sa ? ADV.sayRow(cur.sa[0], cur.sa[1]) : ''}` : ''}<p>${cur.text}</p><span class="stamp"></span>`;
       left = TIME; tbar.style.transition = 'none'; tbar.style.width = '100%'; void tbar.offsetWidth; tbar.style.transition = `width ${TIME}s linear`; tbar.style.width = '0%';
       clearInterval(tm); tm = setInterval(() => { if (!f.alive()) { clearInterval(tm); return; } left--; if (left <= 0) { clearInterval(tm); answer(-1, 0); } }, 1000);
     };
