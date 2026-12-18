@@ -149,16 +149,21 @@
 
   /* ---------- static chrome (header/footer) translations ---------- */
   /* navigation: every section, grouped. NAV_META: key -> [icon, colour] */
-  const NAV_META = { home: ['home', '#2fa36b'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], stories: ['book', '#8a5cc2'], review: ['again', '#2a8fcb'], practice: ['star', '#f2800f'], profile: ['user', 'var(--green)'], shop: ['bag', '#d9468f'], about: ['info', '#6f5fd6'], play: ['play', '#2a8fcb'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'] };
-  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : T('nav.' + k));
-  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'];
+  const NAV_META = { home: ['home', '#2fa36b'], daily: ['calendar', '#e0574a'], general: ['target', '#2a8fcb'], next: ['next', '#6f5fd6'], match: ['trophy', '#d08a0c'], jackpot: ['bolt', '#e0574a'], surah: ['book', 'var(--green)'], complete: ['puzzle', '#d9468f'], order: ['shuffle', '#2a8fcb'], vnum: ['hash', '#d08a0c'], makki: ['globe', '#1f9a8a'], facts: ['bulb', '#e08a1a'], fillaudio: ['headphones', '#6f5fd6'], listen: ['speaker', '#d9468f'], stories: ['book', '#8a5cc2'], review: ['again', '#2a8fcb'], practice: ['star', '#f2800f'], profile: ['user', 'var(--green)'], shop: ['bag', '#d9468f'], about: ['info', '#6f5fd6'], play: ['play', '#2a8fcb'], learn: ['layers', '#2a8fcb'], juz: ['juz', '#d08a0c'], memo: ['brain', '#d9468f'], duel: ['duel', '#e0574a'], kids: ['smile', '#e08a1a'],
+    detective: ['chart', '#6f5fd6'], escape: ['lock', '#e0574a'], boss: ['crown', '#d08a0c'], treasure: ['globe', '#1f9a8a'], garden: ['sparkles', '#2fa36b'], chain: ['layers', '#8a5cc2'], cloud: ['sparkles', '#2a8fcb'],
+    tf: ['target', '#2a8fcb'], speaker: ['smile', '#d9468f'], meaning: ['brain', '#e08a1a'], puzzle: ['puzzle', '#d9468f'], timeline: ['layers', '#6f5fd6'], speed: ['bolt', '#e0574a'], story: ['calendar', '#1f9a8a'] };
+  const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : NAV_ADV.includes(k) ? T('m.adv.' + k + '.title') : T('nav.' + k));
+  const NAV_ADVENTURES = ['detective', 'escape', 'boss', 'treasure', 'garden', 'chain', 'cloud'], NAV_QUIZ_TYPES = ['tf', 'speaker', 'meaning', 'puzzle', 'timeline', 'speed', 'story'], NAV_ADV = NAV_ADVENTURES.concat(NAV_QUIZ_TYPES);
+  const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'].concat(NAV_ADV);
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
   function buildNav() {
     const nav = $('#nav'); if (!nav) return;
     const active = document.body.dataset.view || '';
     nav.innerHTML = `${navLink('home')}${navLink('daily')}${navLink('practice')}
       <div class="nav-group"><button type="button" class="nav-btn" id="nav-play" aria-expanded="false" aria-haspopup="true" style="--nc:${NAV_META.play[1]}">${ic('play')}<span>${esc(T('nav.play'))}</span>${ic('arrow', 'caret')}</button>
-        <div class="nav-panel" id="nav-panel">${NAV_PLAY.map(navLink).join('')}</div></div>
+        <div class="nav-panel" id="nav-panel">${NAV_PLAY.filter((k) => !NAV_ADV.includes(k)).map(navLink).join('')}
+          <h4 class="nav-sec">${ic('sparkles')} ${esc(T('adv.home.adventures'))}</h4>${NAV_ADVENTURES.map(navLink).join('')}
+          <h4 class="nav-sec">${ic('puzzle')} ${esc(T('adv.home.quizzes'))}</h4>${NAV_QUIZ_TYPES.map(navLink).join('')}</div></div>
       ${navLink('shop')}${navLink('about')}`;
     $$('.nav a').forEach((a) => { a.title = NAV_LABEL(a.dataset.nav); a.classList.toggle('active', a.dataset.nav === active); a.addEventListener('click', () => { document.body.classList.remove('nav-open'); nav.classList.remove('play-open'); }); });
     const btn = $('#nav-play'); btn.onclick = (e) => { e.stopPropagation(); const o = nav.classList.toggle('play-open'); btn.setAttribute('aria-expanded', o); };
