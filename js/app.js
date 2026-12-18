@@ -263,12 +263,14 @@
   /* Adventure modes and extra quiz types (js/adventure.js, js/quiztypes.js) */
   const ADV_MODES = [['detective', 'chart'], ['escape', 'lock'], ['boss', 'crown'], ['treasure', 'globe'], ['garden', 'sparkles'], ['chain', 'layers'], ['cloud', 'sparkles']];
   const ADV_QUIZ = [['tf', 'target'], ['speaker', 'smile'], ['meaning', 'brain'], ['puzzle', 'puzzle'], ['timeline', 'layers'], ['speed', 'bolt'], ['story', 'calendar']];
-  function advHome() {
-    if (!G.ADVART) return '';
-    const card = ([k, icon]) => modeCard({ href: '#/' + k, cls: 'm-adv m-adv-' + k, icon, k: 'adv.' + k, bestKey: 'adv_' + k });
-    return `<section class="modes adv-home"><h2 class="sec-title">${ic('sparkles')} ${T('adv.home.adventures')}</h2><div class="mode-grid mini">${ADV_MODES.map(card).join('')}</div></section>
-      <section class="modes adv-home"><h2 class="sec-title">${ic('puzzle')} ${T('adv.home.quizzes')}</h2><div class="mode-grid mini">${ADV_QUIZ.map(card).join('')}</div></section>`;
+  /* collapsible home groups; open/closed state is remembered on this device */
+  let homeOpen = {}; try { homeOpen = JSON.parse(localStorage.getItem('gtv.homeopen') || '{}') || {}; } catch (e) { homeOpen = {}; }
+  function group(id, icon, titleKey, cards, openDefault, cls) {
+    const open = id in homeOpen ? homeOpen[id] : openDefault;
+    return `<details class="home-group" data-gid="${id}"${open ? ' open' : ''}><summary class="sec-title"><span class="hg-ic">${ic(icon)}</span><span class="hg-t">${T(titleKey)}</span><span class="hg-n">${N(cards.length)}</span><span class="hg-chev">${ic('next')}</span></summary>
+      <div class="mode-grid ${cls || 'mini'}">${cards.join('')}</div></details>`;
   }
+  function advCards(list) { return G.ADVART ? list.map(([k, icon]) => modeCard({ href: '#/' + k, cls: 'm-adv m-adv-' + k, icon, k: 'adv.' + k, bestKey: 'adv_' + k })) : []; }
   function viewHome() {
     const v = h(`<div class="home">
       <section class="hero">
@@ -280,41 +282,34 @@
       </section>
       <section class="modes">
         ${dailyBanner()}
-        <h2 class="sec-title">${ic('target')} ${T('home.choose')}</h2>
-        <div class="mode-grid">
-          ${modeCard({ href: '#/general', cls: 'm-general', icon: 'target', k: 'general', bestKey: 'general' })}
-          ${modeCard({ href: '#/next', cls: 'm-next', icon: 'next', k: 'next', bestKey: 'next' })}
-          ${modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' })}
-          ${modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' })}
-          ${modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })}
-        </div>
-        <h2 class="sec-title">${ic('puzzle')} ${T('home.more')}</h2>
-        <div class="mode-grid mini">
-          ${modeCard({ href: '#/order', cls: 'm-order', icon: 'shuffle', k: 'order', bestKey: 'order' })}
-          ${modeCard({ href: '#/vnum', cls: 'm-vnum', icon: 'hash', k: 'vnum', bestKey: 'vnum' })}
-          ${modeCard({ href: '#/makki', cls: 'm-makki', icon: 'globe', k: 'makki', bestKey: 'makki' })}
-          ${modeCard({ href: '#/facts', cls: 'm-facts', icon: 'bulb', k: 'facts', bestKey: 'facts' })}
-          ${modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' })}
-          ${modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' })}
-          ${modeCard({ href: '#/stories', cls: 'm-stories', icon: 'book', k: 'stories', bestKey: 'stories' })}
-        </div>
-        <h2 class="sec-title">${ic('layers')} ${T('home.s3')}</h2>
-        <div class="mode-grid mini">
-          ${modeCard({ href: '#/learn', cls: 'm-learn', icon: 'layers', k: 'learn', foot: T('learn.known', { n: Object.keys(PR.st.learn).length }) })}
-          ${modeCard({ href: '#/juz', cls: 'm-juz', icon: 'juz', k: 'juz', bestKey: 'juz' })}
-          ${modeCard({ href: '#/memo', cls: 'm-memo', icon: 'brain', k: 'memo', foot: PR.memDue().length ? T('memo.due', { n: PR.memDue().length }) : null })}
-          ${modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' })}
-          ${modeCard({ href: '#/kids', cls: 'm-kids', icon: 'smile', k: 'kids', bestKey: 'kids' })}
-        </div>
-        <h2 class="sec-title">${ic('cap')} ${T('home.train')}</h2>
-        <div class="mode-grid mini">
-          ${modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' })}
-          ${modeCard({ href: '#/review', cls: 'm-review', icon: 'again', k: 'review', foot: PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none') })}
-          ${modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b> · ${GTV.TITLES.titleOf(PR.levelInfo().level, I18N.lang)}` })}
-          ${modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })}
-        </div>
+        ${group('quiz', 'target', 'home.choose', [
+          modeCard({ href: '#/general', cls: 'm-general', icon: 'target', k: 'general', bestKey: 'general' }),
+          modeCard({ href: '#/next', cls: 'm-next', icon: 'next', k: 'next', bestKey: 'next' }),
+          modeCard({ href: '#/match', cls: 'm-match', icon: 'trophy', k: 'match', bestKey: 'match' }),
+          modeCard({ href: '#/jackpot', cls: 'm-jackpot', icon: 'bolt', k: 'jackpot', bestKey: 'jackpot' }),
+          modeCard({ href: '#/surah', cls: 'm-surah', icon: 'book', k: 'surah', bestKey: 'surah' })], true, '')}
+        ${group('more', 'puzzle', 'home.more', [
+          modeCard({ href: '#/order', cls: 'm-order', icon: 'shuffle', k: 'order', bestKey: 'order' }),
+          modeCard({ href: '#/vnum', cls: 'm-vnum', icon: 'hash', k: 'vnum', bestKey: 'vnum' }),
+          modeCard({ href: '#/makki', cls: 'm-makki', icon: 'globe', k: 'makki', bestKey: 'makki' }),
+          modeCard({ href: '#/facts', cls: 'm-facts', icon: 'bulb', k: 'facts', bestKey: 'facts' }),
+          modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' }),
+          modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' }),
+          modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' }),
+          modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' }),
+          ...advCards(ADV_QUIZ)], false)}
+        ${advCards(ADV_MODES).length ? group('adv', 'sparkles', 'adv.home.adventures', advCards(ADV_MODES), false) : ''}
+        ${group('learn', 'layers', 'home.s3', [
+          modeCard({ href: '#/learn', cls: 'm-learn', icon: 'layers', k: 'learn', foot: T('learn.known', { n: Object.keys(PR.st.learn).length }) }),
+          modeCard({ href: '#/juz', cls: 'm-juz', icon: 'juz', k: 'juz', bestKey: 'juz' }),
+          modeCard({ href: '#/memo', cls: 'm-memo', icon: 'brain', k: 'memo', foot: PR.memDue().length ? T('memo.due', { n: PR.memDue().length }) : null }),
+          modeCard({ href: '#/stories', cls: 'm-stories', icon: 'book', k: 'stories', bestKey: 'stories' }),
+          modeCard({ href: '#/kids', cls: 'm-kids', icon: 'smile', k: 'kids', bestKey: 'kids' }),
+          modeCard({ href: '#/review', cls: 'm-review', icon: 'again', k: 'review', foot: PR.mistakes().length ? T('review.count', { n: PR.mistakes().length }) : T('review.none') })], false)}
+        ${group('me', 'cap', 'home.train', [
+          modeCard({ href: '#/profile', cls: 'm-profile', icon: 'chart', k: 'profile', foot: `${T('lvl')} <b>${N(PR.levelInfo().level)}</b> · ${GTV.TITLES.titleOf(PR.levelInfo().level, I18N.lang)}` }),
+          modeCard({ href: '#/shop', cls: 'm-shop', icon: 'bag', k: 'shop', foot: `${ic('coin')} <b>${N(PR.st.coins)}</b>` })], true)}
       </section>
-      ${advHome()}
       <section class="how">
         <h2 class="sec-title">${ic('bulb')} ${T('how.title')}</h2>
         <ol class="steps">
@@ -324,6 +319,7 @@
         </ol>
       </section>
     </div>`);
+    v.addEventListener('toggle', (e) => { const d = e.target.closest && e.target.closest('.home-group'); if (!d) return; homeOpen[d.dataset.gid] = d.open; try { localStorage.setItem('gtv.homeopen', JSON.stringify(homeOpen)); } catch (er) {} }, true);
     setView(v, 'home');
   }
 

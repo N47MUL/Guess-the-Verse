@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const en = {
-    'adv.home.adventures': 'Adventures', 'adv.home.quizzes': 'More quiz types', 'adv.eyebrow.adventure': 'Adventure', 'adv.eyebrow.quiz': 'Quiz type',
+    'adv.home.adventures': 'Adventures', 'adv.home.quizzes': 'Brain Games', 'home.more': 'Brain Games', 'home.train': 'My progress & shop', 'home.s3': 'Learn & practise', 'adv.eyebrow.adventure': 'Adventure', 'adv.eyebrow.quiz': 'Quiz type',
     'adv.points': 'points', 'adv.newbest': 'New best!', 'adv.xp': 'XP', 'adv.finish': 'Finish', 'adv.true': 'True', 'adv.false': 'False', 'adv.makki': 'Makkah (Makki)', 'adv.madani': 'Madinah (Madani)',
     'adv.q.of': 'Question {a} of {t}', 'adv.case': 'Case {n}/{t}', 'adv.lvl': 'Level {n}',
     /* card titles */
@@ -69,7 +69,7 @@
     'adv.story.part': 'Part {a} of {t}', 'adv.story.toquiz': 'Start the questions', 'adv.story.q1': 'What happened first in this story?', 'adv.story.q2': 'What happened right after this?', 'adv.story.q3': 'Which Surah tells the story of {who}?', 'adv.story.fb1': 'It began with: {e}', 'adv.story.fb2': 'Next: {e}', 'adv.story.fb3': 'Read it in Surah {s}.', 'adv.story.end': 'Story complete', 'adv.story.again.note': 'Replay finished. Come back tomorrow for a new story!',
   };
   const bn = {
-    'adv.home.adventures': 'অ্যাডভেঞ্চার', 'adv.home.quizzes': 'আরও কুইজের ধরন', 'adv.eyebrow.adventure': 'অ্যাডভেঞ্চার', 'adv.eyebrow.quiz': 'কুইজের ধরন',
+    'adv.home.adventures': 'অ্যাডভেঞ্চার', 'adv.home.quizzes': 'ব্রেইন গেমস', 'home.more': 'ব্রেইন গেমস', 'home.train': 'আমার অগ্রগতি ও শপ', 'home.s3': 'শিখুন ও অনুশীলন', 'adv.eyebrow.adventure': 'অ্যাডভেঞ্চার', 'adv.eyebrow.quiz': 'কুইজের ধরন',
     'adv.points': 'পয়েন্ট', 'adv.newbest': 'নতুন সেরা!', 'adv.xp': 'এক্সপি', 'adv.finish': 'শেষ করুন', 'adv.true': 'সত্য', 'adv.false': 'মিথ্যা', 'adv.makki': 'মক্কা (মাক্কী)', 'adv.madani': 'মদিনা (মাদানী)',
     'adv.q.of': 'প্রশ্ন {a}/{t}', 'adv.case': 'কেস {n}/{t}', 'adv.lvl': 'লেভেল {n}',
     'm.adv.detective.tag': 'অ্যাডভেঞ্চার', 'm.adv.detective.title': 'রহস্যময় আয়াতের গোয়েন্দা', 'm.adv.detective.sub': 'একে একে সূত্র আসবে। কম সূত্রে সূরা খুঁজে বের করুন।',
