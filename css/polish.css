@@ -143,3 +143,30 @@ html[data-theme="mono"] #btn-theme, html[data-theme="mono"] #btn-settings, html[
   .opt > *, .o-main { min-width: 0; overflow-wrap: anywhere; }
   .options > * { min-width: 0; }
 }
+
+/* phones: the verse card takes all the height the answer cards don't need, so nothing has to scroll or shrink needlessly */
+@media (max-width: 899px) {
+  .qwrap .qcard, .qwrap.kind-nextverse .qcard, .jackpot .qcard { max-height: none; flex: 1 1 0; min-height: 0; }
+  .qwrap .options, .qwrap .options.grid2, .qwrap .options.stack, .qwrap .options.fit { flex: 0 1 auto; max-height: 62%; }
+}
+/* phones: the answer feedback sits in the layout (not over the options), so the verse never gets squeezed or scrolls after answering */
+@media (max-width: 899px) {
+  .qwrap .feedback { position: static; flex: none; box-shadow: var(--shadow-s); }
+  .qwrap.is-answered .options { padding-bottom: 0; }
+}
+/* short phones: keep a readable verse area; the answer cards scale down (js/fit.js) before the verse is squeezed out */
+@media (max-width: 899px) {
+  .qwrap .qcard { min-height: 128px; }
+  .qwrap .options, .qwrap .options.grid2, .qwrap .options.stack, .qwrap .options.fit { max-height: none; flex: 0 1 auto; min-height: 0; }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  .qwrap.is-answered .qcard .prompt, .qwrap.is-answered .qcard .cfoot { display: none; }
+}
+
+/* Order the Verses: tighter cards on short screens so the list and the Check button fit without scrolling */
+@media (max-height: 860px) {
+  .ord { gap: .4rem; } .ord-list { gap: .35rem; } .ord-card { padding: .35rem .6rem; gap: .5rem; } .ord-n { width: 1.7rem; height: 1.7rem; }
+  .ord-body { gap: .1rem; } .ord-body .o-arv { font-size: 1.15rem; line-height: 1.7; } .ord-mean { font-size: .8rem; line-height: 1.35; } .ord-tip { font-size: .85rem; }
+  .ord-actions .btn { min-height: 38px; padding-top: .3rem; padding-bottom: .3rem; }
+}
+@media (max-height: 700px) { .ord-mean, .ord-body .o-tr { display: none; } }
