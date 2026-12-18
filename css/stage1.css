@@ -173,10 +173,10 @@ html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dar
 .nav a.active, .nav-group.has-active > .nav-btn { background: color-mix(in srgb, var(--nc) 14%, var(--card)); color: var(--ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--nc) 55%, transparent); }
 .nav a.active svg:not(.caret), .nav-group.has-active > .nav-btn svg:not(.caret) { background: var(--nc); color: #fff; }
 .nav .caret { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .2s; }
-.nav.play-open .caret { transform: rotate(-90deg); }
+.nav-group.open .caret { transform: rotate(-90deg); }
 .nav-group { position: relative; }
 .nav-panel { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 60; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: .6rem; box-shadow: var(--shadow); grid-template-columns: repeat(3, minmax(170px, 1fr)); gap: .2rem; width: max-content; max-width: 94vw; }
-.nav.play-open .nav-panel { display: grid; animation: fade-in .18s; }
+.nav-group.open > .nav-panel { display: grid; animation: fade-in .18s; }
 .nav-panel a { padding: .4rem .6rem .4rem .4rem; }
 @media (min-width: 881px) and (max-width: 1180px) { .nav a, .nav-btn { padding: .3rem .5rem .3rem .3rem; font-size: .88rem; } .nav-panel { left: auto; right: -120px; transform: none; grid-template-columns: repeat(2, minmax(170px, 1fr)); } }
 @media (max-width: 880px) {
