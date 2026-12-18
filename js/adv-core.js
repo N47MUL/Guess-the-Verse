@@ -55,6 +55,8 @@
       <div class="row center">${again ? `<button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button>` : ''}<a class="btn big ghost" href="#/">${UI.ICON.home} ${T('res.home')}</a></div></div>`);
     f.stage.replaceChildren(v);
     f.count('', 100);
+    G.quitOK = true;                                  // the game is over: Home, nav links and the Back button must leave without the Quit prompt
+    const q = f.shell.querySelector('[data-act="quit"]'); if (q) { q.removeAttribute('data-act'); q.hidden = true; }
     const a = $('[data-again]', v); if (a) a.onclick = again;
     return r;
   }
