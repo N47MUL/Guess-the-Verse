@@ -57,7 +57,7 @@
         <p class="muted center" data-until>${ic('clock')} ${untilMidnight()}</p>
         <div class="row center"><button class="btn primary big" id="share">${ic('share')} ${T('share.btn')}</button><a class="btn big ghost" href="#/">${ICON.home} ${T('res.home')}</a></div></div>`;
     } else {
-      body = `<ul class="daily-plan">${[['target', 'daily.q1'], ['puzzle', 'daily.q2'], ['target', 'daily.q3'], ['next', 'daily.q4'], ['puzzle', 'daily.q5']].map(([i, k], n) => `<li><span class="si">${N(n + 1)}</span>${ic(i)}<span>${T(k)}</span></li>`).join('')}</ul>
+      body = `<ul class="daily-plan">${E.DAILY_PLAN.map(([k, i], n) => `<li><span class="si">${N(n + 1)}</span>${ic(i)}<span>${T('daily.k.' + k)}</span></li>`).join('')}</ul>
         <p class="note">${ic('info')} <span>${T('daily.note', { c: N(PR.CFG.dailyPerCorrect), d: N(PR.CFG.dailyDone) })}</span></p>
         ${d.atRisk ? `<p class="note warn">${ICON.flame} <span>${T('daily.risk', { n: N(d.streak) })}</span></p>` : ''}
         <div class="setup-grid one">${reciterSelect()}</div>
@@ -71,7 +71,7 @@
     } else {
       $('#go', v).onclick = () => {
         const date = PR.today(), qs = E.dailyQuiz(date);
-        if (qs.length < 5) { toast(T('s.err')); return; }
+        if (qs.length < 8) { toast(T('s.err')); return; }
         startSession({ mode: 'daily', icon: 'calendar', labelKey: 'daily.title', bestKey: 'daily', date, rounds: [{ questions: qs, mult: 1, lifelines: 0 }] });
       };
     }

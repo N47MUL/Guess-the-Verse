@@ -66,7 +66,6 @@
   const pad = (n) => String(n).padStart(2, '0');
   const dstr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => dstr(new Date());
-  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dstr(d); };
 
   /* ---------- levels ---------- */
   const need = (L) => 80 + 40 * (L - 1);                 // XP from level L to L+1
@@ -135,7 +134,7 @@
     if (mode === 'daily') {
       if (!st.daily[d]) {
         const ds = st.dstreak;
-        ds.count = ds.last === yesterday() ? ds.count + 1 : 1; ds.last = d; ds.best = Math.max(ds.best, ds.count);
+        st.daily[d] = true; ds.count = streakFrom(st.daily, d); ds.last = d; ds.best = Math.max(ds.best, ds.count);
         rw.coins = right * CFG.dailyPerCorrect + CFG.dailyDone + Math.min(ds.count, CFG.dailyStreakMax) * CFG.dailyStreakStep;
         st.daily[d] = { score: sess.score, correct: right, total: n, coins: rw.coins, xp: rw.xp };
         rw.dailyStreak = ds.count;
@@ -187,9 +186,17 @@
   const duelDone = () => { st.stats.duels++; const ach = []; unlock({ st, sess: null, played: 0 }, ach); save(); return { xp: 0, ach }; };
 
   /* ---------- daily ---------- */
+  /* The streak is counted from the history of finished days (st.daily), so it survives sync merges, clock changes and
+   * a page left open past midnight. Today not played yet: yesterday's run still counts and is "at risk" until tonight. */
+  const prevDay = (ds) => { const [y, m, d] = ds.split('-').map(Number); return dstr(new Date(y, m - 1, d - 1)); };
+  function streakFrom(daily, from) {
+    let n = 0, c = from; while (daily[c]) { n++; c = prevDay(c); } return n;
+  }
   function dailyStatus() {
-    const d = today(), ds = st.dstreak, alive = ds.last === d || ds.last === yesterday();
-    return { date: d, done: !!st.daily[d], result: st.daily[d] || null, streak: alive ? ds.count : 0, best: ds.best, atRisk: alive && ds.last !== d };
+    const d = today(), done = !!st.daily[d], run = streakFrom(st.daily, done ? d : prevDay(d));
+    const streak = run;
+    const best = Math.max(st.dstreak.best, streak);
+    return { date: d, done, result: st.daily[d] || null, streak, best, atRisk: !done && streak > 0 };
   }
 
   /* ---------- shop ---------- */
