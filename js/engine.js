@@ -38,17 +38,31 @@
   G.uniqueCount = V.filter(uniqueToSurah).length;
 
   const EASY_S = new Set([1, 18, 36, 55, 56, 67, ...Array.from({ length: 37 }, (_, i) => 78 + i)]);
-  const FAMOUS = ['2:255', '2:285', '2:286', '3:185', '24:35', '59:22', '59:23', '59:24', '17:23', '23:1', '18:1', '18:10', '36:58', '55:13', '56:1', '67:1', '1:2', '1:5', '1:6', '2:152', '2:153', '3:26', '33:56', '112:1', '94:5', '94:6', '2:186', '39:53', '13:28', '65:3'];
+  const FAMOUS = ['2:255', '2:285', '2:286', '3:185', '24:35', '59:22', '59:23', '59:24', '17:23', '23:1', '18:1', '18:10', '36:58', '55:13', '56:1', '67:1', '1:2', '1:5', '1:6', '2:152', '2:153', '3:26', '33:56', '112:1', '94:5', '94:6', '2:186', '39:53', '13:28', '65:3',
+    '2:1', '2:2', '2:45', '2:156', '2:177', '2:183', '2:195', '2:216', '2:256', '2:261', '2:286', '3:8', '3:103', '3:133', '3:139', '3:159', '3:173', '4:1', '4:36', '4:58', '4:135', '5:3', '5:8', '5:32', '6:59', '6:162', '7:23', '7:56', '7:180', '8:2', '8:46', '9:40', '9:51', '9:128', '10:62', '11:114', '12:4', '12:53', '12:86', '13:11', '14:7', '14:40', '15:9', '16:90', '16:125', '17:1', '17:9', '17:36', '17:81', '17:110', '18:46', '18:109', '19:4', '19:96', '20:14', '20:25', '20:114', '21:30', '21:87', '21:107', '22:77', '23:14', '23:115', '24:22', '24:30', '25:63', '25:74', '26:80', '27:30', '28:77', '29:45', '29:69', '30:21', '31:13', '31:18', '32:17', '33:21', '33:70', '34:28', '35:28', '36:82', '37:102', '38:29', '39:10', '39:23', '40:60', '41:34', '42:11', '42:38', '43:36', '44:3', '45:23', '46:15', '47:7', '48:29', '49:10', '49:13', '50:16', '51:56', '52:48', '53:39', '54:17', '57:3', '57:20', '58:11', '60:8', '61:4', '62:9', '63:9', '64:11', '65:2', '66:6', '68:4', '69:1', '70:5', '71:10', '72:1', '73:20', '74:1', '75:36', '76:9', '77:15', '78:1', '79:40', '80:1', '81:1', '82:6', '83:1', '84:6', '85:1', '86:1', '87:1', '88:17', '89:27', '90:4', '91:9', '92:5', '93:3', '95:4', '96:1', '97:1', '98:5', '99:7', '100:1', '101:1', '102:1', '103:1', '104:1', '105:1', '106:1', '107:1', '108:1', '109:1', '110:1', '111:1', '112:2', '113:1', '114:1'];
   const famousVerses = FAMOUS.map((k) => { const [s, a] = k.split(':').map(Number); return V.find((v) => v.s === s && v.a === a); }).filter((v) => v && uniqueToSurah(v));
 
   const POOLS = {};
   function buildPool(filter) { return V.filter((v) => v.w >= 3 && uniqueToSurah(v) && filter(v)); }
   POOLS.easy = buildPool((v) => EASY_S.has(v.s) && v.w <= 22).concat(famousVerses.filter((v) => v.w > 22 || true));
-  POOLS.medium = buildPool((v) => v.s >= 12 && v.s <= 77 && !EASY_S.has(v.s) && v.w <= 30);
+  POOLS.medium = buildPool((v) => v.s >= 2 && !EASY_S.has(v.s) && v.w >= 4 && v.w <= 30);
   POOLS.hard = buildPool((v) => v.s >= 2 && v.w >= 5 && v.w <= 40);
   POOLS.fast = buildPool((v) => v.w >= 3 && v.w <= 14);  // short verses for Jackpot
   const bySurah = (pool) => { const m = new Map(); pool.forEach((v) => { if (!m.has(v.s)) m.set(v.s, []); m.get(v.s).push(v); }); return m; };
-  const pickFromPool = (by) => { const s = pick([...by.keys()]); return pick(by.get(s)); };   // surah uniformly, then a verse
+  /* recently-seen verses (persisted) are avoided so back-to-back / same-session repeats are rare */
+  const RK = 'gtv.recentVerses', RMAX = 400;
+  let recent = []; try { recent = JSON.parse(localStorage.getItem(RK) || '[]'); } catch (e) { recent = []; }
+  const markSeen = (v) => { const k = v.s + ':' + v.a, i = recent.indexOf(k); if (i >= 0) recent.splice(i, 1); recent.push(k); if (recent.length > RMAX) recent.shift(); try { localStorage.setItem(RK, JSON.stringify(recent)); } catch (e) { /* ignore */ } };
+  const recency = (v) => { const i = recent.lastIndexOf(v.s + ':' + v.a); return i < 0 ? Infinity : recent.length - i; };
+  /* surah weighted by sqrt(verses available) so tiny surahs don't loop on the same few verses; verse = least-recently-seen of a few random draws */
+  const pickFromPool = (by) => {
+    const keys = [...by.keys()], w = keys.map((k) => Math.sqrt(by.get(k).length)); let r = Math.random() * w.reduce((a, b) => a + b, 0), si = 0;
+    for (; si < keys.length - 1 && (r -= w[si]) > 0; si++);
+    let arr = by.get(keys[si]), best = null, bestR = -1;
+    for (let t = 0; t < 4; t++) { const v = pick(arr), rr = recency(v); if (rr > bestR) { best = v; bestR = rr; } if (rr === Infinity) break; }
+    if (bestR !== Infinity && bestR < 60) { /* surah mostly seen: try another one */ const o = by.get(pick(keys)), c = pick(o); if (recency(c) > bestR) best = c; }
+    markSeen(best); return best;
+  };
   const POOL_BY = { easy: bySurah(POOLS.easy), medium: bySurah(POOLS.medium), hard: bySurah(POOLS.hard), fast: bySurah(POOLS.fast) };
 
   /* ---------- timing & scoring ---------- */
