@@ -100,17 +100,18 @@
   function playPuzzle(diff, rounds) {
     const f = frame('puzzle', T('m.adv.puzzle.title'), 'adv-pz'); let i = 0, total = 0, right = 0;
     const next = () => {
-      if (!f.alive()) return; if (i >= rounds) { finish(f, { id: 'adv_puzzle', icon: 'puzzle', title: T('adv.pz.done'), score: total, stars: right >= rounds ? 3 : right >= rounds * 0.6 ? 2 : right ? 1 : 0, win: right > 0, lines: [T('adv.det.solved', { a: N(right), b: N(rounds) })], xp: right * 10 + 6, coins: right * 3, again: () => playPuzzle(diff, rounds) }); return; }
+      if (!f.alive()) return; if (G.AUDIO) G.AUDIO.stop(); if (i >= rounds) { finish(f, { id: 'adv_puzzle', icon: 'puzzle', title: T('adv.pz.done'), score: total, stars: right >= rounds ? 3 : right >= rounds * 0.6 ? 2 : right ? 1 : 0, win: right > 0, lines: [T('adv.det.solved', { a: N(right), b: N(rounds) })], xp: right * 10 + 6, coins: right * 3, again: () => playPuzzle(diff, rounds) }); return; }
       const v = puzzleVerse(diff), ws = v.ar.split(/\s+/).filter(Boolean); let order = shuffle(ws.map((w, k) => ({ w, k }))); if (order.every((x, j) => x.w === ws[j])) order.reverse();
       let tries = 0, hint = diff !== 'hard', lockd = false; f.count(T('adv.q.of', { a: N(i + 1), t: N(rounds) }), (i / rounds) * 100);
       f.stage.innerHTML = `<div class="adv-pzref"><span class="pill">${ic('book')} <span>${esc(sn(v.s))} ${N(v.s + ':' + v.a)}</span></span></div>
+        <div data-say ${diff === 'hard' ? 'hidden' : ''}>${ADV.sayRow(v.s, v.a)}</div>
         <div class="adv-pztr ${hint ? '' : 'hid'}" data-tr><p>${esc(ADV.clip(tr(v), 200))}</p><button class="btn small ghost" data-hint>${ic('bulb')} ${T('adv.pz.hint')}</button></div>
         <p class="muted small center">${T('adv.pz.drag')}</p><div class="adv-pzrow" dir="rtl" data-row>${order.map((x, j) => `<div class="sortable-i adv-word" data-id="${x.k}" data-w="${esc(x.w)}" tabindex="0" lang="ar">${esc(x.w)}</div>`).join('')}</div>
         <div class="row center"><button class="btn primary big" data-check>${ic('check')} ${T('adv.ch.check')}</button></div><p class="adv-ex" data-msg hidden></p>`;
       const row = $('[data-row]', f.stage), msg = $('[data-msg]', f.stage), sort = sortable(row, { lock: () => lockd });
       $('[data-hint]', f.stage).onclick = (e) => { hint = true; $('[data-tr]', f.stage).classList.remove('hid'); e.target.closest('button').hidden = true; };
       if (hint) $('[data-hint]', f.stage).hidden = true;
-      const done = (okFlag) => { lockd = true; const b = $('[data-check]', f.stage); b.innerHTML = `${i + 1 >= rounds ? T('adv.finish') : T('next')} ${UI.ICON.arrow}`; b.onclick = () => { i++; next(); }; };
+      const done = (okFlag) => { lockd = true; $('[data-say]', f.stage).hidden = false; const b = $('[data-check]', f.stage); b.innerHTML = `${i + 1 >= rounds ? T('adv.finish') : T('next')} ${UI.ICON.arrow}`; b.onclick = () => { i++; next(); }; };
       $('[data-check]', f.stage).onclick = () => {
         if (lockd) return; tries++; const cur = $$('.adv-word', row).map((el) => el.dataset.w), ok = cur.every((w, j) => w === ws[j]);
         $$('.adv-word', row).forEach((el, j) => { el.classList.remove('ok', 'bad'); el.classList.add(el.dataset.w === ws[j] ? 'ok' : 'bad'); });
