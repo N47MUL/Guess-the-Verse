@@ -190,3 +190,5 @@ html[data-mode="dark"] .adv-words { background: rgba(10, 30, 45, .75); }
 .adv-tr { direction: ltr; text-align: center; font-style: italic; font-size: .85rem; line-height: 1.35; color: var(--ink-2); margin: 0 .4rem .3rem; overflow-wrap: anywhere; }
 body.no-tr .adv-tr { display: none; }
 .adv-flip-card .fr .adv-tr { font-size: .62rem; margin: 0; font-style: italic; }
+
+.adv-sayrow { display: flex; justify-content: center; margin: .2rem 0 .4rem; } .adv-say { display: inline-flex; align-items: center; gap: .35rem; } .adv-say.on { color: var(--green-d); border-color: var(--green); } .adv-say svg { width: 1.1em; height: 1.1em; }

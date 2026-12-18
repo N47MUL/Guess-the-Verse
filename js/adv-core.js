@@ -2,7 +2,7 @@
  * question bank, multiple-choice widget, drag-to-reorder helper, game frame, rewards and result screen. Exposes GTV.ADV. */
 (function (G) {
   'use strict';
-  const { ENGINE: E, PROG: PR, I18N, UI, SFX } = G;
+  const { ENGINE: E, PROG: PR, I18N, UI, SFX, AUDIO } = G;
   const { T, N, $, $$, h, esc, ic, setView, toast, modal, setBest, confetti, burstAt, store } = UI;
   const { shuffle, pick, V } = E, D = G.ADVDATA, SURAHS = G.SURAHS;
   const lang = () => I18N.lang;
@@ -26,6 +26,20 @@
   const clipAr = (t, n) => { const w = t.split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + ' …' : t; };
 
   /* ---------- persistent state of the adventure modes ---------- */
+
+  /* ---------- verse recitation button (user-initiated only, never autoplays, so it cannot give answers away) ---------- */
+  const sayBtn = (s, a) => (s && a ? `<button type="button" class="btn small ghost adv-say" data-sv="${s}" data-av="${a}" aria-label="${esc(T('play.aria'))}">${UI.ICON.play} <span>${T('learn.listen')}</span></button>` : '');
+  const sayRow = (s, a) => (s && a ? `<div class="adv-sayrow">${sayBtn(s, a)}</div>` : '');
+  if (AUDIO && !G.__advSay) {
+    G.__advSay = true;
+    const sync = () => $$('.adv-say').forEach((b) => { const on = AUDIO.playing && AUDIO.current && AUDIO.current.s === +b.dataset.sv && AUDIO.current.a === +b.dataset.av; b.classList.toggle('on', !!on); if (b.firstElementChild) b.firstElementChild.outerHTML = on ? UI.ICON.pause : UI.ICON.play; });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.adv-say'); if (!b) return;
+      if (!navigator.onLine) { toast(T('audio.err')); return; }
+      AUDIO.toggle(+b.dataset.sv, +b.dataset.av, UI.settings.reciter);
+    });
+    AUDIO.on((type) => { if (type === 'error') toast(T('audio.err')); sync(); });
+  }
   const adv = store.get('adv', {});
   const save = () => store.set('adv', adv);
 
@@ -162,7 +176,7 @@
   /* ---------- multiple-choice widget ---------- */
   function ask(host, q, { onDone, onWrong, multi = false, time = 0, onTick, noEx = false } = {}) {
     const n = q.opts.length;
-    host.innerHTML = `<div class="adv-q">${q.p ? `<p class="adv-prompt">${q.p}</p>` : ''}${q.sub ? `<div class="adv-sub">${q.sub}</div>` : ''}${q.ar ? `<div class="adv-ar ${q.word ? 'big' : ''}" lang="ar" dir="rtl">${esc(q.ar)}</div>${q.tr || ''}` : ''}
+    host.innerHTML = `<div class="adv-q">${q.p ? `<p class="adv-prompt">${q.p}</p>` : ''}${q.sub ? `<div class="adv-sub">${q.sub}</div>` : ''}${q.ar ? `<div class="adv-ar ${q.word ? 'big' : ''}" lang="ar" dir="rtl">${esc(q.ar)}</div>${q.tr || ''}${q.sa ? sayRow(q.sa[0], q.sa[1]) : q.v ? sayRow(q.v.s, q.v.a) : ''}` : ''}
       <div class="adv-opts n${n}${q.opts.some((o) => o.length > 60) ? ' long' : ''}">${q.opts.map((o, i) => `<button type="button" class="adv-opt" data-i="${i}"><i class="k">${String.fromCharCode(65 + i)}</i><span>${o}</span></button>`).join('')}</div>
       <p class="adv-ex" hidden></p></div>`;
     const btns = $$('.adv-opt', host); let done = false, left = time, tm = null;
@@ -244,5 +258,5 @@
   const hearts = (n, max = 3) => Array.from({ length: max }, (_, i) => heart(i < n)).join('');
   const timerBar = () => h('<div class="adv-timer"><i></i></div>');
 
-  G.ADV = { adv, save, frame, finish, reward, ask, bank, sortable, keywords, L, sn, tr, today, sleep, reduced, hearts, heart, timerBar, NAMEHTML, clip, clipAr, trv, wtr, wtrHtml, lang, gens, withAns, tokenizers };
+  G.ADV = { sayBtn, sayRow, adv, save, frame, finish, reward, ask, bank, sortable, keywords, L, sn, tr, today, sleep, reduced, hearts, heart, timerBar, NAMEHTML, clip, clipAr, trv, wtr, wtrHtml, lang, gens, withAns, tokenizers };
 })((window.GTV = window.GTV || {}));
