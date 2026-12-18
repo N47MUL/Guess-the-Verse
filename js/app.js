@@ -153,7 +153,7 @@
     detective: ['chart', '#6f5fd6'], escape: ['lock', '#e0574a'], boss: ['crown', '#d08a0c'], treasure: ['globe', '#1f9a8a'], garden: ['sparkles', '#2fa36b'], chain: ['layers', '#8a5cc2'], cloud: ['sparkles', '#2a8fcb'],
     tf: ['target', '#2a8fcb'], speaker: ['smile', '#d9468f'], meaning: ['brain', '#e08a1a'], puzzle: ['puzzle', '#d9468f'], timeline: ['layers', '#6f5fd6'], speed: ['bolt', '#e0574a'], story: ['calendar', '#1f9a8a'] };
   const NAV_LABEL = (k) => (['order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids'].includes(k) ? T('m.' + k + '.title') : NAV_ADV.includes(k) ? T('m.adv.' + k + '.title') : T('nav.' + k));
-  const NAV_ADVENTURES = ['detective', 'escape', 'boss', 'treasure', 'garden', 'chain', 'cloud'], NAV_QUIZ_TYPES = ['tf', 'speaker', 'meaning', 'puzzle', 'timeline', 'speed', 'story'], NAV_ADV = NAV_ADVENTURES.concat(NAV_QUIZ_TYPES);
+  const NAV_ADVENTURES = ['detective', 'escape', 'boss', 'treasure', 'garden', 'chain', 'cloud'], NAV_QUIZ_TYPES = ['tf', 'meaning', 'puzzle', 'speed'], NAV_ADV = NAV_ADVENTURES.concat(NAV_QUIZ_TYPES);
   const NAV_PLAY = ['general', 'next', 'match', 'jackpot', 'surah', 'complete', 'order', 'vnum', 'makki', 'facts', 'fillaudio', 'listen', 'stories', 'learn', 'juz', 'memo', 'duel', 'kids', 'review'].concat(NAV_ADV);
   const navLink = (k) => `<a href="#/${k === 'home' ? '' : k}" data-nav="${k}" style="--nc:${NAV_META[k][1]}">${ic(NAV_META[k][0])}<span>${esc(NAV_LABEL(k))}</span></a>`;
   function buildNav() {
@@ -262,7 +262,7 @@
   const orbit = [['6%', '14%', 34, 'var(--green-2)', 7, 28], ['88%', '10%', 26, '#8fdcf0', 8, 22], ['14%', '70%', 22, '#f6d57a', 6, 34], ['82%', '66%', 38, '#c4b9f7', 9, 30], ['50%', '2%', 18, '#ffb3a7', 5, 26]];
   /* Adventure modes and extra quiz types (js/adventure.js, js/quiztypes.js) */
   const ADV_MODES = [['detective', 'chart'], ['escape', 'lock'], ['boss', 'crown'], ['treasure', 'globe'], ['garden', 'sparkles'], ['chain', 'layers'], ['cloud', 'sparkles']];
-  const ADV_QUIZ = [['tf', 'target'], ['speaker', 'smile'], ['meaning', 'brain'], ['puzzle', 'puzzle'], ['timeline', 'layers'], ['speed', 'bolt'], ['story', 'calendar']];
+  const ADV_QUIZ = [['tf', 'target'], ['meaning', 'brain'], ['puzzle', 'puzzle'], ['speed', 'bolt']];
   function advHome() {
     if (!G.ADVART) return '';
     const card = ([k, icon]) => modeCard({ href: '#/' + k, cls: 'm-adv m-adv-' + k, icon, k: 'adv.' + k, bestKey: 'adv_' + k });
