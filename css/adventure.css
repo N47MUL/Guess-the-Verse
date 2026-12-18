@@ -186,3 +186,7 @@ html[data-mode="dark"] .adv-words { background: rgba(10, 30, 45, .75); }
 .m-adv-detective { --acc: #6f5fd6; --tint: #e9e5fb; } .m-adv-escape { --acc: #a86b2d; --tint: #f6e6d2; } .m-adv-boss { --acc: #3a9a48; --tint: #def5e0; } .m-adv-treasure { --acc: #d08a0c; --tint: #fff1cc; }
 .m-adv-garden { --acc: #e0568b; --tint: #fde4ee; } .m-adv-chain { --acc: #9a6bd6; --tint: #efe5fb; } .m-adv-cloud { --acc: #2a8fcb; --tint: #dff1fb; } .m-adv-tf { --acc: #22a861; --tint: #dcf7e8; }
 .m-adv-speaker { --acc: #e0a82e; --tint: #fff3c9; } .m-adv-meaning { --acc: #d9468f; --tint: #fde3f0; } .m-adv-puzzle { --acc: #2a8fcb; --tint: #dff1fb; } .m-adv-timeline { --acc: #c98a14; --tint: #fff0cc; } .m-adv-speed { --acc: #e8742a; --tint: #ffe9d8; } .m-adv-story { --acc: #6f5fd6; --tint: #e9e5fb; }
+/* English pronunciation (transliteration) under Arabic */
+.adv-tr { direction: ltr; text-align: center; font-style: italic; font-size: .85rem; line-height: 1.35; color: var(--ink-2); margin: 0 .4rem .3rem; overflow-wrap: anywhere; }
+body.no-tr .adv-tr { display: none; }
+.adv-flip-card .fr .adv-tr { font-size: .62rem; margin: 0; font-style: italic; }

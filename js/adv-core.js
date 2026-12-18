@@ -13,6 +13,16 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const tr = (v) => (lang() === 'bn' ? v.bn : v.en);
   const clip = (t, n) => (t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t);
+  /** English pronunciation (transliteration) line for a verse v, shown under its Arabic; `clip` = number of Arabic words shown when the verse is cut short */
+  const trv = (v, clip = 0) => {
+    if (!UI.trOn() || !v || !v.s) return ''; UI.trLine(v.s, v.a); const t = G.TR && G.TR[v.s - 1] && G.TR[v.s - 1][v.a - 1]; if (!t) return '';
+    let x = t; const aw = v.ar.split(/\s+/).length;
+    if (clip && aw > clip) { const w = t.split(/\s+/); x = w.slice(0, Math.max(1, Math.round(w.length * clip / aw))).join(' ') + ' …'; }
+    return `<div class="adv-tr" lang="en" dir="ltr">${esc(x)}</div>`;
+  };
+  /** pronunciation of a single Arabic word from the vocabulary table, or '' */
+  const wtr = (ar) => { const w = D.WORDS.find((x) => x[0] === ar); return w && w[3] && UI.trOn() ? w[3] : ''; };
+  const wtrHtml = (ar) => { const t = wtr(ar); return t ? `<div class="adv-tr" lang="en" dir="ltr">${esc(t)}</div>` : ''; };
   const clipAr = (t, n) => { const w = t.split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + ' …' : t; };
 
   /* ---------- persistent state of the adventure modes ---------- */
@@ -42,7 +52,7 @@
   }
 
   /* ---------- finish screen: stars, score, rewards, play again ---------- */
-  function finish(f, { id, icon, title, score, stars, lines = [], xp = 0, coins = 0, again, extraHtml = '', win = true }) {
+  function finish(f, { id, icon, title, score, stars, lines = [], xp = 0, coins = 0, again, extraHtml = '', win = true, next }) {
     const r = (xp || coins) ? reward(xp, coins) : null;
     const nb = id ? setBest(id, score) : false;
     if (win) { SFX.fanfare(); confetti(80); }
@@ -52,10 +62,16 @@
       <p class="adv-score"><b>${N(score)}</b> ${T('adv.points')}${nb ? ` <span class="adv-newbest">${T('adv.newbest')}</span>` : ''}</p>
       ${lines.length ? `<ul class="adv-lines">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}${extraHtml}
       <p class="adv-rw">${xp ? `<span>+${N(xp)} ${T('adv.xp')}</span>` : ''}${coins ? `<span>${ic('coin')} +${N(coins)}</span>` : ''}</p>
-      <div class="row center">${again ? `<button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button>` : ''}<a class="btn big ghost" href="#/">${UI.ICON.home} ${T('res.home')}</a></div></div>`);
+      <div class="row center">${next ? `<button class="btn primary big" data-next>${UI.ICON.arrow} <span>${esc(next.label)}</span></button>` : ''}${again ? `<button class="btn primary big" data-again>${ic('again')} ${T('res.again')}</button>` : ''}<a class="btn big ghost" href="#/">${UI.ICON.home} ${T('res.home')}</a></div></div>`);
     f.stage.replaceChildren(v);
     f.count('', 100);
     const a = $('[data-again]', v); if (a) a.onclick = again;
+    const nx = $('[data-next]', v);
+    if (nx && next) {   /* auto-continue: count down, then go; a tap goes at once; leaving the screen cancels it */
+      let left = next.secs || 4, tm = null; const go = () => { clearInterval(tm); if (f.alive()) next.go(); };
+      const tick = () => { if (!f.alive()) { clearInterval(tm); return; } $('span', nx).textContent = next.text(left); if (left-- <= 0) go(); };
+      nx.onclick = go; tick(); tm = setInterval(tick, 1000);
+    }
     return r;
   }
 
@@ -98,13 +114,13 @@
       const by = E.POOL_BY[d === 'hard' ? 'hard' : d === 'medium' ? 'medium' : 'easy']; let v, g = 0;
       do { v = E.pickFromPool(by); } while ((v.w > 24 || v.w < 3) && ++g < 30);
       const pool = d === 'easy' ? [...E.EASY_S] : Array.from({ length: 114 }, (_, i) => i + 1), o = withAns(v.s, distinctSurahs(v.s, pool));
-      return { k: 'surah', key: `${v.s}:${v.a}`, p: T('adv.q.surah'), ar: clipAr(v.ar, 20), opts: o.opts.map(NAMEHTML), a: o.a, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }), v };
+      return { k: 'surah', key: `${v.s}:${v.a}`, p: T('adv.q.surah'), ar: clipAr(v.ar, 20), tr: trv(v, 20), opts: o.opts.map(NAMEHTML), a: o.a, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }), v };
     },
     meaning() {
       const by = E.POOL_BY.fast; let v = E.pickFromPool(by), g = 0; while (tr(v).length > 120 && g++ < 20) v = E.pickFromPool(by);
       const others = []; let k = 0; while (others.length < 3 && k++ < 40) { const o = E.pickFromPool(by); if (o.s !== v.s && !others.includes(tr(o)) && tr(o).length < 130) others.push(tr(o)); }
       const o = withAns(tr(v), others);
-      return { k: 'meaning', key: `${v.s}:${v.a}`, p: T('adv.q.meaning'), ar: v.ar, opts: o.opts.map(esc), a: o.a, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }), v };
+      return { k: 'meaning', key: `${v.s}:${v.a}`, p: T('adv.q.meaning'), ar: v.ar, tr: trv(v), opts: o.opts.map(esc), a: o.a, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }), v };
     },
     type() {
       const n = pick(D.FAMOUS_SURAHS), mk = SURAHS[n - 1].type === 'meccan';
@@ -121,7 +137,7 @@
     },
     word() {
       const w = pick(D.WORDS), idx = lang() === 'bn' ? 2 : 1, o = withAns(w[idx], shuffle(D.WORDS.filter((x) => x !== w)).slice(0, 3).map((x) => x[idx]));
-      return { k: 'word', key: 'w' + w[0], p: T('adv.q.word'), ar: w[0], opts: o.opts.map(esc), a: o.a, ex: T('adv.fb.word', { ar: w[0], m: esc(w[idx]) }), word: true };
+      return { k: 'word', key: 'w' + w[0], p: T('adv.q.word'), ar: w[0], tr: wtrHtml(w[0]), opts: o.opts.map(esc), a: o.a, ex: T('adv.fb.word', { ar: w[0] + (wtr(w[0]) ? ' (' + wtr(w[0]) + ')' : ''), m: esc(w[idx]) }), word: true };
     },
     story() {
       const c = pick(D.CHAINS), e = pick(c.ev), others = shuffle(D.CHAINS.filter((x) => x !== c)).slice(0, 3).map((x) => L(x.who)), o = withAns(L(c.who), others);
@@ -144,7 +160,7 @@
   /* ---------- multiple-choice widget ---------- */
   function ask(host, q, { onDone, onWrong, multi = false, time = 0, onTick, noEx = false } = {}) {
     const n = q.opts.length;
-    host.innerHTML = `<div class="adv-q">${q.p ? `<p class="adv-prompt">${q.p}</p>` : ''}${q.sub ? `<div class="adv-sub">${q.sub}</div>` : ''}${q.ar ? `<div class="adv-ar ${q.word ? 'big' : ''}" lang="ar" dir="rtl">${esc(q.ar)}</div>` : ''}
+    host.innerHTML = `<div class="adv-q">${q.p ? `<p class="adv-prompt">${q.p}</p>` : ''}${q.sub ? `<div class="adv-sub">${q.sub}</div>` : ''}${q.ar ? `<div class="adv-ar ${q.word ? 'big' : ''}" lang="ar" dir="rtl">${esc(q.ar)}</div>${q.tr || ''}` : ''}
       <div class="adv-opts n${n}${q.opts.some((o) => o.length > 60) ? ' long' : ''}">${q.opts.map((o, i) => `<button type="button" class="adv-opt" data-i="${i}"><i class="k">${String.fromCharCode(65 + i)}</i><span>${o}</span></button>`).join('')}</div>
       <p class="adv-ex" hidden></p></div>`;
     const btns = $$('.adv-opt', host); let done = false, left = time, tm = null;
@@ -226,5 +242,5 @@
   const hearts = (n, max = 3) => Array.from({ length: max }, (_, i) => heart(i < n)).join('');
   const timerBar = () => h('<div class="adv-timer"><i></i></div>');
 
-  G.ADV = { adv, save, frame, finish, reward, ask, bank, sortable, keywords, L, sn, tr, today, sleep, reduced, hearts, heart, timerBar, NAMEHTML, clip, clipAr, lang, gens, withAns, tokenizers };
+  G.ADV = { adv, save, frame, finish, reward, ask, bank, sortable, keywords, L, sn, tr, today, sleep, reduced, hearts, heart, timerBar, NAMEHTML, clip, clipAr, trv, wtr, wtrHtml, lang, gens, withAns, tokenizers };
 })((window.GTV = window.GTV || {}));
