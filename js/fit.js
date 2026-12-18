@@ -1,9 +1,9 @@
 /* Guess the Verse - keeps quiz screens inside the viewport. If the verse box, option list or an adventure stage
- * would need scrolling, its content is scaled down (CSS zoom) just enough to fit; nothing changes when it already fits. */
+ * would need scrolling, its content is scaled down (CSS zoom) just enough to fit, but never below MIN; nothing changes when it already fits. */
 (function () {
   'use strict';
   const SEL = '.quiz .vbox, .quiz .options, .adv-stage';
-  const MIN = 0.45;
+  const MIN = 0.8; /* never shrink text below 80%: past that the stage scrolls instead (see adventure.css) */
   let busy = false, queued = false;
 
   /* the element that actually scrolls: the box itself or its nearest scrolling ancestor */
