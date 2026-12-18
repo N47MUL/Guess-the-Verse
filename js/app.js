@@ -129,7 +129,7 @@
     app.replaceChildren(node);
     node.classList.add('page-in');
     window.scrollTo(0, 0);
-    $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey)); { const g = $('.nav-group'); if (g) g.classList.toggle('has-active', NAV_PLAY.includes(navKey)); }
+    $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey)); $$('.nav-group').forEach((g) => g.classList.toggle('has-active', g.hasAttribute('data-fun') ? NAV_ADV.includes(navKey) : NAV_PLAY.includes(navKey) && !NAV_ADV.includes(navKey)));
     document.body.dataset.view = navKey || ''; document.body.classList.remove('kids');
     updateLangLock();
   }
@@ -161,16 +161,19 @@
     const active = document.body.dataset.view || '';
     nav.innerHTML = `${navLink('home')}${navLink('daily')}${navLink('practice')}
       <div class="nav-group"><button type="button" class="nav-btn" id="nav-play" aria-expanded="false" aria-haspopup="true" style="--nc:${NAV_META.play[1]}">${ic('play')}<span>${esc(T('nav.play'))}</span>${ic('arrow', 'caret')}</button>
-        <div class="nav-panel" id="nav-panel">${NAV_PLAY.filter((k) => !NAV_ADV.includes(k)).map(navLink).join('')}
-          <h4 class="nav-sec">${ic('sparkles')} ${esc(T('adv.home.adventures'))}</h4>${NAV_ADVENTURES.map(navLink).join('')}
-          <h4 class="nav-sec">${ic('puzzle')} ${esc(T('adv.home.quizzes'))}</h4>${NAV_QUIZ_TYPES.map(navLink).join('')}</div></div>
+        <div class="nav-panel" id="nav-panel">${NAV_PLAY.filter((k) => !NAV_ADV.includes(k)).map(navLink).join('')}</div></div>
+      <div class="nav-group" data-fun><button type="button" class="nav-btn" id="nav-fun" aria-expanded="false" aria-haspopup="true" style="--nc:#d9468f">${ic('sparkles')}<span>${esc(T('nav.fun'))}</span>${ic('arrow', 'caret')}</button>
+        <div class="nav-panel" id="nav-fun-panel">
+          <h4 class="nav-sec">${ic('puzzle')} ${esc(T('adv.home.quizzes'))}</h4>${NAV_QUIZ_TYPES.map(navLink).join('')}
+          <h4 class="nav-sec">${ic('sparkles')} ${esc(T('adv.home.adventures'))}</h4>${NAV_ADVENTURES.map(navLink).join('')}</div></div>
       ${navLink('shop')}${navLink('about')}`;
-    $$('.nav a').forEach((a) => { a.title = NAV_LABEL(a.dataset.nav); a.classList.toggle('active', a.dataset.nav === active); a.addEventListener('click', () => { document.body.classList.remove('nav-open'); nav.classList.remove('play-open'); }); });
-    const btn = $('#nav-play'); btn.onclick = (e) => { e.stopPropagation(); const o = nav.classList.toggle('play-open'); btn.setAttribute('aria-expanded', o); };
-    $('.nav-group', nav).classList.toggle('has-active', NAV_PLAY.includes(active));
+    $$('.nav a').forEach((a) => { a.title = NAV_LABEL(a.dataset.nav); a.classList.toggle('active', a.dataset.nav === active); a.addEventListener('click', () => { document.body.classList.remove('nav-open'); closeNavGroups(); }); });
+    $$('.nav-btn', nav).forEach((btn) => { btn.onclick = (e) => { e.stopPropagation(); const g = btn.parentElement, o = !g.classList.contains('open'); closeNavGroups(); g.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); }; });
+    $$('.nav-group', nav).forEach((g) => g.classList.toggle('has-active', g.hasAttribute('data-fun') ? NAV_ADV.includes(active) : NAV_PLAY.includes(active) && !NAV_ADV.includes(active)));
   }
-  document.addEventListener('click', (e) => { const nav = $('#nav'); if (nav && !e.target.closest('.nav-group')) { nav.classList.remove('play-open'); const b = $('#nav-play'); if (b) b.setAttribute('aria-expanded', 'false'); } });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const nav = $('#nav'); if (nav) nav.classList.remove('play-open'); } });
+  function closeNavGroups() { $$('.nav-group.open').forEach((g) => { g.classList.remove('open'); g.querySelector('.nav-btn').setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.nav-group')) closeNavGroups(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNavGroups(); });
   function applyStatic() {
     $$('[data-i18n]').forEach((el) => { el.textContent = T(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach((el) => { el.innerHTML = T(el.dataset.i18nHtml); });
@@ -296,8 +299,8 @@
           modeCard({ href: '#/fillaudio', cls: 'm-fillaudio', icon: 'headphones', k: 'fillaudio', bestKey: 'fillaudio' }),
           modeCard({ href: '#/listen', cls: 'm-listen', icon: 'speaker', k: 'listen', bestKey: 'listen' }),
           modeCard({ href: '#/complete', cls: 'm-complete', icon: 'puzzle', k: 'complete', bestKey: 'complete' }),
-          modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' }),
-          ...advCards(ADV_QUIZ)], false)}
+          modeCard({ href: '#/duel', cls: 'm-duel', icon: 'duel', k: 'duel' })], false)}
+        ${advCards(ADV_QUIZ).length ? group('brain', 'puzzle', 'adv.home.quizzes', advCards(ADV_QUIZ), false) : ''}
         ${advCards(ADV_MODES).length ? group('adv', 'sparkles', 'adv.home.adventures', advCards(ADV_MODES), false) : ''}
         ${group('learn', 'layers', 'home.s3', [
           modeCard({ href: '#/learn', cls: 'm-learn', icon: 'layers', k: 'learn', foot: T('learn.known', { n: Object.keys(PR.st.learn).length }) }),
