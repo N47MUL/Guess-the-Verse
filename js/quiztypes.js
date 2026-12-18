@@ -104,7 +104,7 @@
       const v = puzzleVerse(diff), ws = v.ar.split(/\s+/).filter(Boolean); let order = shuffle(ws.map((w, k) => ({ w, k }))); if (order.every((x, j) => x.w === ws[j])) order.reverse();
       let tries = 0, hint = diff !== 'hard', lockd = false; f.count(T('adv.q.of', { a: N(i + 1), t: N(rounds) }), (i / rounds) * 100);
       f.stage.innerHTML = `<div class="adv-pzref"><span class="pill">${ic('book')} <span>${esc(sn(v.s))} ${N(v.s + ':' + v.a)}</span></span></div>
-        <div data-say ${diff === 'hard' ? 'hidden' : ''}>${ADV.sayRow(v.s, v.a)}</div>
+        <div data-say>${ADV.sayRow(v.s, v.a)}</div>
         <div class="adv-pztr ${hint ? '' : 'hid'}" data-tr><p>${esc(ADV.clip(tr(v), 200))}</p><button class="btn small ghost" data-hint>${ic('bulb')} ${T('adv.pz.hint')}</button></div>
         <p class="muted small center">${T('adv.pz.drag')}</p><div class="adv-pzrow" dir="rtl" data-row>${order.map((x, j) => `<div class="sortable-i adv-word" data-id="${x.k}" data-w="${esc(x.w)}" tabindex="0" lang="ar">${esc(x.w)}</div>`).join('')}</div>
         <div class="row center"><button class="btn primary big" data-check>${ic('check')} ${T('adv.ch.check')}</button></div><p class="adv-ex" data-msg hidden></p>`;
