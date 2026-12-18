@@ -4,7 +4,7 @@
   'use strict';
   const { UI, ENGINE: E, PROG: PR, I18N, SFX, ADV, ADVDATA: D, ADVART: ART } = G;
   const { T, N, $, $$, h, esc, ic, setView, toast, modal, chipGroup, bindChips, readChips, confetti, burstAt } = UI;
-  const { frame, finish, ask, bank, sortable, keywords, L, sn, tr, sleep, hearts, NAMEHTML, adv, save } = ADV;
+  const { frame, finish, ask, bank, sortable, keywords, L, sn, tr, sleep, hearts, NAMEHTML, adv, save, trv } = ADV;
   const { shuffle, pick } = E, SURAHS = G.SURAHS;
 
   /* ---------- shared setup page ---------- */
@@ -33,7 +33,7 @@
       if (th) clues.push({ ic: '💡', t: T('adv.det.c.theme', { t: esc(L(th)) }) });
       else if (tale) clues.push({ ic: '🧑‍🦱', t: T('adv.det.c.prophet', { who: esc(L(FIG[tale.w])) }) });
       else clues.push({ ic: '🔤', t: T('adv.det.c.word2', { a: esc(w[2].w), b: esc((w[3] || w[2]).w) }) });
-      clues.push({ ic: '📖', t: T('adv.det.c.start'), ar: E.verse(n, 1).ar.split(/\s+/).slice(0, 6).join(' ') + ' …' });
+      clues.push({ ic: '📖', t: T('adv.det.c.start'), ar: E.verse(n, 1).ar.split(/\s+/).slice(0, 6).join(' ') + ' …', trh: trv(E.verse(n, 1), 6) });
       const opts = shuffle([n, ...shuffle(D.FAMOUS_SURAHS.filter((x) => x !== n)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3)]);
       return { n, clues, opts };
     }
@@ -55,7 +55,7 @@
       const cur = () => 120 - 20 * shown;
       const reveal = () => {
         if (shown >= c.clues.length || over) return; const cl = c.clues[shown++];
-        const n = h(`<div class="adv-note"><span class="e">${cl.ic}</span><div><small>${T('adv.det.clue', { n: N(shown) })}</small><p>${cl.t}</p>${cl.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cl.ar)}</div>` : ''}</div></div>`);
+        const n = h(`<div class="adv-note"><span class="e">${cl.ic}</span><div><small>${T('adv.det.clue', { n: N(shown) })}</small><p>${cl.t}</p>${cl.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cl.ar)}</div>${cl.trh || ''}` : ''}</div></div>`);
         notes.append(n); SFX.click(); pts.textContent = N(cur()); if (shown >= c.clues.length) more.hidden = true; n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       };
       reveal(); more.onclick = reveal;
@@ -131,7 +131,7 @@
     const end = (win) => {
       if (over) return; over = true;
       const first = lvl === adv.boss.lvl; if (win && first) { adv.boss.lvl = lvl + 1; adv.boss.best = Math.max(adv.boss.best || 0, lvl); save(); }
-      finish(f, { id: 'adv_boss', icon: 'trophy', title: T(win ? (isBoss ? 'adv.boss.win' : 'adv.lvl.win') : 'adv.boss.lose'), score: correct * 10 + (win ? lives * 10 + (isBoss ? 100 : 20) : 0), stars: win ? lives : 0, win, lines: [T('adv.esc.l1', { n: N(correct) }), win ? T('adv.boss.l2', { n: N(lives) }) : T('adv.boss.l3'), win && first ? T('adv.boss.unlocked', { n: N(lvl + 1) }) : ''].filter(Boolean), xp: win ? (first ? (isBoss ? 70 : 20) : 8) : correct, coins: win ? (first ? (isBoss ? 40 : 6) : 2) : 0, again: () => playBoss(lvl) });
+      finish(f, { id: 'adv_boss', icon: 'trophy', title: T(win ? (isBoss ? 'adv.boss.win' : 'adv.lvl.win') : 'adv.boss.lose'), score: correct * 10 + (win ? lives * 10 + (isBoss ? 100 : 20) : 0), stars: win ? lives : 0, win, lines: [T('adv.esc.l1', { n: N(correct) }), win ? T('adv.boss.l2', { n: N(lives) }) : T('adv.boss.l3'), win && first ? T('adv.boss.unlocked', { n: N(lvl + 1) }) : ''].filter(Boolean), xp: win ? (first ? (isBoss ? 70 : 20) : 8) : correct, coins: win ? (first ? (isBoss ? 40 : 6) : 2) : 0, again: () => playBoss(lvl), next: win && first ? { secs: 4, text: (s) => T('adv.boss.auto', { n: N(lvl + 1), s: N(Math.max(s, 0)) }), label: T('adv.boss.nextlvl', { n: N(lvl + 1) }), go: () => playBoss(lvl + 1) } : null });
     };
     const nextQ = () => {
       if (over) return; paint(); asked++; const q = bank.make(isBoss ? 'hard' : d);

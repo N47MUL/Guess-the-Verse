@@ -4,7 +4,7 @@
   'use strict';
   const { UI, ENGINE: E, PROG: PR, I18N, SFX, ADV, ADVDATA: D, ADVART: ART } = G;
   const { T, N, $, $$, h, esc, ic, setView, toast, chipGroup, bindChips, readChips, confetti, burstAt } = UI;
-  const { frame, finish, ask, bank, sortable, L, sn, tr, clipAr, NAMEHTML, adv, save, withAns } = ADV;
+  const { frame, finish, ask, bank, sortable, L, sn, tr, clipAr, trv, wtr, wtrHtml, NAMEHTML, adv, save, withAns } = ADV;
   const { shuffle, pick } = E, SURAHS = G.SURAHS;
 
   function setup(id, icon, optsHtml, onStart, { noteKey } = {}) {
@@ -25,10 +25,10 @@
     verse() {
       let v, g = 0; do { v = E.pickFromPool(E.POOL_BY.easy); } while ((v.w > 16 || v.w < 3) && ++g < 30);
       const t = Math.random() < 0.5, other = pick(D.FAMOUS_SURAHS.filter((x) => x !== v.s)), say = t ? v.s : other;
-      return { ar: v.ar, text: T('adv.tf.verse', { name: esc(sn(say)) }), ok: t, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }) };
+      return { ar: v.ar, tr: trv(v), text: T('adv.tf.verse', { name: esc(sn(say)) }), ok: t, ex: T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) }) };
     },
     next() { const n = pick([1, 2, 3, 12, 18, 19, 36, 55, 56, 67, 78, 93, 94, 96, 97, 108, 109, 110, 111, 112, 113]), t = Math.random() < 0.5, say = t ? n + 1 : pick(for_(114).filter((x) => x !== n + 1 && x !== n)); return { text: T('adv.tf.next', { a: esc(sn(n)), b: esc(sn(say)) }), ok: t, ex: T('adv.fb.next', { a: esc(sn(n)), b: esc(sn(n + 1)) }) }; },
-    word() { const w = pick(D.WORDS), i = ADV.lang() === 'bn' ? 2 : 1, t = Math.random() < 0.5, say = t ? w[i] : pick(D.WORDS.filter((x) => x !== w))[i]; return { ar: w[0], text: T('adv.tf.word', { m: esc(say) }), ok: t, ex: T('adv.fb.word', { ar: w[0], m: esc(w[i]) }) }; },
+    word() { const w = pick(D.WORDS), i = ADV.lang() === 'bn' ? 2 : 1, t = Math.random() < 0.5, say = t ? w[i] : pick(D.WORDS.filter((x) => x !== w))[i]; return { ar: w[0], tr: wtrHtml(w[0]), text: T('adv.tf.word', { m: esc(say) }), ok: t, ex: T('adv.fb.word', { ar: w[0] + (wtr(w[0]) ? ' (' + wtr(w[0]) + ')' : ''), m: esc(w[i]) }) }; },
     story() {
       const c = pick(D.CHAINS), e = pick(c.ev), t = Math.random() < 0.5, who = t ? c : pick(D.CHAINS.filter((x) => x !== c));
       return { text: T('adv.tf.story', { e: `${e.ic} ${esc(L(e))}`, who: esc(L(who.who)) }), ok: t, ex: T('adv.fb.story', { who: esc(L(c.who)), s: esc(c.s.slice(0, 2).map(sn).join(', ')) }) };
@@ -36,7 +36,7 @@
   };
   function for_(n) { return Array.from({ length: n }, (_, i) => i + 1); }
   const claim = () => claimGens[pick(['type', 'count', 'verse', 'next', 'word', 'story', 'verse', 'word'])]();
-  const claimQ = () => { const c = claim(); return { p: c.text, ar: c.ar, opts: [T('adv.true'), T('adv.false')], a: c.ok ? 0 : 1, ex: c.ex, tf: true }; };
+  const claimQ = () => { const c = claim(); return { p: c.text, ar: c.ar, tr: c.tr, opts: [T('adv.true'), T('adv.false')], a: c.ok ? 0 : 1, ex: c.ex, tf: true }; };
 
   function viewTF() { setup('tf', 'target', countOpts([8, 12, 20], 12), (v) => playTF(+readChips(v, 'count')), { noteKey: 'adv.tf.note' }); }
   function playTF(count) {
@@ -49,7 +49,7 @@
     const show = () => {
       if (!f.alive()) return; if (i >= count) { clearInterval(tm); finish(f, { id: 'adv_tf', icon: 'target', title: T('adv.tf.done'), score, stars: right >= count * 0.9 ? 3 : right >= count * 0.7 ? 2 : right >= count * 0.4 ? 1 : 0, win: right >= count * 0.4, lines: [T('adv.det.solved', { a: N(right), b: N(count) }), T('adv.sr.beststreak', { n: N(best) })], xp: right * 5 + 8, coins: right + Math.floor(best / 3), again: () => playTF(count) }); return; }
       cur = claim(); busy = false; ex.hidden = true; f.count(T('adv.q.of', { a: N(i + 1), t: N(count) }), (i / count) * 100);
-      card.className = 'adv-tfcard in'; card.style.transform = ''; card.innerHTML = `${cur.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cur.ar)}</div>` : ''}<p>${cur.text}</p><span class="stamp"></span>`;
+      card.className = 'adv-tfcard in'; card.style.transform = ''; card.innerHTML = `${cur.ar ? `<div class="adv-ar" lang="ar" dir="rtl">${esc(cur.ar)}</div>${cur.tr || ''}` : ''}<p>${cur.text}</p><span class="stamp"></span>`;
       left = TIME; tbar.style.transition = 'none'; tbar.style.width = '100%'; void tbar.offsetWidth; tbar.style.transition = `width ${TIME}s linear`; tbar.style.width = '0%';
       clearInterval(tm); tm = setInterval(() => { if (!f.alive()) { clearInterval(tm); return; } left--; if (left <= 0) { clearInterval(tm); answer(-1, 0); } }, 1000);
     };
@@ -81,7 +81,7 @@
     const next = () => {
       if (!f.alive()) return; if (i >= pool.length) { finish(f, { id: 'adv_speaker', icon: 'smile', title: T('adv.sp.done'), score, stars: right >= pool.length * 0.9 ? 3 : right >= pool.length * 0.65 ? 2 : right ? 1 : 0, win: right > 0, lines: [T('adv.det.solved', { a: N(right), b: N(pool.length) })], xp: right * 6 + 8, coins: right * 2, again: () => playSpeaker(count) }); return; }
       const [s, a, who, name, nameBn] = pool[i], v = E.verse(s, a); f.count(T('adv.q.of', { a: N(i + 1), t: N(pool.length) }), (i / pool.length) * 100);
-      f.stage.innerHTML = `<div class="adv-hero small">${ART.scene('speaker')}</div><div class="adv-spcard"><div class="adv-ar" lang="ar" dir="rtl">${esc(clipAr(v.ar, 22))}</div><p class="adv-trline">${esc(ADV.clip(tr(v), 220))}</p></div>
+      f.stage.innerHTML = `<div class="adv-hero small">${ART.scene('speaker')}</div><div class="adv-spcard"><div class="adv-ar" lang="ar" dir="rtl">${esc(clipAr(v.ar, 22))}</div>${ADV.trv(v, 22)}<p class="adv-trline">${esc(ADV.clip(tr(v), 220))}</p></div>
         <p class="adv-prompt center">${T('adv.sp.q')}</p><div class="adv-spbtns">${['allah', 'prophet', 'angel'].map((k) => `<button class="adv-spbtn" data-k="${k}" style="--c:${SPK[k].c}"><span class="e">${SPK[k].ic}</span><b>${T('adv.sp.' + k)}</b></button>`).join('')}</div><p class="adv-ex" data-ex hidden></p><div class="row center" data-nx></div>`;
       $$('.adv-spbtn', f.stage).forEach((b) => { b.onclick = () => {
         $$('.adv-spbtn', f.stage).forEach((x) => { x.disabled = true; if (x.dataset.k === who) x.classList.add('ok'); }); const ok = b.dataset.k === who; if (!ok) b.classList.add('bad');
@@ -100,7 +100,7 @@
   function playMeaning(pairs) {
     const f = frame('brain', T('m.adv.meaning.title'), 'adv-mm'), idx = ADV.lang() === 'bn' ? 2 : 1, words = shuffle(D.WORDS).slice(0, pairs);
     const cards = shuffle(words.flatMap((w, p) => [{ p, t: w[0], ar: true }, { p, t: w[idx], ar: false }])); let moves = 0, matched = 0, first = null, lock = false;
-    f.stage.innerHTML = `<div class="adv-mmtop"><span>${ic('shuffle')} <b data-moves>${N(0)}</b> ${T('adv.mm.moves')}</span><span>${ic('check')} <b data-m>${N(0)}</b>/${N(pairs)}</span></div><div class="adv-mmgrid c${pairs}" data-grid>${cards.map((c, k) => `<button type="button" class="adv-flip-card" data-k="${k}" aria-label="${esc(T('adv.mm.card'))}"><span class="in"><span class="bk"><svg viewBox="0 0 40 40"><path d="M20 4l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" opacity=".8"/></svg></span><span class="fr ${c.ar ? 'ar' : ''}" ${c.ar ? 'lang="ar" dir="rtl"' : ''}>${esc(c.t)}</span></span></button>`).join('')}</div>`;
+    f.stage.innerHTML = `<div class="adv-mmtop"><span>${ic('shuffle')} <b data-moves>${N(0)}</b> ${T('adv.mm.moves')}</span><span>${ic('check')} <b data-m>${N(0)}</b>/${N(pairs)}</span></div><div class="adv-mmgrid c${pairs}" data-grid>${cards.map((c, k) => `<button type="button" class="adv-flip-card" data-k="${k}" aria-label="${esc(T('adv.mm.card'))}"><span class="in"><span class="bk"><svg viewBox="0 0 40 40"><path d="M20 4l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" opacity=".8"/></svg></span><span class="fr ${c.ar ? 'ar' : ''}" ${c.ar ? 'lang="ar" dir="rtl"' : ''}>${esc(c.t)}${c.ar ? wtrHtml(c.t) : ''}</span></span></button>`).join('')}</div>`;
     const els = $$('.adv-flip-card', f.stage), mv = $('[data-moves]', f.stage), mm = $('[data-m]', f.stage);
     f.count(T('adv.mm.moves.n', { n: N(0) }), 0);
     els.forEach((el) => { el.onclick = () => {
@@ -138,7 +138,7 @@
       $('[data-check]', f.stage).onclick = () => {
         if (lockd) return; tries++; const cur = $$('.adv-word', row).map((el) => el.dataset.w), ok = cur.every((w, j) => w === ws[j]);
         $$('.adv-word', row).forEach((el, j) => { el.classList.remove('ok', 'bad'); el.classList.add(el.dataset.w === ws[j] ? 'ok' : 'bad'); });
-        if (ok) { SFX.correct(); confetti(40); right++; total += Math.max(20, 100 - (tries - 1) * 30 - (diff === 'hard' ? 0 : 0)); msg.hidden = false; msg.classList.remove('bad'); msg.innerHTML = `${ic('check')} ${T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) })}`; done(true); }
+        if (ok) { SFX.correct(); confetti(40); right++; total += Math.max(20, 100 - (tries - 1) * 30 - (diff === 'hard' ? 0 : 0)); msg.hidden = false; msg.classList.remove('bad'); msg.innerHTML = `${ic('check')} ${T('adv.fb.surah', { name: esc(sn(v.s)), ref: N(v.s + ':' + v.a) })}${ADV.trv(v)}`; done(true); }
         else { SFX.wrong(); row.classList.add('shake'); setTimeout(() => row.classList.remove('shake'), 500); msg.hidden = false; msg.classList.add('bad'); msg.innerHTML = `${ic('info')} ${T('adv.ch.no', { n: N($$('.adv-word.ok', row).length) })}`;
           if (tries >= 3) { ws.forEach((w, j) => { const el = $$('.adv-word', row).find((x) => x.dataset.w === w && !x.dataset.p); if (el) { el.dataset.p = 1; row.append(el); } }); $$('.adv-word', row).forEach((el) => { el.classList.remove('bad'); el.classList.add('ok'); }); msg.innerHTML = `${ic('info')} ${T('adv.ch.reveal')}`; done(false); } }
       };
