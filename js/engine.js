@@ -325,17 +325,33 @@
     return qs;
   }
 
-  /* ---------- Daily Challenge: 5 fixed questions per date ---------- */
+  /* ---------- Daily Challenge: one fixed mixed set per date, drawn from every question type in the app ---------- */
+  const DAILY_PLAN = [   // [kind, icon] in play order, easy to hard; labels are i18n keys "daily.k.<kind>"
+    ['surah', 'target'], ['missing', 'puzzle'], ['fillaudio', 'headphones'], ['makki', 'globe'], ['facts', 'bulb'],
+    ['order', 'shuffle'], ['vnum', 'hash'], ['next', 'next'], ['listen', 'speaker'], ['complete', 'puzzle'],
+  ];
   function dailyQuiz(dateStr) {
     return withSeed('gtv-daily-' + dateStr, () => {
-      const out = [], seen = new Set();
-      const add = (make) => { for (let i = 0; i < 20; i++) { const q = make(); if (q && !seen.has(q.verse.s + ':' + q.verse.a)) { seen.add(q.verse.s + ':' + q.verse.a); out.push(q); return; } } };
-      add(() => generalQuiz('easy', 1, 20)[0]);
-      add(() => completeOne('easy', 'word', 20));
-      add(() => generalQuiz('medium', 1, 18)[0]);
-      add(() => nextVerseQuiz('medium', 1, 22)[0]);
-      add(() => completeOne('medium', 'half', 18));
-      out.forEach((q) => { q.daily = true; });
+      const S2 = (G.ENGINE && G.ENGINE.S2) || {}, out = [], seen = new Set();
+      const makers = {
+        surah: () => generalQuiz('easy', 1, 20)[0],
+        missing: () => completeOne('easy', 'word', 20),
+        fillaudio: () => S2.fillAudioQuiz && S2.fillAudioQuiz('easy', 1)[0],
+        makki: () => S2.makkiQuiz && S2.makkiQuiz('easy', 1)[0],
+        facts: () => S2.factsQuiz && S2.factsQuiz('medium', 1)[0],
+        order: () => S2.orderQuiz && S2.orderQuiz('easy', 1)[0],
+        vnum: () => S2.numberQuiz && S2.numberQuiz('medium', 1)[0],
+        next: () => nextVerseQuiz('medium', 1, 22)[0],
+        listen: () => S2.listenQuiz && S2.listenQuiz('medium', 1)[0],
+        complete: () => completeOne('hard', 'half', 18),
+      };
+      DAILY_PLAN.forEach(([kind]) => {
+        for (let i = 0; i < 25; i++) {
+          let q = null; try { q = makers[kind](); } catch (e) { q = null; }
+          const k = q && q.verse && q.verse.s + ':' + q.verse.a;
+          if (q && !seen.has(k)) { seen.add(k); q.daily = true; q.dkind = kind; out.push(q); return; }
+        }
+      });
       return out;
     });
   }
@@ -359,5 +375,5 @@
     return Math.round((base + speed + streakB) * mult * (helped === true ? 0.5 : helped || 1));
   }
 
-  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, completeQuiz, dailyQuiz, rebuild, withSeed, buildNextQ, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S, EXT, finishQ, occursOnce, bonusSeconds, nextId: () => ++qid, norm, pickFromPool, POOL_BY, neighbours };
+  G.ENGINE = { V, name, verse, ref, shuffle, pick, rnd, wc, surahOpt, surahQuiz, matchRound, MATCH_ROUNDS, generalQuiz, nextVerseQuiz, jackpotNext, score, BASE_TIME, completeQuiz, dailyQuiz, DAILY_PLAN, rebuild, withSeed, buildNextQ, POOLS, uniqueToSurah, buildSurahQ, TYPES, TYPE_SETS, EASY_S, EXT, finishQ, occursOnce, bonusSeconds, nextId: () => ++qid, norm, pickFromPool, POOL_BY, neighbours };
 })((window.GTV = window.GTV || {}));

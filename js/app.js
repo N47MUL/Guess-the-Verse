@@ -930,6 +930,10 @@
   };
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) (n.matches('.options') ? [n] : [...n.querySelectorAll('.options')]).forEach(fitOptions); }))).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('hashchange', route);
+  /* a new calendar day began while the page stayed open: refresh the home/daily screen so the streak and ring are current */
+  let shownDay = PR.today();
+  const dayCheck = () => { const t = PR.today(); if (t === shownDay) return; shownDay = t; const hsh = location.hash; if (!app.firstElementChild || !app.firstElementChild.classList.contains('quiz')) { if (hsh === '' || hsh === '#/' || hsh === '#/daily') route(); } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) dayCheck(); }); window.addEventListener('focus', dayCheck); setInterval(dayCheck, 60000);
   /* language switch: re-render whatever is on screen (disabled while a quiz is running) */
   I18N.on(() => {
     $$('.modal-back').forEach((m) => m.remove());
